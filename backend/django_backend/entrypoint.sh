@@ -11,6 +11,10 @@ echo "PostgreSQL ist bereit!"
 echo "Führe Migrationen aus..."
 python manage.py migrate
 
+# Only takes effect when DEMO_MODE is enabled in the mounted local_settings.py; the command itself refuses otherwise.
+echo "Seeding demo credentials (no-op unless DEMO_MODE is enabled)..."
+python manage.py create_testuser
+
 echo "Sammle statische Dateien..."
 python manage.py collectstatic --noinput
 

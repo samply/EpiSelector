@@ -15,6 +15,7 @@ import Card from "@mui/material/Card";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Cancel from '@mui/icons-material/Cancel';
 import AppContext from '../../AppContext';
+import { datensatzUmfang } from '../../model/datensatzUmfang';
 import Grid from '@mui/material/Grid';
 import IconButton from "@mui/material/IconButton";
 import Alert from "@mui/material/Alert";
@@ -67,12 +68,10 @@ function MatchingErgebnis() {
 
     const [isLoading, setIsLoading] = useState(false);
 
-    // Derive the dataset descriptions from the uploaded and matched data.
-    // Unnamed CSV columns are not variables. R renames them in the result
-    // (for example, to "X1.3826"), so subtract their original count.
-    const columnNames = Array.isArray(isDateiSpaltenNamen) ? isDateiSpaltenNamen : [];
-    const unnamedColumnCount = columnNames.filter((name) => name.trim() === "").length;
-    const preMatchingVariableCount = columnNames.length - unnamedColumnCount;
+    // Dataset scope before and after matching, computed from the uploaded data (shared helper,
+    // so the protocol export shows the same numbers)
+    const { preVariablen, postVariablen } = datensatzUmfang(isDateiSpaltenNamen, isMatchingMethode);
+    const preMatchingVariableCount = preVariablen;
 
     const preMatchingObservationCount = Array.isArray(resultData)
         ? resultData.length
@@ -81,12 +80,7 @@ function MatchingErgebnis() {
     const postBeobachtungen = () =>
         Array.isArray(resultData) ? resultData.filter((row) => row['Matching weight'] > 0).length : 0;
 
-    // Report dataset variables plus the matching columns exposed to users. Do not
-    // count R's renamed unnamed CSV columns or other internal result metadata.
-    const matchingColumnCount = isMatchingMethode === "Exaktes Matching" ? 2 : 3;
-    const postMatchingVariableCount = resultData
-        ? preMatchingVariableCount + matchingColumnCount
-        : 0;
+    const postMatchingVariableCount = Array.isArray(resultData) ? postVariablen : 0;
 
 
     useEffect(() => {

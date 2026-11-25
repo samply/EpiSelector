@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
@@ -7,7 +8,13 @@ class Command(BaseCommand):
     help = 'Create a test user for development purposes'
 
     def handle(self, *args, **options):
-        # Test user details
+        # Safety net: demo credentials only in demo/dev environments (DEMO_MODE in local_settings.py);
+        # warning instead of hard error so container startup never fails in production.
+        if not getattr(settings, 'DEMO_MODE', False):
+            self.stdout.write(self.style.WARNING(
+                'DEMO_MODE is not enabled - skipping demo user creation.'
+            ))
+            return
         username = 'testuser'
         email = 'n.al-hasnawi@dkfz-heidelberg.de'
         password = '123123'

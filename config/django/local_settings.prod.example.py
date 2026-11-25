@@ -9,6 +9,9 @@ SECRET_KEY = 'change-me'
 
 DEBUG = False
 
+# Demo credentials (testuser) are only seeded when DEMO_MODE = True; keep off on productive systems.
+DEMO_MODE = False
+
 ALLOWED_HOSTS = ['episelector.example.org']
 
 # Origin(s) the browser uses to open the app, including the scheme.

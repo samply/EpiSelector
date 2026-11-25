@@ -164,6 +164,9 @@ REST_FRAMEWORK = {
 # Matches client_max_body_size in frontend/nginx/default.conf.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 200 * 1024 * 1024
 
+# Demo mode: seeds demo credentials (testuser) via create_testuser on startup. Never enable on a productive system.
+DEMO_MODE = False
+
 # Site-specific overrides (secret key, debug, hosts), mounted into the container by docker-compose.
 # docker-compose.yml mounts $DJANGO_LOCAL_SETTINGS, by default config/django/local_settings.dev.py.
 try:

@@ -19,10 +19,9 @@ RUN apt-get update && apt-get install -y \
     binutils \
     && rm -rf /var/lib/apt/lists/*
 
-# Installiere nur die absolut nötigen R packages
+# Plumber-API-Pakete; Abhängigkeiten werden automatisch aufgelöst (keine feste Liste)
 RUN R -e "options(repos = c(CRAN = 'https://cran.rstudio.com/')); \
-    install.packages(c('R6', 'stringi', 'rlang', 'magrittr', 'mime', 'lifecycle', 'crayon', 'webutils', 'sodium', 'httpuv', 'promises', 'swagger', 'jsonlite'), dependencies=FALSE); \
-    install.packages(c('plumber', 'stringr'));"
+    install.packages(c('plumber', 'jsonlite', 'stringr'));"
 
 # Analysis packages used by plumber.R (optmatch is needed for MatchIt's optimal matching)
 RUN R -e "options(repos = c(CRAN = 'https://cran.rstudio.com/')); \

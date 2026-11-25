@@ -10,7 +10,8 @@ class SavedRRequest(models.Model):
     controllvariables = models.JSONField(null=True, blank=True)  # list of strings
     mmethod = models.CharField(max_length=50, null=True, blank=True)
     mdistance = models.CharField(max_length=50, null=True, blank=True)
-    mreplace = models.BooleanField(null=True, blank=True) 
+    mscoremethod = models.CharField(max_length=50, null=True, blank=True)  # propensity score only
+    mreplace = models.BooleanField(null=True, blank=True)
     mratio = models.IntegerField(null=True, blank=True)
     mcaliper = models.JSONField(null=True, blank=True) 
     mcalipervariables = models.JSONField(null=True, blank=True) 

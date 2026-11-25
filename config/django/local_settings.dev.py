@@ -3,3 +3,6 @@
 
 DEBUG = True
 ALLOWED_HOSTS = ['*']
+
+# Seeds demo credentials (testuser) on container start; never use in production.
+DEMO_MODE = True
