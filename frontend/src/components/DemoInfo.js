@@ -1,8 +1,11 @@
-import React from 'react';
-import { Card, CardContent, Typography, Box, Chip } from '@mui/material';
-import { Info, Person, Lock } from '@mui/icons-material';
+import React, { useState } from 'react';
+import { Card, CardContent, Typography, Box, Chip, IconButton } from '@mui/material';
+import { Info, Person, Lock, Close } from '@mui/icons-material';
 
 function DemoInfo() {
+    const [open, setOpen] = useState(true);
+    if (!open) return null;
+
     return (
         <Card sx={{ 
             position: 'fixed', 
@@ -16,9 +19,12 @@ function DemoInfo() {
             <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                     <Info color="primary" />
-                    <Typography variant="h6" color="primary">
+                    <Typography variant="h6" color="primary" sx={{ flexGrow: 1 }}>
                         Demo-Modus
                     </Typography>
+                    <IconButton aria-label="Demo-Hinweis schließen" onClick={() => setOpen(false)} size="small">
+                        <Close fontSize="small" />
+                    </IconButton>
                 </Box>
                 
                 <Typography variant="body2" sx={{ mb: 2 }}>
