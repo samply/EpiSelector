@@ -12,9 +12,11 @@ import { useState } from "react";
 import { CardHeader } from "@mui/material";
 import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isColumnNames, isAllMatchingVariables, setWorkflow}) {
+    const { t } = useTranslation();
 
     console.log(isColumnNames);
     console.log(isColumnNames.length);
@@ -41,7 +43,8 @@ function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isCo
 
         setAllMatchingVariables(kVarray);
 
-        if (selectedRowsData.length != []) { setMatchingVariables(selectedRowsData.length + " Matchingvariablen"); }
+        // Store the raw count; the chip is translated at render time in NavB.
+        if (selectedRowsData.length != []) { setMatchingVariables(selectedRowsData.length); }
     };
 
     console.log(isAllMatchingVariables);
@@ -56,14 +59,14 @@ function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isCo
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%", height: "57.5%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingLeft: "2%"}}>
-                    Matchingvariablen
+                    {t('workflow:matchingVariables.title')}
                 </Typography>
                 <br/>
 
@@ -101,7 +104,7 @@ function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isCo
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                               <Grid item>
                 <Link style={{textDecoration: "none"}} to='/matching-tolerances' onClick={() => {
@@ -114,7 +117,7 @@ function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isCo
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
 
             </Grid>

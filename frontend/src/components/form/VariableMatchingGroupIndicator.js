@@ -12,9 +12,11 @@ import Card from "@mui/material/Card";
 import Box from "@mui/material/Box";
 import VariableRadioList from './VariableRadioList';
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupIndicatorChip, isAllMatchingVariables, isVariableGroupIndicator, isColumnNames, setWorkflow }) {
+    const { t } = useTranslation();
 
     let filteredArray;
 
@@ -28,24 +30,25 @@ function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupInd
 
     const selectGroupIndicator = (variable) => {
         setVariableGroupIndicator(variable);
-        setGroupIndicatorChip("Gruppenindikator: " + variable);
+        // The chip prefix is translated at render time in NavB; only the raw value is stored.
+        setGroupIndicatorChip(variable);
     };
 
 
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "80%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%", height: "59%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingLeft: "2%"}}>
-                   Variable zur  Definition der Vergleichsgruppen auswählen
+                   {t('workflow:variableGroupIndicator.title')}
                 </Typography>
                 <Typography sx={{fontSize: 14, color: "text.secondary", paddingTop: "1%", paddingLeft: "2%"}}>
-                    Gruppenindikator setzen
+                    {t('workflow:variableGroupIndicator.setButton')}
                 </Typography>
 
                 <br/>
@@ -53,7 +56,7 @@ function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupInd
                                    value={isVariableGroupIndicator}
                                    onChange={selectGroupIndicator}
                                    height="86%"
-                                   ariaLabel="Gruppenindikator"/>
+                                   ariaLabel={t('workflow:variableGroupIndicator.ariaLabel')}/>
 
                 <br/>
 
@@ -68,7 +71,7 @@ function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupInd
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                 <Grid item>
                 <Link style={{textDecoration: "none"}} to='/matching-ratio' onClick={() => {
@@ -81,7 +84,7 @@ function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupInd
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
 
             </Grid>

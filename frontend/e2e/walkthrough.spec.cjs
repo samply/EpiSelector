@@ -13,6 +13,63 @@ for (let i = 0; i < 30; i++) {
 }
 fs.writeFileSync(fixture, `${rows.join('\n')}\n`);
 
+// UI strings per language, mirroring frontend/src/locales/<lang>/*.json. The browser
+// locale selects the language (detector path); routes and dataset columns are shared.
+const STRINGS = {
+  de: {
+    demoCardTitle: 'Demo-Modus',
+    demoClose: 'Demo-Hinweis schließen',
+    understood: 'Verstanden',
+    login: 'Anmelden',
+    usernameField: 'Benutzername',
+    profileMenu: 'Mein Profil',
+    local: 'Lokal',
+    importSuccess: 'CSV erfolgreich importiert.',
+    tileVM: /Variablen-Matching/,
+    scoreLogistic: 'Logistische Regression',
+    withoutReplacement: 'Ohne Ersetzung',
+    next: /^Weiter/,
+    done: /Fertig/,
+    countsPre: /Prä-Matching:.*60 Beobachtungen/,
+    countsPost: /Post-Matching:.*[1-9]\d* Beobachtungen/,
+    loading: 'Lade Matching-Ergebnisse...',
+    noData: 'Keine Daten verfügbar',
+    exportPdf: /Matching-Protokoll herunterladen \(PDF\)/,
+    exportMd: /Matching-Protokoll herunterladen \(Markdown\)/,
+    exportCsv: /Datensatz.*herunterladen/,
+    saveButton: 'Matching-Vorlage speichern',
+    nameField: 'Name der Matching-Vorlage',
+    save: 'Speichern',
+    detailsDialog: /Details der Matching-Vorlage/,
+  },
+  en: {
+    demoCardTitle: 'Demo mode',
+    demoClose: 'Close demo notice',
+    understood: 'Understood',
+    login: 'Log in',
+    usernameField: 'Username',
+    profileMenu: 'My profile',
+    local: 'Local',
+    importSuccess: 'CSV successfully imported.',
+    tileVM: 'Variable matching',
+    scoreLogistic: 'Logistic Regression',
+    withoutReplacement: 'Without replacement',
+    next: /^Next/,
+    done: /^Done/,
+    countsPre: /Pre-matching:.*variables, 60 observations/,
+    countsPost: /Post-matching:.*[1-9]\d* observations/,
+    loading: 'Loading matching results...',
+    noData: 'No data available',
+    exportPdf: /Download matching protocol \(PDF\)/,
+    exportMd: /Download matching protocol \(Markdown\)/,
+    exportCsv: /Download dataset/,
+    saveButton: 'Save matching template',
+    nameField: 'Matching template name',
+    save: 'Save',
+    detailsDialog: /Matching template details/,
+  },
+};
+
 async function shot(page, info, label, route) {
   if (route) await expect.poll(() => decodeURIComponent(new URL(page.url()).pathname)).toBe(route);
   const file = info.outputPath('stages', `${label}.png`);
@@ -22,74 +79,76 @@ async function shot(page, info, label, route) {
   await page.screenshot({
     path: file, fullPage: false, animations: 'disabled',
     // The demo card displays the public demo credentials; mask it in every screenshot.
-    mask: [page.locator('.MuiCard-root').filter({ hasText: 'Demo-Modus' })],
+    mask: [page.locator('.MuiCard-root').filter({ hasText: /Demo-Modus|Demo mode/ })],
   });
   await info.attach(label, { path: file, contentType: 'image/png' });
 }
 
-async function next(page) {
-  await page.getByRole('button', { name: /^Weiter/ }).click();
+async function next(page, s) {
+  await page.getByRole('button', { name: s.next }).click();
 }
 
 async function selectGridRow(page, name) {
   await page.getByRole('row', { name: new RegExp(name) }).getByRole('checkbox').check();
 }
 
-async function login(page, info) {
+async function login(page, info, s) {
   if (!process.env.E2E_USERNAME || !process.env.E2E_PASSWORD) {
     throw new Error('Provide E2E_USERNAME and E2E_PASSWORD for a dedicated local test account.');
   }
-  await page.getByRole('button', { name: 'Anmelden' }).first().click();
+  await page.getByRole('button', { name: s.login }).first().click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('textbox', { name: 'Benutzername' }).fill(process.env.E2E_USERNAME);
+  await dialog.getByRole('textbox', { name: s.usernameField }).fill(process.env.E2E_USERNAME);
   await dialog.locator('input[type="password"]').fill(process.env.E2E_PASSWORD);
-  await dialog.getByRole('button', { name: 'Anmelden' }).click();
+  await dialog.getByRole('button', { name: s.login }).click();
   await expect(dialog).toBeHidden();
   await shot(page, info, '01-signed-in'); // Screenshot only after login: never capture the password form.
 }
 
-async function start(page, info, kind) {
+async function start(page, info, kind, s) {
   await page.goto('/');
   await shot(page, info, '00-home', '/');
-  const disclaimer = page.getByRole('dialog').getByRole('button', { name: 'Verstanden' });
+  const disclaimer = page.getByRole('dialog').getByRole('button', { name: s.understood });
   if (await disclaimer.isVisible().catch(() => false)) await disclaimer.click();
-  const closeDemo = page.getByRole('button', { name: 'Demo-Hinweis schließen' });
+  const closeDemo = page.getByRole('button', { name: s.demoClose });
   if (await closeDemo.isVisible().catch(() => false)) await closeDemo.click();
   if (process.env.E2E_SKIP_SAVE === '1') {
     info.annotations.push({ type: 'partial-run', description: 'Authentication and saved-template checks skipped; not a full walkthrough.' });
     await shot(page, info, '01-anonymous');
   } else {
-    await login(page, info);
+    await login(page, info, s);
   }
   await page.getByRole('button', { name: 'Start' }).click();
   await shot(page, info, '02-data-source', '/data-source');
-  await page.getByText('Lokal', { exact: true }).last().click();
-  await next(page);
+  await page.getByText(s.local, { exact: true }).last().click();
+  await next(page, s);
   await shot(page, info, '03-upload', '/upload-data');
   await page.locator('#csvFileInput').setInputFiles(fixture);
-  await expect(page.getByText('CSV erfolgreich importiert.')).toBeVisible();
+  await expect(page.getByText(s.importSuccess)).toBeVisible();
   await shot(page, info, '04-uploaded');
-  await next(page);
+  await next(page, s);
   await shot(page, info, '05-method', '/matching-method');
-  await page.locator('.FormContainer').getByText(kind === 'ps' ? 'Propensity Score Matching' : /Variablen\s+Matching/).click();
+  await page.locator('.FormContainer').getByText(kind === 'ps' ? 'Propensity Score Matching' : s.tileVM).click();
   await shot(page, info, '06-method-selected');
-  await next(page);
+  await next(page, s);
 }
 
-async function results(page, info) {
+async function results(page, info, s, summaryResponse) {
   await shot(page, info, '13-results-loading', '/matching-results');
-  await expect(page.getByText(/Prä-Matching:.*60 Beobachtungen/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(s.countsPre)).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.FormContainer table').first()).toBeVisible();
-  await expect(page.getByText('Lade Matching-Ergebnisse...')).toHaveCount(0, { timeout: 60_000 });
-  await expect(page.getByText('Keine Daten verfügbar')).toHaveCount(0);
+  await expect(page.getByText(s.loading)).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.getByText(s.noData)).toHaveCount(0);
   await expect(page.locator('.FormContainer table tbody tr').filter({ hasText: 'age' })).toHaveCount(1);
-  await expect(page.getByText(/Post-Matching:.*[1-9]\d* Beobachtungen/)).toBeVisible();
+  await expect(page.getByText(s.countsPost)).toBeVisible();
+  // The export page needs the parallel /summary response; leave only after it arrived.
+  if (summaryResponse) await summaryResponse;
   await shot(page, info, '14-results-loaded');
-  await next(page);
+  await next(page, s);
   await shot(page, info, '15-export', '/data-export');
 }
 
-async function downloadAndCheck(page, info, buttonName, ext, screenshot, validate) {
+async function downloadAndCheck(page, info, s, buttonName, ext, screenshot, validate) {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: buttonName }).click();
   const download = await downloadPromise;
@@ -103,19 +162,19 @@ async function downloadAndCheck(page, info, buttonName, ext, screenshot, validat
   await shot(page, info, screenshot);
 }
 
-async function exports(page, info) {
-  await downloadAndCheck(page, info, /Matchingprotokoll.*PDF/, /\.pdf$/i, '16-pdf-downloaded', bytes => {
+async function exports(page, info, s) {
+  await downloadAndCheck(page, info, s, s.exportPdf, /\.pdf$/i, '16-pdf-downloaded', bytes => {
     expect(bytes.subarray(0, 4).toString()).toBe('%PDF');
   });
-  await downloadAndCheck(page, info, /Matchingprotokoll.*Markdown/, /\.md$/i, '17-markdown-downloaded', bytes => {
+  await downloadAndCheck(page, info, s, s.exportMd, /\.md$/i, '17-markdown-downloaded', bytes => {
     expect(bytes.toString()).toMatch(/Matching|Propensity/i);
   });
-  await downloadAndCheck(page, info, /Datensatz.*herunterladen/, /\.csv$/i, '18-csv-downloaded', bytes => {
+  await downloadAndCheck(page, info, s, s.exportCsv, /\.csv$/i, '18-csv-downloaded', bytes => {
     expect(bytes.toString()).toMatch(/MatchingID|Matching weight/);
   });
 }
 
-async function saveAndRetrieve(page, request, info, kind) {
+async function saveAndRetrieve(page, request, info, kind, s) {
   const name = `E2E-${kind}-${Date.now()}`;
   const token = await page.evaluate(() => localStorage.getItem('auth_token'));
   expect(token).toBeTruthy();
@@ -123,13 +182,13 @@ async function saveAndRetrieve(page, request, info, kind) {
   const headers = { Authorization: `Token ${token}` };
   let savedId;
   try {
-    await page.getByRole('button', { name: 'Maske speichern' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Maske speichern' });
-    await dialog.getByRole('textbox', { name: 'Name der Maske' }).fill(name);
+    await page.getByRole('button', { name: s.saveButton }).click();
+    const dialog = page.getByRole('dialog', { name: s.saveButton });
+    await dialog.getByRole('textbox', { name: s.nameField }).fill(name);
     await shot(page, info, '19-save-dialog');
     const responsePromise = page.waitForResponse(r => r.url().includes('/control_selection/matching-templates/') && r.request().method() === 'POST');
     const alertPromise = new Promise(resolve => page.once('dialog', d => d.accept().then(resolve)));
-    await dialog.getByRole('button', { name: 'Speichern' }).click();
+    await dialog.getByRole('button', { name: s.save }).click();
     const response = await responsePromise;
     await alertPromise;
     expect(response.ok()).toBeTruthy();
@@ -139,7 +198,7 @@ async function saveAndRetrieve(page, request, info, kind) {
 
     // The saved name is not stored by the API; profile labels derive from method and group indicator.
     await page.locator('.TopNav button').last().click();
-    await page.getByRole('menuitem', { name: 'Mein Profil' }).click();
+    await page.getByRole('menuitem', { name: s.profileMenu }).click();
     await shot(page, info, '21-profile', '/profile');
     const listed = await request.get(`${base}/control_selection/matching-templates/`, { headers });
     expect(listed.ok()).toBeTruthy();
@@ -149,7 +208,7 @@ async function saveAndRetrieve(page, request, info, kind) {
     await expect(row).toContainText('group');
     await shot(page, info, '22-saved-row-visible');
     await row.locator('button').first().click({ timeout: 7_000 });
-    await expect(page.getByRole('dialog', { name: /Prozess Details/ })).toContainText('group');
+    await expect(page.getByRole('dialog', { name: s.detailsDialog })).toContainText('group');
     await shot(page, info, '23-saved-details-viewed');
     const detail = await request.get(`${base}/control_selection/matching-templates/${savedId}/`, { headers });
     expect(detail.ok()).toBeTruthy();
@@ -174,7 +233,7 @@ async function saveAndRetrieve(page, request, info, kind) {
 }
 
 test.beforeEach(async ({ page }) => {
-  page.on('pageerror', error => console.error(`Browser error: ${error.message}`));
+  page.on('pageerror', error => console.error(`Browser error: ${error.message}\n${(error.stack||'').split('\n').slice(1,6).join('\n')}`));
 });
 
 test.afterEach(async ({ page }, info) => {
@@ -187,55 +246,122 @@ test.afterAll(() => {
   fs.rmSync(fixture, { force: true });
 });
 
-test('German propensity-score matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
-  await start(page, info, 'ps');
-  await shot(page, info, '07-group-indicator', '/group-indicator');
-  await page.getByRole('radio', { name: 'group' }).check();
-  await next(page);
-  await shot(page, info, '08-covariates', '/covariates');
-  await selectGridRow(page, 'age');
-  await selectGridRow(page, 'bmi');
-  await next(page);
-  await shot(page, info, '09-ratio', '/matching-ratio');
-  await page.getByText('1:1', { exact: true }).last().click();
-  await next(page);
-  await shot(page, info, '10-score-method', '/score-method');
-  await page.getByText('Logistische Regression', { exact: true }).last().click();
-  await next(page);
-  await shot(page, info, '11-algorithm', '/matching-algorithm');
-  await page.locator('.FormContainer').getByText(/Nearest Neighbour.*Matching/).click();
-  await page.getByText('Ohne Ersetzung', { exact: false }).last().click();
-  await next(page);
-  await shot(page, info, '12-caliper', '/propensity-score-caliper');
-  await page.locator('.FormContainer input').fill('1');
-  await page.getByRole('button', { name: /Fertig/ }).click();
-  await results(page, info);
-  await exports(page, info);
-  if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'ps');
+test.describe('German walkthrough', () => {
+  test.describe.configure({ mode: 'serial' });
+  test.use({ locale: 'de-DE' });
+  const s = STRINGS.de;
+
+  test('German propensity-score matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
+    await start(page, info, 'ps', s);
+    await shot(page, info, '07-group-indicator', '/group-indicator');
+    await page.getByRole('radio', { name: 'group' }).check();
+    await next(page, s);
+    await shot(page, info, '08-covariates', '/covariates');
+    await selectGridRow(page, 'age');
+    await selectGridRow(page, 'bmi');
+    await next(page, s);
+    await shot(page, info, '09-ratio', '/matching-ratio');
+    await page.getByText('1:1', { exact: true }).last().click();
+    await next(page, s);
+    await shot(page, info, '10-score-method', '/score-method');
+    await page.getByText(s.scoreLogistic, { exact: true }).last().click();
+    await next(page, s);
+    await shot(page, info, '11-algorithm', '/matching-algorithm');
+    await page.locator('.FormContainer').getByText(/Nearest Neighbor.*Matching/).click();
+    await page.getByText(s.withoutReplacement, { exact: false }).last().click();
+    await next(page, s);
+    await shot(page, info, '12-caliper', '/propensity-score-caliper');
+    await page.locator('.FormContainer input').fill('1');
+    const summaryResponse = page.waitForResponse(r => r.url().includes('/control_selection/summary'));
+    await page.getByRole('button', { name: s.done }).click();
+    await results(page, info, s, summaryResponse);
+    await exports(page, info, s);
+    if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'ps', s);
+  });
+
+  test('German variable matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
+    await start(page, info, 'vm', s);
+    await shot(page, info, '07-matching-variables', '/matching-variables');
+    await selectGridRow(page, 'age');
+    await selectGridRow(page, 'bmi');
+    await next(page, s);
+    await shot(page, info, '08-tolerances', '/matching-tolerances');
+    const bmi = page.getByRole('row', { name: /bmi/ }).getByRole('cell').last();
+    await bmi.dblclick();
+    await bmi.getByRole('textbox').fill('0.3');
+    await bmi.getByRole('textbox').press('Enter');
+    await shot(page, info, '09-tolerances-edited');
+    await next(page, s);
+    await shot(page, info, '10-comparison-groups', '/variable-group-indicator');
+    await page.getByRole('radio', { name: 'group' }).check();
+    await next(page, s);
+    await shot(page, info, '11-ratio', '/matching-ratio');
+    await page.getByText('1:1', { exact: true }).last().click();
+    const summaryResponse = page.waitForResponse(r => r.url().includes('/control_selection/summary'));
+    await next(page, s);
+    await results(page, info, s, summaryResponse);
+    await exports(page, info, s);
+    if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'vm', s);
+  });
 });
 
-test('German variable matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
-  await start(page, info, 'vm');
-  await shot(page, info, '07-matching-variables', '/matching-variables');
-  await selectGridRow(page, 'age');
-  await selectGridRow(page, 'bmi');
-  await next(page);
-  await shot(page, info, '08-tolerances', '/matching-tolerances');
-  const bmi = page.getByRole('row', { name: /bmi/ }).getByRole('cell').last();
-  await bmi.dblclick();
-  await bmi.getByRole('textbox').fill('0.3');
-  await bmi.getByRole('textbox').press('Enter');
-  await shot(page, info, '09-tolerances-edited');
-  await next(page);
-  await shot(page, info, '10-comparison-groups', '/variable-group-indicator');
-  await page.getByRole('radio', { name: 'group' }).check();
-  await next(page);
-  await shot(page, info, '11-ratio', '/matching-ratio');
-  await page.getByText('1:1', { exact: true }).last().click();
-  await next(page);
-  await results(page, info);
-  await exports(page, info);
-  if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'vm');
+test.describe('English walkthrough', () => {
+  test.describe.configure({ mode: 'serial' });
+  test.use({ locale: 'en-US' });
+  const s = STRINGS.en;
+
+  test('English propensity-score matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
+    await start(page, info, 'ps', s);
+    await shot(page, info, '07-group-indicator', '/group-indicator');
+    await page.getByRole('radio', { name: 'group' }).check();
+    await next(page, s);
+    await shot(page, info, '08-covariates', '/covariates');
+    await selectGridRow(page, 'age');
+    await selectGridRow(page, 'bmi');
+    await next(page, s);
+    await shot(page, info, '09-ratio', '/matching-ratio');
+    await page.getByText('1:1', { exact: true }).last().click();
+    await next(page, s);
+    await shot(page, info, '10-score-method', '/score-method');
+    await page.getByText(s.scoreLogistic, { exact: true }).last().click();
+    await next(page, s);
+    await shot(page, info, '11-algorithm', '/matching-algorithm');
+    await page.locator('.FormContainer').getByText(/Nearest Neighbor.*Matching/).click();
+    await page.getByText(s.withoutReplacement, { exact: false }).last().click();
+    await next(page, s);
+    await shot(page, info, '12-caliper', '/propensity-score-caliper');
+    await page.locator('.FormContainer input').fill('1');
+    const summaryResponse = page.waitForResponse(r => r.url().includes('/control_selection/summary'));
+    await page.getByRole('button', { name: s.done }).click();
+    await results(page, info, s, summaryResponse);
+    await exports(page, info, s);
+    if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'ps-en', s);
+  });
+
+  test('English variable matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
+    await start(page, info, 'vm', s);
+    await shot(page, info, '07-matching-variables', '/matching-variables');
+    await selectGridRow(page, 'age');
+    await selectGridRow(page, 'bmi');
+    await next(page, s);
+    await shot(page, info, '08-tolerances', '/matching-tolerances');
+    const bmi = page.getByRole('row', { name: /bmi/ }).getByRole('cell').last();
+    await bmi.dblclick();
+    await bmi.getByRole('textbox').fill('0.3');
+    await bmi.getByRole('textbox').press('Enter');
+    await shot(page, info, '09-tolerances-edited');
+    await next(page, s);
+    await shot(page, info, '10-comparison-groups', '/variable-group-indicator');
+    await page.getByRole('radio', { name: 'group' }).check();
+    await next(page, s);
+    await shot(page, info, '11-ratio', '/matching-ratio');
+    await page.getByText('1:1', { exact: true }).last().click();
+    const summaryResponse = page.waitForResponse(r => r.url().includes('/control_selection/summary'));
+    await next(page, s);
+    await results(page, info, s, summaryResponse);
+    await exports(page, info, s);
+    if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'vm-en', s);
+  });
 });
 
 test.fixme('restoring saved settings to the form is not implemented in the current profile', () => {});

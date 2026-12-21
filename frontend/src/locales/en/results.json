@@ -1,1 +1,46 @@
-{}
+{
+    "title": "Matching results",
+    "countsPre": "Pre-matching: {{variables}} variables, {{observations}} observations",
+    "countsPost": "Post-matching: {{variables}} variables, {{observations}} observations",
+    "colPreMatching": "Pre-matching",
+    "colPostMatching": "Post-matching",
+    "colVariable": "Variable",
+    "colDifference": "Difference/SMD",
+    "colBalance": "Balance",
+    "noPairs": {
+        "title": "No matches",
+        "body": "No pairs could be formed based on your selections."
+    },
+    "loading": "Loading matching results...",
+    "noData": "No data available",
+    "legendPsLabel": "PS:",
+    "legendPsValue": "Propensity Score",
+    "legendContinuousLabel": "Continuous variables:",
+    "legendContinuousValue": "Mean or Standardized Mean Difference (SMD)",
+    "legendCategoricalLabel": "Categorical variables:",
+    "legendCategoricalValue": "Proportions or raw difference in proportions",
+    "chart": {
+        "subtitlePre": "Pre-matching",
+        "subtitlePost": "Post-matching",
+        "selectedVariable": "Selected variable",
+        "boxplotXAxis": "Group indicator",
+        "histXAxis": "Selected variable categories",
+        "histYAxis": "Percentage population",
+        "histTooltip": "Percentage within the group",
+        "pointTooltip": "Value: {point.y:.2f}",
+        "groupLegend1": "Group 0",
+        "groupLegend2": "Group 1",
+        "outliers": "Outliers",
+        "pieTitle": "Balance of Covariates after Matching",
+        "pieSeriesName": "Proportion",
+        "boxplotSeriesPre1": "PRE Group 0 ({{details}})",
+        "boxplotSeriesPre2": "PRE Group 1 ({{details}})",
+        "boxplotSeriesPost1": "POST Group 0 ({{details}})",
+        "boxplotSeriesPost2": "POST Group 1 ({{details}})",
+        "pieBalancedLabel": "{{count}} of {{total}} variables"
+    },
+    "status": {
+        "balanced": "Balanced",
+        "notBalanced": "Not balanced"
+    }
+}

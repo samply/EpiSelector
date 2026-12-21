@@ -5,6 +5,7 @@ import common from './common.json';
 import errors from './errors.json';
 import exportTranslations from './export.json';
 import help from './help.json';
+import home from './home.json';
 import profile from './profile.json';
 import results from './results.json';
 import workflow from './workflow.json';
@@ -13,7 +14,7 @@ import workflow from './workflow.json';
 const pack = {
     tag: 'de',
     name: 'Deutsch',
-    namespaces: { auth, common, errors, export: exportTranslations, help, profile, results, workflow },
+    namespaces: { auth, common, errors, export: exportTranslations, help, home, profile, results, workflow },
     sections: {},
     mui: { core, grid },
     highcharts: {

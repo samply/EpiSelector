@@ -55,6 +55,7 @@ const toleranceDescription = (isMatchingTolerances, isAllMatchingVariables) => {
 
 /** Builds [parameter, value] rows for the matching protocol from the AppContext values. */
 export function buildMatchingParameterRows({
+    t,
     isMatchingMethod,
     isGroupIndicator,
     isVariableGroupIndicator,
@@ -69,7 +70,7 @@ export function buildMatchingParameterRows({
 }) {
     if (!isSet(isMatchingMethod, DEFAULTS.matchingMethod)) return [];
 
-    const rows = [["Matching-Methode", matchingMethodLabel(isMatchingMethod)]];
+    const rows = [["Matching-Methode", matchingMethodLabel(isMatchingMethod, t)]];
 
     const push = (label, value) => {
         if (isSet(value, null)) rows.push([label, String(value)]);

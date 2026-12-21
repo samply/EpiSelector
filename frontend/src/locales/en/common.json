@@ -1,5 +1,20 @@
 {
     "languageSwitch": {
         "label": "Language"
+    },
+    "cardHeader": {
+        "matching": "Matching"
+    },
+    "alert": {
+        "title": {
+            "error": "Error"
+        }
+    },
+    "button": {
+        "back": "Back",
+        "next": "Next",
+        "finish": "Done",
+        "end": "End",
+        "cancel": "Cancel"
     }
 }

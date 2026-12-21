@@ -1,1 +1,80 @@
-{}
+{
+    "navigation": {
+        "title": "Steps"
+    },
+    "matchingMethod": {
+        "title": "Matching method",
+        "tileVariableMatching": "Variable matching",
+        "tilePropensityScore": "Propensity Score Matching",
+        "alertNoMethod": "No matching method — ",
+        "alertNoMethodAction": "You must select a matching method to continue"
+    },
+    "groupIndicator": {
+        "title": "Group indicator",
+        "ariaLabel": "Group indicator"
+    },
+    "variableGroupIndicator": {
+        "title": "Variable for defining comparison groups",
+        "setButton": "Set group indicator",
+        "chip": "Group indicator: {{value}}",
+        "ariaLabel": "Group indicator",
+        "navLabel": "Definition of comparison groups"
+    },
+    "covariates": {
+        "title": "Covariates",
+        "chipCount_one": "{{count}} covariate",
+        "chipCount_other": "{{count}} covariates"
+    },
+    "matchingVariables": {
+        "title": "Matching variables",
+        "chipCount_one": "{{count}} matching variable",
+        "chipCount_other": "{{count}} matching variables"
+    },
+    "matchingTolerances": {
+        "title": "Matching tolerance",
+        "colSelectedVariable": "Selected variable",
+        "colToleranceValue": "Tolerance value",
+        "chipCount_one": "{{count}} tolerance value",
+        "chipCount_other": "{{count}} tolerance values"
+    },
+    "matchingRatio": {
+        "title": "Matching ratio"
+    },
+    "scoreMethod": {
+        "title": "Method for score estimation",
+        "optionLogistic": "Logistic Regression",
+        "optionMachineLearning": "Machine learning method"
+    },
+    "algorithm": {
+        "title": "Matching algorithm",
+        "optionNearest": "Nearest Neighbor",
+        "optionOptimal": "Optimal Matching",
+        "controlsHeading": "Selection of controls:",
+        "withoutReplacementLabel": "Without replacement",
+        "withoutReplacementExplanation": "each untreated individual can serve as a control for only one treated individual.",
+        "withReplacementLabel": "With replacement",
+        "withReplacementExplanation": "an untreated individual can serve as a control for multiple treated individuals."
+    },
+    "caliper": {
+        "title": "Propensity score caliper",
+        "valueHint": "Enter a value between 0 and 1:",
+        "fieldLabel": "Caliper",
+        "navLabel": "Propensity score caliper"
+    },
+    "dataSource": {
+        "title": "Select data source",
+        "tileLocal": "Local",
+        "tileExternal": "External source",
+        "localHint": "Upload your data locally from your computer."
+    },
+    "uploadData": {
+        "title": "Upload file",
+        "alertNoData": "No data — ",
+        "alertNoDataAction": "You must upload a file to continue",
+        "dropText": "Drop CSV file here or",
+        "selectFile": "Select file",
+        "importSuccess": "CSV successfully imported.",
+        "errorDuplicateColumns": "Error - The CSV contains duplicate column names ({{names}}). Please rename the columns uniquely.",
+        "errorGeneric": "Error - Please try again."
+    }
+}

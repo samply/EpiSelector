@@ -13,6 +13,7 @@ import {
     CircularProgress
 } from '@mui/material';
 import { useAuth } from '../../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 function TabPanel({ children, value, index, ...other }) {
     return (
@@ -40,6 +41,7 @@ function LoginDialog({ open, onClose }) {
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const { t } = useTranslation();
     
     const { login, register } = useAuth();
 
@@ -54,7 +56,7 @@ function LoginDialog({ open, onClose }) {
         setLoading(true);
 
         if (!loginData.username || !loginData.password) {
-            setError('Bitte füllen Sie alle Felder aus');
+            setError(t('auth:error.fillAllFields'));
             setLoading(false);
             return;
         }
@@ -69,7 +71,7 @@ function LoginDialog({ open, onClose }) {
             setLoginData({ username: '', password: '' });
         } else {
             console.error('❌ Login failed:', result.message);
-            setError(result.message || 'Login fehlgeschlagen');
+            setError(result.message || t('auth:error.loginFailed'));
         }
         setLoading(false);
     };
@@ -80,19 +82,19 @@ function LoginDialog({ open, onClose }) {
         setLoading(true);
 
         if (!registerData.username || !registerData.password) {
-            setError('Bitte füllen Sie alle Felder aus');
+            setError(t('auth:error.fillAllFields'));
             setLoading(false);
             return;
         }
 
         if (registerData.password !== registerData.confirmPassword) {
-            setError('Passwörter stimmen nicht überein');
+            setError(t('auth:error.passwordMismatch'));
             setLoading(false);
             return;
         }
 
         if (registerData.password.length < 6) {
-            setError('Passwort muss mindestens 6 Zeichen lang sein');
+            setError(t('auth:error.passwordTooShort'));
             setLoading(false);
             return;
         }
@@ -111,7 +113,7 @@ function LoginDialog({ open, onClose }) {
             });
         } else {
             console.error('❌ Registration failed:', result.message);
-            setError(result.message || 'Registrierung fehlgeschlagen');
+            setError(result.message || t('auth:error.registrationFailed'));
         }
         setLoading(false);
     };
@@ -131,8 +133,8 @@ function LoginDialog({ open, onClose }) {
         <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
             <DialogTitle>
                 <Tabs value={tabValue} onChange={handleTabChange} centered>
-                    <Tab label="Anmelden" />
-                    <Tab label="Registrieren" />
+                    <Tab label={t('auth:tab.login')} />
+                    <Tab label={t('auth:tab.register')} />
                 </Tabs>
             </DialogTitle>
             
@@ -148,7 +150,7 @@ function LoginDialog({ open, onClose }) {
                     <form onSubmit={handleLogin}>
                         <TextField
                             fullWidth
-                            label="Benutzername"
+                            label={t('auth:field.username')}
                             value={loginData.username}
                             onChange={(e) => setLoginData({ ...loginData, username: e.target.value })}
                             margin="normal"
@@ -156,7 +158,7 @@ function LoginDialog({ open, onClose }) {
                         />
                         <TextField
                             fullWidth
-                            label="Passwort"
+                            label={t('auth:field.password')}
                             type="password"
                             value={loginData.password}
                             onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
@@ -171,7 +173,7 @@ function LoginDialog({ open, onClose }) {
                     <form onSubmit={handleRegister}>
                         <TextField
                             fullWidth
-                            label="Benutzername"
+                            label={t('auth:field.username')}
                             value={registerData.username}
                             onChange={(e) => setRegisterData({ ...registerData, username: e.target.value })}
                             margin="normal"
@@ -179,7 +181,7 @@ function LoginDialog({ open, onClose }) {
                         />
                         <TextField
                             fullWidth
-                            label="Passwort"
+                            label={t('auth:field.password')}
                             type="password"
                             value={registerData.password}
                             onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
@@ -188,7 +190,7 @@ function LoginDialog({ open, onClose }) {
                         />
                         <TextField
                             fullWidth
-                            label="Passwort bestätigen"
+                            label={t('auth:field.confirmPassword')}
                             type="password"
                             value={registerData.confirmPassword}
                             onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
@@ -201,7 +203,7 @@ function LoginDialog({ open, onClose }) {
 
             <DialogActions>
                 <Button onClick={handleClose}>
-                    Abbrechen
+                    {t('common:button.cancel')}
                 </Button>
                 {tabValue === 0 ? (
                     <Button 
@@ -210,7 +212,7 @@ function LoginDialog({ open, onClose }) {
                         disabled={loading}
                         startIcon={loading ? <CircularProgress size={20} /> : null}
                     >
-                        Anmelden
+                        {t('auth:tab.login')}
                     </Button>
                 ) : (
                     <Button 
@@ -219,7 +221,7 @@ function LoginDialog({ open, onClose }) {
                         disabled={loading}
                         startIcon={loading ? <CircularProgress size={20} /> : null}
                     >
-                        Registrieren
+                        {t('auth:tab.register')}
                     </Button>
                 )}
             </DialogActions>

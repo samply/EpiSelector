@@ -1,0 +1,16 @@
+{
+    "welcome": {
+        "titleLine1": "Willkommen beim EpiSelector,",
+        "titleLine2": "Ihrem Beobachtungsstudien-Assistenten",
+        "intro": "Mithilfe des Beobachtungsstudien-Assistenten können Sie aus Ihrem Datensatz anhand festzulegender Kriterien Vergleichsgruppen bilden. Der EpiSelector stellt hierfür verschiedene Methoden zur Verfügung.",
+        "noteHeading": "Bitte beachten Sie:",
+        "noteIntro": "Mit Behandelten oder der Behandlungsgruppe meinen wir je nach Studiendesign auch",
+        "noteCasesItem": "Fälle und",
+        "noteExposedItem": "Exponierte"
+    },
+    "disclaimer": {
+        "title": "Disclaimer",
+        "understoodButton": "Verstanden"
+    },
+    "startButton": "Start"
+}

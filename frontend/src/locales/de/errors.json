@@ -1,1 +1,30 @@
-{}
+{
+    "auth": {
+        "registration_failed": "Registrierung fehlgeschlagen. Bitte prüfen Sie Ihre Angaben.",
+        "invalid_credentials": "Ungültige Anmeldedaten.",
+        "not_authenticated": "Bitte melden Sie sich an, um fortzufahren.",
+        "access_denied": "Sie haben keinen Zugriff auf diese Ressource."
+    },
+    "matching_template": {
+        "invalid": "Die Matching-Vorlage konnte nicht gespeichert werden: ungültige Daten.",
+        "not_found": "Die gespeicherte Matching-Vorlage wurde nicht gefunden.",
+        "save_failed": "Fehler beim Speichern der Matching-Vorlage."
+    },
+    "matching": {
+        "invalid_input": "Ungültige Matching-Parameter. Bitte prüfen Sie Ihre Angaben.",
+        "failed": "Die Matching-Berechnung ist fehlgeschlagen."
+    },
+    "upstream": {
+        "unavailable": "Der Analyse-Server ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut."
+    },
+    "internal": {
+        "error": "Ein interner Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+    },
+    "language": {
+        "unsupported": "Diese Sprache wird nicht unterstützt.",
+        "preference_read_failed": "Die Spracheinstellung konnte nicht gelesen werden.",
+        "preference_write_failed": "Die Spracheinstellung konnte nicht gespeichert werden."
+    },
+    "network": "Netzwerkfehler. Bitte versuchen Sie es erneut.",
+    "generic": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+}

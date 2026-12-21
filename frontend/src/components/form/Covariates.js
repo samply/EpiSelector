@@ -12,9 +12,11 @@ import { useEffect, useState } from "react";
 import { CardHeader } from "@mui/material";
 import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovariates, isGroupIndicator, setWorkflow }) {
+    const { t } = useTranslation();
 
     console.log(isColumnNames);
 
@@ -44,7 +46,8 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
 
         setAllCovariates(kVarray);
 
-        if (selectedRowsData.length != []) { setCovariates(selectedRowsData.length + " Kontrollvariablen"); }
+        // Store the raw count; NavB and the save dialog translate the chip at render time.
+        if (selectedRowsData.length != []) { setCovariates(selectedRowsData.length); }
     };
 
     console.log(isAllCovariates);
@@ -56,7 +59,7 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
         if (Array.isArray(isAllCovariates) && isAllCovariates.some((row) => row.var === isGroupIndicator)) {
             const remaining = isAllCovariates.filter((row) => row.var !== isGroupIndicator);
             setAllCovariates(remaining);
-            setCovariates(remaining.length > 0 ? remaining.length + " Kontrollvariablen" : 'defaultCovariates');
+            setCovariates(remaining.length > 0 ? remaining.length : 'defaultCovariates');
         }
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -68,14 +71,14 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%", height: "57.5%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingLeft: "2%"}}>
-                    Kontrollvariablen
+                    {t('workflow:covariates.title')}
                 </Typography>
                 <br/>
                 <DataGrid id="datagrid" density="compact"
@@ -112,7 +115,7 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                                <Grid item>
                 <Link style={{textDecoration: "none"}} onClick={() => {
@@ -125,7 +128,7 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
 
             </Grid>

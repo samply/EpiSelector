@@ -13,10 +13,12 @@ import { CardHeader } from "@mui/material";
 import Card from "@mui/material/Card";
 import Box from "@mui/material/Box";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 
 function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, setMatchingTolerances, isAllMatchingVariables, isMatchingTolerances, setWorkflow, setToleranceRange }) {
+    const { t } = useTranslation();
 
     console.log("setToleranceRange", setToleranceRange);
     console.log("typeof setToleranceRange", typeof setToleranceRange);
@@ -39,8 +41,8 @@ function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, se
 
     const columns = [
         { field: 'id', headerName: 'ID', width: 0, hide: true},
-        { field: 'selectedVariable', headerName: 'Ausgewählte Variable', width: 295},
-        { field: 'toleranceValue', headerName: 'Toleranzwert', width: 290,  renderCell: (params) => (
+        { field: 'selectedVariable', headerName: t('workflow:matchingTolerances.colSelectedVariable'), width: 295},
+        { field: 'toleranceValue', headerName: t('workflow:matchingTolerances.colToleranceValue'), width: 290,  renderCell: (params) => (
                 <span>± {params.value}</span>
             ),
             editable: true,
@@ -77,7 +79,8 @@ function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, se
             return Number.isFinite(numericValue) && numericValue !== 0;
             }).length;
 
-            setMatchingTolerancesChip(`${nonZeroToleranceCount} Toleranzwerte`);
+            // Store the raw count; the chip is translated at render time in NavB.
+        setMatchingTolerancesChip(nonZeroToleranceCount);
         }, [toleranceValue, setMatchingTolerancesChip]);
 
     console.log(tableArray);
@@ -88,14 +91,14 @@ function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, se
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%", height: "59%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingLeft: "2%"}}>
-                    Matchingtoleranz
+                    {t('workflow:matchingTolerances.title')}
                 </Typography>
                 <br/>
 
@@ -130,7 +133,7 @@ function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, se
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                                <Grid item>
                 <Link style={{textDecoration: "none"}} to='/variable-group-indicator' onClick={() => {
@@ -143,7 +146,7 @@ function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, se
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
             </Grid>
         </Card>

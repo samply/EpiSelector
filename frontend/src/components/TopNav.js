@@ -8,12 +8,14 @@ import { useAuth } from '../context/AuthContext';
 import AppContext from '../AppContext';
 import LoginDialog from './auth/LoginDialog';
 import LanguageSwitch from './LanguageSwitch';
+import { useTranslation } from 'react-i18next';
 
 
 function TopNav({setWorkflow, setDataSource, setFile, setMatchingMethod, setGroupIndicator, setCovariates, setRatio, setScoreMethod, setAlgorithm,setReplacement, setCaliper}) {
     const [loginDialogOpen, setLoginDialogOpen] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
     const { currentUser, logout, isAuthenticated } = useAuth();
+    const { t } = useTranslation();
     const navigate = useNavigate();
     
     // AppContext für fallback falls Props nicht verfügbar sind
@@ -84,7 +86,7 @@ function TopNav({setWorkflow, setDataSource, setFile, setMatchingMethod, setGrou
                 {isAuthenticated ? (
                     <>
                         <Typography variant="body2" sx={{ color: 'white', mr: 1 }}>
-                            Willkommen, {currentUser?.first_name || currentUser?.username}
+                            {t('auth:nav.welcome', { name: currentUser?.first_name || currentUser?.username })}
                         </Typography>
                         <IconButton
                             onClick={handleMenuOpen}
@@ -98,10 +100,10 @@ function TopNav({setWorkflow, setDataSource, setFile, setMatchingMethod, setGrou
                             onClose={handleMenuClose}
                         >
                             <MenuItem onClick={handleProfileClick}>
-                                Mein Profil
+                                {t('auth:nav.profile')}
                             </MenuItem>
                             <MenuItem onClick={handleLogout}>
-                                Abmelden
+                                {t('auth:nav.logout')}
                             </MenuItem>
                         </Menu>
                     </>
@@ -119,7 +121,7 @@ function TopNav({setWorkflow, setDataSource, setFile, setMatchingMethod, setGrou
                         onClick={() => setLoginDialogOpen(true)}
                         startIcon={<Person />}
                     >
-                        Anmelden
+                        {t('auth:nav.login')}
                     </Button>
                 )}
             </Box>

@@ -1,13 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { API_BASE_URL } from '../apiBaseUrl';
-import { backendErrorMessage } from '../model/backendErrorMessages';
+import { backendErrorMessage, genericBackendError } from '../model/backendErrorMessages';
+import { useTranslation } from 'react-i18next';
+import { readStoredLanguage } from '../i18n/languageStorage';
 
 const AuthContext = createContext();
+
+const LANGUAGE_PREFERENCE_ENDPOINT = '/api/language-preference/';
+const SUPPORTED_PREFERENCES = ['de', 'en'];
 
 export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [currentUser, setCurrentUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const { t, i18n } = useTranslation();
 
     // Prüfe beim App-Start ob ein Token vorhanden ist (nur wenn explizit angemeldet)
     useEffect(() => {
@@ -43,7 +49,7 @@ export const AuthProvider = ({ children }) => {
     const register = async (username, password) => {
         try {
             console.log('📝 Registrierungsversuch für:', username);
-            
+
             const response = await fetch(`${API_BASE_URL}/api/register/`, {
                 method: 'POST',
                 headers: {
@@ -61,19 +67,19 @@ export const AuthProvider = ({ children }) => {
                 // Speichere Token und Benutzerdaten
                 localStorage.setItem('auth_token', data.token);
                 localStorage.setItem('user_data', JSON.stringify(data.user));
-                
+
                 setCurrentUser(data.user);
                 setIsAuthenticated(true);
-                
+
                 console.log('✅ Registrierung erfolgreich:', data.user.username);
                 return { success: true, message: data.code, user: data.user };
             } else {
                 console.error('❌ Registrierung fehlgeschlagen:', data.code);
-                return { success: false, message: backendErrorMessage(data) };
+                return { success: false, message: backendErrorMessage(data, t) };
             }
         } catch (error) {
             console.error('❌ Registrierung Netzwerkfehler:', error);
-            return { success: false, message: 'Netzwerkfehler bei der Registrierung' };
+            return { success: false, message: t('errors:network') };
         }
     };
 
@@ -81,7 +87,7 @@ export const AuthProvider = ({ children }) => {
     const login = async (username, password) => {
         try {
             console.log('🔑 Anmeldeversuch für:', username);
-            
+
             const response = await fetch(`${API_BASE_URL}/api/login/`, {
                 method: 'POST',
                 headers: {
@@ -99,19 +105,21 @@ export const AuthProvider = ({ children }) => {
                 // Speichere Token und Benutzerdaten
                 localStorage.setItem('auth_token', data.token);
                 localStorage.setItem('user_data', JSON.stringify(data.user));
-                
+
                 setCurrentUser(data.user);
                 setIsAuthenticated(true);
-                
+
                 console.log('✅ Anmeldung erfolgreich:', data.user.username);
+                // Account preference wins over the browser; an unset account seeds once from an explicit browser choice.
+                await applyAccountPreference();
                 return { success: true, message: data.code, user: data.user };
             } else {
                 console.error('❌ Anmeldung fehlgeschlagen:', data.code);
-                return { success: false, message: backendErrorMessage(data) };
+                return { success: false, message: backendErrorMessage(data, t) };
             }
         } catch (error) {
             console.error('❌ Anmeldung Netzwerkfehler:', error);
-            return { success: false, message: 'Netzwerkfehler bei der Anmeldung' };
+            return { success: false, message: t('errors:network') };
         }
     };
 
@@ -119,7 +127,7 @@ export const AuthProvider = ({ children }) => {
     const logout = async () => {
         try {
             console.log('🚪 Abmeldeversuch für:', currentUser?.username);
-            
+
             // Backend-Logout (Token löschen)
             await apiCall('/api/logout/', {
                 method: 'POST',
@@ -127,10 +135,13 @@ export const AuthProvider = ({ children }) => {
             // Lokale Daten löschen
             localStorage.removeItem('auth_token');
             localStorage.removeItem('user_data');
-            
+
             setCurrentUser(null);
             setIsAuthenticated(false);
-            
+
+            // changeLanguage() without an argument re-runs the detector; only explicit choices are stored.
+            await i18n.changeLanguage();
+
             console.log('✅ Erfolgreich abgemeldet');
             return { success: true, message: 'Erfolgreich abgemeldet' };
         } catch (error) {
@@ -144,16 +155,61 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    // Best-effort account sync of an explicit choice; a failed write only warns.
+    const saveLanguagePreference = async (tag) => {
+        if (!SUPPORTED_PREFERENCES.includes(tag)) {
+            return { success: false };
+        }
+        try {
+            const response = await apiCall(LANGUAGE_PREFERENCE_ENDPOINT, {
+                method: 'PUT',
+                body: JSON.stringify({ language: tag }),
+            });
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                console.warn('Account language preference could not be saved:', backendErrorMessage(body, t));
+                return { success: false };
+            }
+            return { success: true };
+        } catch (error) {
+            console.warn('Account language preference could not be saved:', t('errors:language.preference_write_failed'));
+            return { success: false };
+        }
+    };
+
+    // After login the account preference wins; an unset account seeds once from the explicit browser choice.
+    const applyAccountPreference = async () => {
+        try {
+            const response = await apiCall(LANGUAGE_PREFERENCE_ENDPOINT);
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                console.warn('Account language preference could not be read:', backendErrorMessage(body, t));
+                return;
+            }
+            const data = await response.json().catch(() => ({}));
+            if (data && SUPPORTED_PREFERENCES.includes(data.language)) {
+                await i18n.changeLanguage(data.language);
+                return;
+            }
+            const stored = readStoredLanguage();
+            if (SUPPORTED_PREFERENCES.includes(stored)) {
+                await saveLanguagePreference(stored);
+            }
+        } catch (error) {
+            console.warn('Account language preference could not be read:', genericBackendError(t));
+        }
+    };
+
     // Matching-Vorlage speichern
     const saveMatchingProcess = async (processData) => {
         try {
             console.log('💾 Speichere Matching-Vorlage:', processData);
-            
+
             // Füge User-ID hinzu falls ein Benutzer angemeldet ist
             if (currentUser && currentUser.id) {
                 processData.user_id = currentUser.id;
             }
-            
+
             const response = await apiCall('/control_selection/matching-templates/', {
                 method: 'POST',
                 body: JSON.stringify(processData),
@@ -166,11 +222,11 @@ export const AuthProvider = ({ children }) => {
                 return { success: true, code: data.code, id: data.id };
             } else {
                 console.error('❌ Fehler beim Speichern:', data.code);
-                return { success: false, message: backendErrorMessage(data) };
+                return { success: false, message: backendErrorMessage(data, t) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Speichern:', error);
-            return { success: false, message: 'Netzwerkfehler beim Speichern' };
+            return { success: false, message: t('errors:network') };
         }
     };
 
@@ -178,9 +234,9 @@ export const AuthProvider = ({ children }) => {
     const getSavedProcesses = async () => {
         try {
             console.log('📋 Lade gespeicherte Vorlagen...');
-            
+
             const response = await apiCall('/control_selection/matching-templates/');
-            
+
             if (response.ok) {
                 const data = await response.json();
                 console.log('✅ Gespeicherte Vorlagen geladen:', data.length);
@@ -188,11 +244,11 @@ export const AuthProvider = ({ children }) => {
             } else {
                 const data = await response.json().catch(() => ({}));
                 console.error('❌ Fehler beim Laden der Vorlagen:', data.code);
-                return { success: false, message: backendErrorMessage(data) };
+                return { success: false, message: backendErrorMessage(data, t) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Laden:', error);
-            return { success: false, message: 'Netzwerkfehler beim Laden' };
+            return { success: false, message: t('errors:network') };
         }
     };
 
@@ -200,9 +256,9 @@ export const AuthProvider = ({ children }) => {
     const getMatchingProcess = async (processId) => {
         try {
             console.log('📄 Lade Matching-Vorlage:', processId);
-            
+
             const response = await apiCall(`/control_selection/matching-templates/${processId}/`);
-            
+
             if (response.ok) {
                 const data = await response.json();
                 console.log('✅ Matching-Vorlage geladen');
@@ -210,11 +266,11 @@ export const AuthProvider = ({ children }) => {
             } else {
                 const data = await response.json().catch(() => ({}));
                 console.error('❌ Fehler beim Laden der Vorlage:', data.code);
-                return { success: false, message: backendErrorMessage(data) };
+                return { success: false, message: backendErrorMessage(data, t) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Laden:', error);
-            return { success: false, message: 'Netzwerkfehler beim Laden' };
+            return { success: false, message: t('errors:network') };
         }
     };
 
@@ -222,7 +278,7 @@ export const AuthProvider = ({ children }) => {
     const deleteMatchingProcess = async (processId) => {
         try {
             console.log('🗑️ Lösche Matching-Vorlage:', processId);
-            
+
             const response = await apiCall(`/control_selection/matching-templates/${processId}/`, {
                 method: 'DELETE',
             });
@@ -234,11 +290,11 @@ export const AuthProvider = ({ children }) => {
             } else {
                 const data = await response.json().catch(() => ({}));
                 console.error('❌ Fehler beim Löschen:', data.code);
-                return { success: false, message: backendErrorMessage(data) };
+                return { success: false, message: backendErrorMessage(data, t) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Löschen:', error);
-            return { success: false, message: 'Netzwerkfehler beim Löschen' };
+            return { success: false, message: t('errors:network') };
         }
     };
 
@@ -250,16 +306,17 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
-        
+        saveLanguagePreference,
+
         // Matching-Prozesse
         saveMatchingProcess,
         getSavedProcesses,
         getMatchingProcess,
         deleteMatchingProcess,
-        
+
         // Helper
         apiCall,
-        
+
         // Legacy Support (für bestehende Komponenten)
         user: currentUser,
         savedProcesses: [],

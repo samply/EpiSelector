@@ -19,12 +19,13 @@ import {visitedSite} from "../NavB";
 import Grid from '@mui/material/Grid';
 import { useAuth } from '../../context/AuthContext';
 import { TextField, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
-import {matchingMethodLabel} from "../../model/matchingMethodLabel";
+import {matchingMethodLabel, algorithmLabel, scoreMethodLabel} from "../../model/matchingMethodLabel";
 import {buildMatchingParameterRows} from "../../model/matchingParameters";
 import {toAlgorithmCode, toScoreMethodCode} from "../../model/wireContract";
 import {calculateMatchingVariableCounts} from "../../model/matchingVariableCounts";
 import {buildMatchingProtokollMarkdown} from "../../model/protocolMarkdown";
 import ArticleIcon from '@mui/icons-material/Article';
+import { useTranslation } from 'react-i18next';
 
 // EpiSelector color scheme (mirrors App.css and component color values)
 const PDF_COLORS = {
@@ -38,6 +39,7 @@ const PDF_COLORS = {
 function DataExport() {
     const { isSummaryData, isResultDataset, isMatchingMethod, isReplacement, setDataSource, setFile, setMatchingMethod, setGroupIndicator, setCovariates, setRatio, setRatioNav, setScoreMethod, setAlgorithm, setReplacement, setCaliper, setDisclaimer, setWorkflow, setFullDataset, isGroupIndicator, isVariableGroupIndicator, isResults, isCovariates, isRatio, isScoreMethod, isAlgorithm, isCaliper, isToleranceRange, isMatchingVariables, isAllMatchingVariables, isMatchingTolerances, isAllCovariates, isColumnNames } = useContext(AppContext);
     const { user, isAuthenticated, saveMatchingProcess } = useAuth();
+    const { t } = useTranslation();
     const [saveDialogOpen, setSaveDialogOpen] = useState(false);
     const [processName, setProcessName] = useState('');
     const [saving, setSaving] = useState(false);
@@ -56,7 +58,7 @@ function DataExport() {
             columnHeader1,
             "Differenz",
             "Balance"
-        ];        
+        ];
         const tableRows = [];
 
         // Fixed 4 decimals so the decimal points line up; non-numbers (e.g. "Balanced") pass through
@@ -68,7 +70,7 @@ function DataExport() {
 
         isSummaryData.forEach((variable, index) => {
             console.log(`Protokoll Export - Variable ${index}:`, variable);
-            
+
             const ticketData = [
                 variable.row_names || "",
                 formatProtocolNumber(variable.unadjusted_means_treated),
@@ -79,12 +81,13 @@ function DataExport() {
                 formatProtocolNumber(variable.adjusted_mean_diff),
                 variable.balance_covariates_post_matching || "Balanced",
             ];
-            
+
             console.log(`Protokoll Export - Processed ticketData for variable ${index}:`, ticketData);
             tableRows.push(ticketData);
         });
 
         const parameterRows = buildMatchingParameterRows({
+            t,
             isMatchingMethod,
             isGroupIndicator,
             isVariableGroupIndicator,
@@ -119,23 +122,23 @@ function DataExport() {
 
     const Matchingprotokoll = () => {
         if (!isSummaryData || !Array.isArray(isSummaryData) || isSummaryData.length === 0) {
-            alert("Fehler: Keine Summary-Daten verfügbar. Bitte führen Sie zuerst das Matching durch.");
+            alert(t('export:error.noSummaryData'));
             return;
         }
-        
+
         const { tableColumn, tableRows, parameterRows, counts } = buildProtocolData();
 
         const date = new Date().toString().split(" ");
         const dateStr = date[0] + date[1] + date[2] + date[3] + date[4];
-        
+
         const newDoc = new jsPDF();
-        
+
         newDoc.setFontSize(20);
         newDoc.setTextColor(...PDF_COLORS.primary);
         newDoc.setFont('helvetica', 'bold');
         newDoc.text("Matching Protokoll", 14, 15);
         newDoc.setFont('helvetica', 'normal');
-        
+
         let startY = 25;
         if (parameterRows.length > 0) {
             newDoc.autoTable({
@@ -150,7 +153,7 @@ function DataExport() {
             });
             startY = newDoc.lastAutoTable.finalY + 10;
         }
-        
+
         // Break heading + counts + table to a new page when space runs out
         if (startY > 250) {
             newDoc.addPage();
@@ -163,7 +166,7 @@ function DataExport() {
         newDoc.text("Matching Ergebnisse", 14, startY);
         newDoc.setFont('helvetica', 'normal');
         startY += 10;
-        
+
         if (counts) {
             const { preMatchingVariableCount, postMatchingVariableCount, preCases, preControls, postCases, postControls } = counts;
             newDoc.setFontSize(9);
@@ -173,14 +176,14 @@ function DataExport() {
             newDoc.text(`Post-Matching: ${postMatchingVariableCount} Variablen, ${postCases + postControls} Beobachtungen`, 14, startY + 5);
             startY += 5 + 4;
         }
-        
+
         // Columns 1-6 (means/differences) right-aligned so the decimal points line up exactly
         const columnAlignments = ['left', 'right', 'right', 'right', 'right', 'right', 'right', 'center'];
         const headerCells = tableColumn.map((title, index) => ({
             content: title,
             styles: { halign: columnAlignments[index] },
         }));
-        
+
         // Pre/Post band spans the column groups via colSpan (instead of a separate 9-column table)
         const groupHeaderCells = [
             { content: "", styles: { fillColor: PDF_COLORS.lightPrimary } },
@@ -196,7 +199,7 @@ function DataExport() {
             },
             { content: "", styles: { fillColor: PDF_COLORS.lightPrimary } },
         ];
-        
+
         newDoc.autoTable({
             head: [groupHeaderCells, headerCells],
             body: tableRows,
@@ -216,7 +219,7 @@ function DataExport() {
                 7: { halign: 'center' },
             },
         });
-        
+
         // Break legend to a new page when space runs out
         let legendY = newDoc.lastAutoTable.finalY + 6;
         if (legendY > 270) {
@@ -228,18 +231,18 @@ function DataExport() {
         newDoc.text("PS: Propensity Score", 14, legendY);
         newDoc.text("stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)", 14, legendY + 4);
         newDoc.text("kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen", 14, legendY + 8);
-        
+
         newDoc.save(`matchingprotokoll${dateStr}.pdf`);
     };
 
     const downloadCSV = () => {
         if (!isResultDataset || !Array.isArray(isResultDataset) || isResultDataset.length === 0) {
-            alert("Fehler: Keine Result-Daten verfügbar. Bitte führen Sie zuerst das Matching durch.");
+            alert(t('export:error.noResultData'));
             return;
         }
-        
+
         console.log("CSV Export - isResultDataset:", isResultDataset);
-        
+
         // Header: named dataset columns first (all-NA columns survive jsonlite's omission of NA keys), leftover result keys appended
         const datasetColumns = (Array.isArray(isColumnNames) ? isColumnNames : [])
             .filter(name => typeof name === 'string' && name.trim() !== '');
@@ -248,22 +251,17 @@ function DataExport() {
         const headers = datasetColumns.length > 0
             ? datasetColumns.concat(allKeys.filter(key => !datasetColumns.includes(key)))
             : firstRowKeys.concat(allKeys.filter(key => !firstRowKeys.includes(key)));
-        
+
         // With replacement, MatchIt assigns no pair IDs (one control can serve several pairs) and match.data() drops the MatchingID column entirely
         const hasMatchingID = isResultDataset.some(
             row => Object.prototype.hasOwnProperty.call(row, 'MatchingID')
         );
         if (!hasMatchingID) {
-            alert(
-                'Hinweis: Der exportierte Datensatz enthält keine Spalte "MatchingID".\n\n' +
-                'Bei Matching mit Zurücklegen (Ersetzung) vergibt MatchIt keine Paar-IDs, da dieselbe ' +
-                'Kontrolleinheit mehreren Paaren zugehören kann. Die Spalte erscheint bei Matching ohne ' +
-                'Zurücklegen sowie bei Exaktem und Optimalem Matching.'
-            );
+            alert(t('export:csv.pairIdNotice'));
         }
-        
+
         let csvContent = headers.join(',') + '\n';
-        
+
         isResultDataset.forEach(row => {
             const values = headers.map(header => {
                 let value = row[header];
@@ -278,18 +276,18 @@ function DataExport() {
             });
             csvContent += values.join(',') + '\n';
         });
-        
+
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
-        
+
         if (link.download !== undefined) {
             const url = URL.createObjectURL(blob);
             link.setAttribute('href', url);
-            
+
             const date = new Date().toString().split(" ");
             const dateStr = date[0] + date[1] + date[2] + date[3] + date[4];
             link.setAttribute('download', `matching_datensatz_${dateStr}.csv`);
-            
+
             link.style.visibility = 'hidden';
             document.body.appendChild(link);
             link.click();
@@ -300,7 +298,7 @@ function DataExport() {
     // Markdown export of the matching protocol: same content as the PDF, formatting in model/protokollMarkdown.js
     const downloadMarkdown = () => {
         if (!isSummaryData || !Array.isArray(isSummaryData) || isSummaryData.length === 0) {
-            alert("Fehler: Keine Summary-Daten verfügbar. Bitte führen Sie zuerst das Matching durch.");
+            alert(t('export:error.noSummaryData'));
             return;
         }
 
@@ -326,7 +324,7 @@ function DataExport() {
 
     const handleSaveProcess = () => {
         if (!isAuthenticated) {
-            alert('Sie müssen angemeldet sein, um eine Maske zu speichern.');
+            alert(t('export:saveTemplate.mustBeLoggedIn'));
             return;
         }
         setSaveDialogOpen(true);
@@ -334,12 +332,12 @@ function DataExport() {
 
     const saveCurrentProcess = async () => {
         if (!processName.trim()) {
-            alert('Bitte geben Sie einen Namen für die Maske ein.');
+            alert(t('export:saveTemplate.enterName'));
             return;
         }
 
         setSaving(true);
-        
+
         try {
             // Stable wire/DB contract: distinct snake_case domain fields, stable enum codes,
             // separate caliper/matching_tolerances and covariates/matching_variables, JSON null for missing values.
@@ -366,31 +364,31 @@ function DataExport() {
                     : (isVariableGroupIndicator && isVariableGroupIndicator !== 'defaultVariableGroupIndicator'
                         ? isVariableGroupIndicator
                         : null);
-                
+
                 if (isAllCovariates && Array.isArray(isAllCovariates)) {
                     backendData.covariates = isAllCovariates.map(variable =>
-                        typeof variable === 'object' && variable !== null 
+                        typeof variable === 'object' && variable !== null
                             ? variable.var || variable.name || variable.label || variable.text || variable
                             : variable
                     ).filter(name => name);
                 }
-                
+
                 backendData.algorithm = toAlgorithmCode(isAlgorithm) ?? 'nearest';
-                
+
                 backendData.score_method = toScoreMethodCode(isScoreMethod);
-                
+
                 backendData.replace = isReplacement === "TRUE" || isReplacement === true;
                 backendData.ratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
-                
+
                 if (isCaliper && isCaliper !== "defaultCaliper") {
                     backendData.caliper = parseFloat(isCaliper);
                 }
-                
+
             } else if (isMatchingMethod === "Exaktes Matching") {
                 backendData.matching_method = 'variable_matching';
 
                 backendData.group_indicator = isVariableGroupIndicator || null;
-                
+
                 if (isAllMatchingVariables) {
                     const extractVariableNames = (variables) => {
                         if (Array.isArray(variables)) {
@@ -408,9 +406,9 @@ function DataExport() {
                     };
                     backendData.matching_variables = extractVariableNames(isAllMatchingVariables);
                 }
-                
+
                 backendData.ratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
-                
+
                 // Tolerances are stored per unique column name (matching_tolerances maps
                 // column → numeric tolerance); entries without a parseable value are skipped.
                 if (isMatchingTolerances && isMatchingTolerances !== '') {
@@ -441,20 +439,20 @@ function DataExport() {
             }
 
             console.log('💾 Sending to Django Backend:', backendData);
-            
+
             const result = await saveMatchingProcess(backendData);
-            
+
             if (result.success) {
-                alert('Maske erfolgreich gespeichert!');
+                alert(t('export:saveTemplate.success'));
                 setSaveDialogOpen(false);
                 setProcessName('');
                 console.log('✅ Matching-Vorlage erfolgreich im Backend gespeichert');
             } else {
-                throw new Error(result.message || 'Fehler beim Speichern');
+                throw new Error(result.message || t('export:saveTemplate.errorSaving'));
             }
         } catch (error) {
             console.error('❌ Fehler beim Speichern:', error);
-            alert('Fehler beim Speichern der Maske: ' + error.message);
+            alert(t('export:saveTemplate.errorSavingTemplate') + error.message);
         } finally {
             setSaving(false);
         }
@@ -489,7 +487,7 @@ function DataExport() {
             <CardContent sx={{ backgroundColor: "white", width: "100%" }}>
 
                 <Typography sx={{ fontSize: 18, paddingTop: "1%", paddingBottom: "4%", paddingLeft: "3%" }}>
-                    Datenexport
+                    {t('export:title')}
                 </Typography>
 
                 <div style={{ display: "flex", justifyContent: "center", paddingTop: "5%", paddingBottom: "15%" }}>
@@ -502,23 +500,23 @@ function DataExport() {
                         justifyContent: "space-evenly"
                     }}>
                         <Button onClick={() => Matchingprotokoll()} style={{ flexFlow: "column" }}>
-                            <SimCardDownloadIcon sx={{ fontSize: "xxx-large" }} /> Matchingprotokoll <br />herunterladen (PDF)
+                            <SimCardDownloadIcon sx={{ fontSize: "xxx-large" }} /> {t('export:protocolButton')}
                         </Button>
                         <Button onClick={() => downloadMarkdown()} style={{ flexFlow: "column" }}>
-                            <ArticleIcon sx={{ fontSize: "xxx-large" }} /> Matchingprotokoll <br />herunterladen (Markdown)
+                            <ArticleIcon sx={{ fontSize: "xxx-large" }} /> {t('export:protocolMarkdownButton')}
                         </Button>
                         <Button onClick={() => downloadCSV()} style={{ flexFlow: "column" }}>
-                            <CollectionsBookmarkIcon sx={{ fontSize: "xxx-large" }} /> Datensatz <br /> herunterladen
+                            <CollectionsBookmarkIcon sx={{ fontSize: "xxx-large" }} /> {t('export:datasetButton')}
                         </Button>
-                        <Button 
-                            onClick={handleSaveProcess} 
-                            style={{ 
-                                flexFlow: "column", 
-                                color: isAuthenticated ? "#1976d2" : "grey" 
+                        <Button
+                            onClick={handleSaveProcess}
+                            style={{
+                                flexFlow: "column",
+                                color: isAuthenticated ? "#1976d2" : "grey"
                             }}
                             disabled={!isAuthenticated}
                         >
-                            <DashboardIcon sx={{ fontSize: "xxx-large" }} />Maske speichern
+                            <DashboardIcon sx={{ fontSize: "xxx-large" }} />{t('export:saveTemplate.dialogTitle')}
                         </Button>
                     </div>
                 </div>
@@ -533,7 +531,7 @@ function DataExport() {
                         borderColor: "#1d4189",
                         "&:hover": { backgroundColor: "white", borderColor: "#1d4189" },
                         color: "#1d4189"
-                    }} variant="outlined"><ArrowBackIcon />Zurück</Button></Link>
+                    }} variant="outlined"><ArrowBackIcon />{t('common:button.back')}</Button></Link>
                 </Grid>
                 <Grid item>
                     <Link style={{ textDecoration: "none" }} onClick={() => {
@@ -546,84 +544,78 @@ function DataExport() {
                         border: "none",
                         backgroundColor: "#1d4189",
                         "&:hover": { backgroundColor: "#1d4189" },
-                    }}><DoneAllIcon />Beenden</Button></Link>
+                    }}><DoneAllIcon />{t('common:button.end')}</Button></Link>
                 </Grid>
             </Grid>
         </Card>
 
         <Dialog open={saveDialogOpen} onClose={() => setSaveDialogOpen(false)} maxWidth="sm" fullWidth>
-            <DialogTitle>Maske speichern</DialogTitle>
+            <DialogTitle>{t('export:saveTemplate.dialogTitle')}</DialogTitle>
             <DialogContent>
                 <TextField
                     autoFocus
                     margin="dense"
-                    label="Name der Maske"
+                    label={t('export:saveTemplate.nameLabel')}
                     fullWidth
                     variant="outlined"
                     value={processName}
                     onChange={(e) => setProcessName(e.target.value)}
-                    placeholder="z. B. Herzinsuffizienz-Studie 2024"
+                    placeholder={t('export:saveTemplate.placeholder')}
                     sx={{ mt: 2 }}
                 />
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                    Die folgenden Einstellungen werden gespeichert:
+                    {t('export:saveTemplate.summaryIntro')}
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 1, pl: 2 }}>
-                    • Matching-Methode: {matchingMethodLabel(isMatchingMethod)}<br/>
+                    • {t('profile:config.method')} {matchingMethodLabel(isMatchingMethod, t)}<br/>
                     {isMatchingMethod === "Propensity Score" ? (
                         <>
                             {isGroupIndicator && isGroupIndicator !== "defaultGroupIndicator" && (
-                                <>• Zielvariable: {isGroupIndicator}<br/></>
+                                <>• {t('profile:config.groupIndicator')} {isGroupIndicator}<br/></>
                             )}
-                            {isCovariates && isCovariates !== "defaultCovariates" && isCovariates.length > 0 && (
-                                <>• Kontrollvariablen: {
+                            {isCovariates && isCovariates !== "defaultCovariates" && (
+                                <>• {t('profile:config.covariates')} {
                                     (() => {
-                                        // isAllCovariates holds the actual variable names; isCovariates may hold a display string
-                                        const variables = isAllCovariates || isCovariates;
-                                        console.log('DEBUG variables:', variables, 'Type:', typeof variables, 'IsArray:', Array.isArray(variables));
-                                        
-                                        if (Array.isArray(variables)) {
-                                            return variables.map(variable => 
-                                                typeof variable === 'object' && variable !== null 
+                                        // isAllCovariates holds the actual variable names; isCovariates
+                                        // holds the selected count since the chip states carry raw data.
+                                        if (Array.isArray(isAllCovariates) && isAllCovariates.length > 0) {
+                                            return isAllCovariates.map(variable =>
+                                                typeof variable === 'object' && variable !== null
                                                     ? variable.var || variable.name || variable.label || variable.text || variable
                                                     : variable
                                             ).filter(name => name).join(', ');
                                         }
-                                        
-                                        if (typeof variables === 'string' && variables.includes('Kontrollvariablen')) {
-                                            return 'Kontrollvariablen ausgewählt (Details nicht verfügbar)';
-                                        }
-                                        
-                                        return variables;
+
+                                        return t('export:saveTemplate.covariatesUnavailable');
                                     })()
                                 }<br/></>
                             )}
                             {isRatio && isRatio !== "defaultRatio" && (
-                                <>• Verhältnis: 1:{isRatio}<br/></>
+                                <>• {t('profile:config.ratio')} 1:{isRatio}<br/></>
                             )}
                             {isScoreMethod && isScoreMethod !== "defaultScoreMethod" && (
-                                <>• Score-Methode: {isScoreMethod}<br/></>
+                                <>• {t('profile:config.scoreMethod')} {scoreMethodLabel(isScoreMethod, t)}<br/></>
                             )}
                             {isAlgorithm && isAlgorithm !== "defaultAlgorithm" && (
-                                <>• Algorithmus: {isAlgorithm}<br/></>
+                                <>• {t('profile:config.algorithm')} {algorithmLabel(isAlgorithm, t)}<br/></>
                             )}
                             {isCaliper && isCaliper !== "defaultCaliper" && (
-                                <>• Übereinstimmungswert: ±{isCaliper}<br/></>
+                                <>• {t('profile:config.caliper')} ±{isCaliper}<br/></>
                             )}
                             {isReplacement !== undefined && (
-                                <>• Ersetzung: {isReplacement === "TRUE" || isReplacement === true ? 'Ja' : 'Nein'}<br/></>
+                                <>• {t('profile:config.replacement')} {isReplacement === "TRUE" || isReplacement === true ? t('profile:config.yes') : t('profile:config.no')}<br/></>
                             )}
                         </>
                     ) : isMatchingMethod === "Exaktes Matching" ? (
                         <>
                             {isVariableGroupIndicator && (
-                                <>• Vergleichsgruppen: {isVariableGroupIndicator}<br/></>
+                                <>• {t('profile:config.comparisonGroups')} {isVariableGroupIndicator}<br/></>
                             )}
                             {isAllMatchingVariables && isAllMatchingVariables !== '' && (
-                                <>• Matching-Variablen: {
+                                <>• {t('profile:config.matchingVariables')} {
                                     Array.isArray(isAllMatchingVariables)
                                         ? isAllMatchingVariables.map(variable =>
-                                            typeof variable === 'object' && variable !== null 
+                                            typeof variable === 'object' && variable !== null
                                                 ? variable.var || variable.name || variable.label || variable.text || ''
                                                 : variable
                                           ).filter(name => name).join(', ')
@@ -633,7 +625,7 @@ function DataExport() {
                                 }<br/></>
                             )}
                             {isMatchingTolerances && isMatchingTolerances !== '' && (
-                                <>• Matching-Toleranz: {
+                                <>• {t('profile:config.matchingTolerances')} {
                                     Array.isArray(isMatchingTolerances)
                                         ? isMatchingTolerances.map(tol => typeof tol === 'string' ? tol.trim() : tol).join(', ')
                                         : (typeof isMatchingTolerances === 'object'
@@ -642,28 +634,28 @@ function DataExport() {
                                 }<br/></>
                             )}
                             {isRatio && isRatio !== "defaultRatio" && (
-                                <>• Matching-Verhältnis: 1:{isRatio}<br/></>
+                                <>• {t('profile:config.ratio')} 1:{isRatio}<br/></>
                             )}
                         </>
                     ) : (
-                        <>• Algorithmus: {isAlgorithm}<br/></>
+                        <>• {t('profile:config.algorithm')} {algorithmLabel(isAlgorithm, t)}<br/></>
                     )}
                 </Typography>
             </DialogContent>
             <DialogActions>
                 <Button onClick={() => setSaveDialogOpen(false)} disabled={saving}>
-                    Abbrechen
+                    {t('common:button.cancel')}
                 </Button>
-                <Button 
-                    onClick={saveCurrentProcess} 
-                    variant="contained" 
+                <Button
+                    onClick={saveCurrentProcess}
+                    variant="contained"
                     disabled={saving || !processName.trim()}
-                    sx={{ 
+                    sx={{
                         backgroundColor: "#1d4189",
                         "&:hover": { backgroundColor: "#1d4189" }
                     }}
                 >
-                    {saving ? 'Speichern...' : 'Speichern'}
+                    {saving ? t('export:saveTemplate.saving') : t('export:saveTemplate.save')}
                 </Button>
             </DialogActions>
         </Dialog>

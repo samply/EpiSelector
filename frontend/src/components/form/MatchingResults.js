@@ -22,6 +22,7 @@ import { AlertTitle } from "@mui/lab";
 import { API_BASE_URL } from '../../apiBaseUrl';
 import { BALANCE_THRESHOLD } from '../../matchingConfig';
 import { isPropensityScoreMethod, isVariableMatchingMethod, toAlgorithmCode } from '../../model/wireContract';
+import { useTranslation } from 'react-i18next';
 
 
 const formatDisplayedResult = (value) =>
@@ -133,6 +134,7 @@ function buildMatchingQuery({ wire, toleranceValues, ratio, includeBalanceThresh
 
 function MatchingResults() {
     const { setResults, setSummaryData: setGlobalSummaryData, setResultDataset: setGlobalResultData, isFile, isFullDataset, isAllCovariates, isCovariates, isMatchingMethod, isColumnNames, isObservations, isVariableGroupIndicator, isGroupIndicator, setWorkflow, isReplacement, isToleranceRangeSet, isRatio, isCaliper, isToleranceRange, isAlgorithm, isScoreMethod, isMatchingTolerances, isMatchingVariables, isAllMatchingVariables } = useContext(AppContext);
+    const { t } = useTranslation();
 
     // Transform arrays to comma-separated strings once
     const matchingVariableNamesCsv = Array.isArray(isAllMatchingVariables) ? isAllMatchingVariables.map(item => {
@@ -263,7 +265,14 @@ function MatchingResults() {
             })
                 .then(response => {
                     if (!response.ok) {
-                        throw new Error(`HTTP-Fehler! Status: ${response.status}`);
+                        // Console diagnostics stay English; users only see the localized placeholder.
+                        console.error("Matching result request failed with status", response.status);
+                        return response.json().catch(() => null).then((body) => {
+                            if (body && body.code) {
+                                console.error("Backend error code:", body.code);
+                            }
+                            throw new Error(`Matching result request failed with status ${response.status}`);
+                        });
                     }
                     return response.json();
                 })
@@ -323,7 +332,14 @@ function MatchingResults() {
             })
                 .then(response => {
                     if (!response.ok) {
-                        throw new Error(`HTTP-Fehler! Status: ${response.status}`);
+                        // Console diagnostics stay English; users only see the localized placeholder.
+                        console.error("Matching summary request failed with status", response.status);
+                        return response.json().catch(() => null).then((body) => {
+                            if (body && body.code) {
+                                console.error("Backend error code:", body.code);
+                            }
+                            throw new Error(`Matching summary request failed with status ${response.status}`);
+                        });
                     }
                     return response.json();
                 })
@@ -393,8 +409,8 @@ function MatchingResults() {
                     </IconButton>
                 }
                     sx={{ mb: 2 }} severity="error">
-                    <AlertTitle> <strong>Keine Paare gefunden</strong></AlertTitle>
-                    Aufgrund Ihrer gemachten Angaben konnten keine Paare gebildet werden.
+                    <AlertTitle> <strong>{t('results:noPairs.title')}</strong></AlertTitle>
+                    {t('results:noPairs.body')}
                 </Alert></div>
         }
     }
@@ -414,13 +430,13 @@ function MatchingResults() {
             <CardContent sx={{ backgroundColor: "white", width: "100%" }}>
                 <div style={{ width: "95%", flexFlow: "row", paddingLeft: "0.5%" }}>
                     <Typography sx={{ fontSize: 18 }}>
-                        Matching-Ergebnisse
+                        {t('results:title')}
                     </Typography>
 
                     <Typography style={{ fontSize: "10px", fontWeight: "bold", float: "right" }}>
 
-                        Prä-Matching: {preMatchingVariableCount} Variablen, {preMatchingObservationCount} Beobachtungen <br />
-                        Post-Matching: {postMatchingVariableCount} Variablen, {countMatchedObservations()} Beobachtungen
+                        {t('results:countsPre', { variables: preMatchingVariableCount, observations: preMatchingObservationCount })} <br />
+                        {t('results:countsPost', { variables: postMatchingVariableCount, observations: countMatchedObservations() })}
                     </Typography>
                 </div>
 
@@ -446,7 +462,7 @@ function MatchingResults() {
                                             fontSize: "medium",
                                             padding: "4px"
                                         }}>
-                                            Prä-Matching
+                                            {t('results:colPreMatching')}
                                         </TableCell>
                                         <TableCell align="center" colSpan={5} sx={{
                                             border: 'solid 2px',
@@ -456,27 +472,27 @@ function MatchingResults() {
                                             padding: "4px",
                                             borderLeft: "solid 1px white"
                                         }}>
-                                            Post-Matching
+                                            {t('results:colPostMatching')}
                                         </TableCell>
                                     </TableRow>
                                     <TableRow sx={{ height: '30px' }}>
                                         <TableCell sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
-                                            align="center">Variable</TableCell>
+                                            align="center">{t('results:colVariable')}</TableCell>
                                         <TableCell sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
                                             align="center">{columnHeader0}</TableCell>
                                         <TableCell sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
                                             align="center">{columnHeader1}</TableCell>
                                         <TableCell sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
-                                            align="center">Differenz/SMD</TableCell>
+                                            align="center">{t('results:colDifference')}</TableCell>
                                         <TableCell sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
                                             align="center">{columnHeader0}</TableCell>
                                         <TableCell sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
                                             align="center">{columnHeader1}</TableCell>
                                         <TableCell sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
-                                            align="center">Differenz/SMD</TableCell>
+                                            align="center">{t('results:colDifference')}</TableCell>
                                         <TableCell colSpan={2}
                                             sx={{ backgroundColor: "#E8E9EB", fontSize: "small", padding: "4px" }}
-                                            align="center">Balance</TableCell>
+                                            align="center">{t('results:colBalance')}</TableCell>
                                     </TableRow>
                                 </TableBody>
                             </Table>
@@ -493,7 +509,7 @@ function MatchingResults() {
                                         {isLoading ? (
                                             <TableRow>
                                                 <TableCell colSpan={9} style={{ textAlign: "center", padding: "20px" }}>
-                                                    Lade Matching-Ergebnisse...
+                                                    {t('results:loading')}
                                                 </TableCell>
                                             </TableRow>
                                         ) : summaryData && Array.isArray(summaryData) ? (
@@ -546,7 +562,7 @@ function MatchingResults() {
                                         ) : (
                                             <TableRow>
                                                 <TableCell colSpan={9} style={{ textAlign: "center", padding: "20px" }}>
-                                                    Keine Daten verfügbar
+                                                    {t('results:noData')}
                                                 </TableCell>
                                             </TableRow>
                                         )}
@@ -560,9 +576,9 @@ function MatchingResults() {
 
 
                 <Typography style={{ fontSize: "10px", paddingLeft: "1%" }}>
-                    <strong>PS:</strong> Propensity Score<br />
-                    <strong>stetige Variablen:</strong> Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD) <br />
-                    <strong>kategoriale Variablen:</strong> Anteile bzw. rohe Differenz in den Anteilen <br />
+                    <strong>{t('results:legendPsLabel')}</strong> {t('results:legendPsValue')}<br />
+                    <strong>{t('results:legendContinuousLabel')}</strong> {t('results:legendContinuousValue')} <br />
+                    <strong>{t('results:legendCategoricalLabel')}</strong> {t('results:legendCategoricalValue')} <br />
                 </Typography>
 
 
@@ -580,7 +596,7 @@ function MatchingResults() {
                     borderColor: "#1d4189",
                     "&:hover": { backgroundColor: "white", borderColor: "#1d4189" },
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon />Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon />{t('common:button.back')}</Button></Link>
                 </Grid>
                                 <Grid item>
                     <Link style={{ textDecoration: "none" }} to='/data-export' onClick={() => {
@@ -593,7 +609,7 @@ function MatchingResults() {
                         border: "none",
                         backgroundColor: "#1d4189",
                         "&:hover": { backgroundColor: "#1d4189" }
-                    }} variant="filled">Weiter<ArrowForwardIcon /></Button></Link>
+                    }} variant="filled">{t('common:button.next')}<ArrowForwardIcon /></Button></Link>
                 </Grid>
             </Grid>
         </Card>

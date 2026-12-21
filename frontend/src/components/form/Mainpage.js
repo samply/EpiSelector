@@ -17,6 +17,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import {CardHeader} from "@mui/material";
 import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     '& .MuiDialogContent-root': {
@@ -57,6 +58,7 @@ BootstrapDialogTitle.propTypes = {
 };
 
 function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
+    const { t } = useTranslation();
 
     const [open, setOpen] = React.useState({isDisclaimer});
 
@@ -68,7 +70,7 @@ function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
 
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
@@ -76,19 +78,19 @@ function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
 
                 <br/>
                 <Typography variant="h4">
-                    Willkommen beim EpiSelector, <br/>
-                   Ihrem Beobachtungsstudien-Assistenten
+                    {t('home:welcome.titleLine1')} <br/>
+                   {t('home:welcome.titleLine2')}
                 </Typography>
                 <br/><br/>
                 <Typography variant="h6">
-                    Mithilfe des Beobachtungsstudien-Assistenten können Sie aus Ihrem Datensatz anhand festzulegender Kriterien Vergleichsgruppen bilden. Der EpiSelector stellt hierfür verschiedene Methoden zur Verfügung.
+                    {t('home:welcome.intro')}
                 </Typography><br/>
                 <Typography component="div">
-                    <strong>Bitte beachten Sie:</strong> <br/>
-                    Mit Behandelten oder der Behandlungsgruppe meinen wir je nach Studiendesign auch
+                    <strong>{t('home:welcome.noteHeading')}</strong> <br/>
+                    {t('home:welcome.noteIntro')}
                    <ul>
-                       <li>Fälle und</li>
-                    <li>Exponierte</li></ul></Typography>
+                       <li>{t('home:welcome.noteCasesItem')}</li>
+                    <li>{t('home:welcome.noteExposedItem')}</li></ul></Typography>
 
                 <br/>
                 <div>
@@ -100,7 +102,7 @@ function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
                         open={open}
                     >
                         <BootstrapDialogTitle id="customized-dialog-title" onClose={handleClose}>
-                            Disclaimer
+                            {t('home:disclaimer.title')}
                         </BootstrapDialogTitle>
                         <DialogContent dividers>
                             <Typography textAlign={"justify"}>
@@ -150,7 +152,7 @@ function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
                                 backgroundColor: "#1d4189",
                                 "&:hover": {backgroundColor: "#1d4189"}
                             }} variant="filled" autoFocus onClick={handleClose}>
-                                Verstanden
+                                {t('home:disclaimer.understoodButton')}
                             </Button>
                         </DialogActions>
                     </BootstrapDialog>
@@ -170,7 +172,7 @@ function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
                         backgroundColor: "#1d4189",
                         "&:hover": {backgroundColor: "#1d4189"}
                     }} variant="filled" startIcon={<PlayCircleFilledIcon/>}>
-                        Start
+                        {t('home:startButton')}
                     </Button>
                 </Link>
                 </Grid>

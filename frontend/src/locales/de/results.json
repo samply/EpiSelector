@@ -1,1 +1,46 @@
-{}
+{
+    "title": "Matching-Ergebnisse",
+    "countsPre": "Prä-Matching: {{variables}} Variablen, {{observations}} Beobachtungen",
+    "countsPost": "Post-Matching: {{variables}} Variablen, {{observations}} Beobachtungen",
+    "colPreMatching": "Prä-Matching",
+    "colPostMatching": "Post-Matching",
+    "colVariable": "Variable",
+    "colDifference": "Differenz/SMD",
+    "colBalance": "Balance",
+    "noPairs": {
+        "title": "Keine Paare gefunden",
+        "body": "Aufgrund Ihrer gemachten Angaben konnten keine Paare gebildet werden."
+    },
+    "loading": "Lade Matching-Ergebnisse...",
+    "noData": "Keine Daten verfügbar",
+    "legendPsLabel": "PS:",
+    "legendPsValue": "Propensity Score",
+    "legendContinuousLabel": "stetige Variablen:",
+    "legendContinuousValue": "Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)",
+    "legendCategoricalLabel": "kategoriale Variablen:",
+    "legendCategoricalValue": "Anteile bzw. rohe Differenz in den Anteilen",
+    "chart": {
+        "subtitlePre": "Prä-Matching",
+        "subtitlePost": "Post-Matching",
+        "selectedVariable": "Ausgewählte Variable",
+        "boxplotXAxis": "Gruppenindikator",
+        "histXAxis": "Kategorien der ausgewählten Variable",
+        "histYAxis": "Anteil der Population",
+        "histTooltip": "Prozentanteil innerhalb der Gruppe",
+        "pointTooltip": "Wert: {point.y:.2f}",
+        "groupLegend1": "Gruppe 1",
+        "groupLegend2": "Gruppe 2",
+        "outliers": "Ausreißer",
+        "pieTitle": "Anteile der balancierten Kontrollvariablen",
+        "pieSeriesName": "Anteil",
+        "boxplotSeriesPre1": "PRE Gruppe 1 ({{details}})",
+        "boxplotSeriesPre2": "PRE Gruppe 2 ({{details}})",
+        "boxplotSeriesPost1": "POST Gruppe 1 ({{details}})",
+        "boxplotSeriesPost2": "POST Gruppe 2 ({{details}})",
+        "pieBalancedLabel": "{{count}} von {{total}} Variablen"
+    },
+    "status": {
+        "balanced": "Balanciert",
+        "notBalanced": "Nicht balanciert"
+    }
+}

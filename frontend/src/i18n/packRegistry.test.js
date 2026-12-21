@@ -17,7 +17,7 @@ function makeIncompleteFixturePack() {
 
 function makeCompleteThirdPack() {
     const namespaces = {};
-    for (const namespace of ['common', 'workflow', 'results', 'export', 'auth', 'profile', 'errors', 'help']) {
+    for (const namespace of ['common', 'workflow', 'results', 'export', 'auth', 'profile', 'errors', 'home', 'help']) {
         namespaces[namespace] = {};
     }
     return { ...makeIncompleteFixturePack(), namespaces };

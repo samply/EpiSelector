@@ -19,11 +19,13 @@ import CloseIcon from '@mui/icons-material/Close';
 import {AlertTitle} from "@mui/lab";
 import AppContext from '../../AppContext';
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 function MatchingMethod() {
 
     const { setMatchingMethod, isMatchingMethod, isFullDataset, setWorkflow } = useContext(AppContext);
+    const { t } = useTranslation();
     const [isVariableMatchingSelected, setIsVariableMatchingSelected] = useState(false);
     const [isActivePropS, setIsActivePropS] = useState(false);
     const [isSelectedMethod, setSelectedMethod] = useState(false);
@@ -61,13 +63,13 @@ function MatchingMethod() {
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
             <CardContent sx={{backgroundColor: "white", width: "100%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingBottom: "1%", paddingLeft: "3%"}}>
-                    Matching-Methode
+                    {t('workflow:matchingMethod.title')}
                 </Typography>
                 <Collapse in={open}>
                     <Alert style={{maxWidth: "82%", marginLeft: "7%"}} action={
@@ -84,9 +86,8 @@ function MatchingMethod() {
                         </IconButton>
                     }
                            sx={{mb: 2}} severity="error">
-                        <AlertTitle>Fehler</AlertTitle>
-                        Keine Matching-Methode — <strong>Sie müssen eine Matching-Methode auswählen, um
-                        fortzufahren</strong>
+                        <AlertTitle>{t('common:alert.title.error')}</AlertTitle>
+                        {t('workflow:matchingMethod.alertNoMethod')}<strong>{t('workflow:matchingMethod.alertNoMethodAction')}</strong>
                     </Alert>
 
                 </Collapse>
@@ -117,7 +118,7 @@ function MatchingMethod() {
                                 boxShadow: isVariableMatchingSelected || isMatchingMethod === "Exaktes Matching" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOptionAusgVar}
-                        > Variablen <br/> Matching
+                        > {t('workflow:matchingMethod.tileVariableMatching')}
                         </Box>
 
                         <Box
@@ -134,7 +135,7 @@ function MatchingMethod() {
                                 boxShadow: isActivePropS || isMatchingMethod === "Propensity Score" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOptionPropS}
-                        > Propensity Score Matching
+                        > {t('workflow:matchingMethod.tilePropensityScore')}
                         </Box>
 
                     </FormGroup>
@@ -151,7 +152,7 @@ function MatchingMethod() {
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                                <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
@@ -174,7 +175,7 @@ function MatchingMethod() {
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
             </Grid>
         </Card>

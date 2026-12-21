@@ -32,9 +32,11 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { algorithmLabel, matchingMethodLabel, scoreMethodLabel } from '../model/matchingMethodLabel';
+import { useTranslation } from 'react-i18next';
 
 function ProfilePage() {
     const { currentUser, getSavedProcesses, deleteMatchingProcess, getMatchingProcess } = useAuth();
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [processToDelete, setProcessToDelete] = useState(null);
@@ -55,19 +57,20 @@ function ProfilePage() {
             setLoading(true);
             setError('');
             console.log('📋 Lade gespeicherte Prozesse...');
-            
+
             const result = await getSavedProcesses();
-            
+
             if (result.success) {
                 // Transformiere Backend-Daten in Frontend-Format (stabile Codes → Anzeige)
                 const transformedProcesses = result.processes.map(process => ({
                     id: process.id,
-                    name: `${matchingMethodLabel(process.matching_method) || 'Unbekannt'} - ${process.group_indicator || 'Matching'}`,
+                    name: `${matchingMethodLabel(process.matching_method, t) || t('profile:placeholder.unknown')} - ${process.group_indicator || 'Matching'}`,
                     created_at: process.created_at,
                     matching_method: process.matching_method || null,
                     algorithm: process.algorithm || null,
                     score_method: process.score_method || null,
-                    target_variable: process.group_indicator || 'Unbekannt',
+                    // Raw value; the unknown placeholder is applied at render time.
+                    target_variable: process.group_indicator,
                     covariates: Array.isArray(process.covariates) ? process.covariates : [],
                     matching_variables: Array.isArray(process.matching_variables) ? process.matching_variables : [],
                     matching_tolerances: process.matching_tolerances || null,
@@ -79,20 +82,26 @@ function ProfilePage() {
                     // Rohdaten für Details
                     rawData: process
                 }));
-                
+
                 setSavedProcesses(transformedProcesses);
                 console.log('✅ Gespeicherte Prozesse geladen:', transformedProcesses.length);
             } else {
-                setError(result.message || 'Fehler beim Laden der Prozesse');
+                setError(result.message || t('profile:error.loadingProcesses'));
                 setSavedProcesses([]);
             }
         } catch (error) {
             console.error('❌ Fehler beim Laden der gespeicherten Prozesse:', error);
-            setError('Fehler beim Laden der gespeicherten Prozesse');
+            setError(t('profile:error.loadingSaved'));
             setSavedProcesses([]);
         } finally {
             setLoading(false);
         }
+    };
+
+    // Display helpers derive text at render time so switches re-translate without reloading.
+    const renderTemplateName = (process) => {
+        if (!process) return '';
+        return `${matchingMethodLabel(process.rawData?.matching_method ?? process.matching_method, t) || t('profile:placeholder.unknown')} - ${process.rawData?.group_indicator ?? process.group_indicator ?? 'Matching'}`;
     };
 
     const estimateResultCount = (process) => {
@@ -129,10 +138,10 @@ function ProfilePage() {
 
     const getStatusText = (status) => {
         switch (status) {
-            case 'completed': return 'Abgeschlossen';
-            case 'running': return 'Läuft';
-            case 'failed': return 'Fehlgeschlagen';
-            default: return 'Unbekannt';
+            case 'completed': return t('profile:status.completed');
+            case 'running': return t('profile:status.running');
+            case 'failed': return t('profile:status.failed');
+            default: return t('profile:placeholder.unknown');
         }
     };
 
@@ -144,21 +153,21 @@ function ProfilePage() {
     const handleDeleteConfirm = async () => {
         try {
             console.log('🗑️ Lösche Prozess:', processToDelete.id);
-            
+
             const result = await deleteMatchingProcess(processToDelete.id);
-            
+
             if (result.success) {
                 console.log('✅ Prozess erfolgreich gelöscht');
                 // Aktualisiere die Liste
                 await loadSavedProcesses();
             } else {
-                setError(result.message || 'Fehler beim Löschen des Prozesses');
+                setError(result.message || t('profile:error.deleting'));
             }
         } catch (error) {
             console.error('❌ Fehler beim Löschen des Prozesses:', error);
-            setError('Fehler beim Löschen des Prozesses');
+            setError(t('profile:error.deleting'));
         }
-        
+
         setDeleteDialogOpen(false);
         setProcessToDelete(null);
     };
@@ -171,11 +180,11 @@ function ProfilePage() {
     const handleDownload = async (process) => {
         try {
             console.log('🔄 Download für Prozess:', process.id);
-            
+
             // Falls es Backend-Download-Funktionalität gibt, können wir sie hier implementieren
             // Für jetzt erstellen wir eine einfache JSON-Download-Lösung
             const result = await getMatchingProcess(process.id);
-            
+
             if (result.success && result.process.result_dataset_json) {
                 // JSON-Daten als Download anbieten
                 const datasetData = JSON.parse(result.process.result_dataset_json);
@@ -188,14 +197,14 @@ function ProfilePage() {
                 link.click();
                 document.body.removeChild(link);
                 window.URL.revokeObjectURL(url);
-                
+
                 console.log('✅ Download erfolgreich');
             } else {
-                setError('Keine Daten zum Download verfügbar');
+                setError(t('profile:error.downloadNoData'));
             }
         } catch (error) {
             console.error('❌ Fehler beim Download:', error);
-            setError('Download fehlgeschlagen');
+            setError(t('profile:error.downloadFailed'));
         }
     };
 
@@ -204,7 +213,7 @@ function ProfilePage() {
             <Card sx={{ maxWidth: 600, margin: 'auto', mt: 4 }}>
                 <CardContent>
                     <Typography variant="h6" color="text.secondary">
-                        Bitte melden Sie sich an, um Ihr Profil zu sehen.
+                        {t('profile:loginPrompt')}
                     </Typography>
                 </CardContent>
             </Card>
@@ -212,8 +221,8 @@ function ProfilePage() {
     }
 
     return (
-        <Box sx={{ 
-            width: "100%", 
+        <Box sx={{
+            width: "100%",
             height: "100%",
             display: "flex",
             flexDirection: "column",
@@ -224,9 +233,9 @@ function ProfilePage() {
             minHeight: 0
         }}>
             {/* User Info Card */}
-            <Card sx={{ 
-                width: "100%", 
-                borderRadius: '10px', 
+            <Card sx={{
+                width: "100%",
+                borderRadius: '10px',
                 height: "auto",
                 maxHeight: "220px",
                 flexShrink: 0,
@@ -234,25 +243,25 @@ function ProfilePage() {
                 flexDirection: "column"
             }}>
                 <CardHeader
-                    title="Mein Profil"
+                    title={t('profile:title')}
                     titleTypographyProps={{ fontSize: 14, color: "text.secondary" }}
                     sx={{ backgroundColor: "#E9F0FF", flexShrink: 0 }}
                 />
-                <CardContent sx={{ 
-                    backgroundColor: "white", 
+                <CardContent sx={{
+                    backgroundColor: "white",
                     boxSizing: "border-box",
                     padding: "16px"
                 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                         <Person sx={{ color: 'primary.main' }} />
                         <Typography variant="body1">
-                            Benutzername: {currentUser.username}
+                            {t('profile:username')} {currentUser.username}
                         </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <DateRange sx={{ color: 'primary.main' }} />
                         <Typography variant="body1">
-                            Mitglied seit: {formatDate(currentUser.created_at || new Date())}
+                            {t('profile:memberSince')} {formatDate(currentUser.created_at || new Date())}
                         </Typography>
                     </Box>
                 </CardContent>
@@ -260,9 +269,9 @@ function ProfilePage() {
 
             {/* Let the saved processes card fill the remaining space inside the
                 workflow form container; the table scrolls within the card. */}
-            <Card sx={{ 
-                width: "100%", 
-                borderRadius: '10px', 
+            <Card sx={{
+                width: "100%",
+                borderRadius: '10px',
                 flex: "1 1 0%",
                 minHeight: 0,
                 display: "flex",
@@ -270,12 +279,12 @@ function ProfilePage() {
                 overflow: "hidden"
             }}>
                 <CardHeader
-                    title="Gespeicherte Matching-Prozesse"
+                    title={t('profile:savedProcesses.title')}
                     titleTypographyProps={{ fontSize: 14, color: "text.secondary" }}
                     sx={{ backgroundColor: "#E9F0FF", flexShrink: 0 }}
                 />
-                <CardContent sx={{ 
-                    backgroundColor: "white", 
+                <CardContent sx={{
+                    backgroundColor: "white",
                     flex: "1 1 0%",
                     minHeight: 0,
                     boxSizing: "border-box",
@@ -288,18 +297,18 @@ function ProfilePage() {
                             {error}
                         </Alert>
                     )}
-                    
+
                     {loading ? (
-                        <Typography>Lade gespeicherte Prozesse...</Typography>
+                        <Typography>{t('profile:savedProcesses.loading')}</Typography>
                     ) : savedProcesses.length === 0 ? (
                         <Typography color="text.secondary">
-                            Noch keine Matching-Prozesse gespeichert.
+                            {t('profile:savedProcesses.empty')}
                         </Typography>
                     ) : (
-                        <TableContainer 
-                            component={Paper} 
-                            sx={{ 
-                                overflow: 'auto', 
+                        <TableContainer
+                            component={Paper}
+                            sx={{
+                                overflow: 'auto',
                                 flex: "1 1 0%",
                                 minHeight: 0
                             }}
@@ -307,37 +316,37 @@ function ProfilePage() {
                             <Table size="small" sx={{ tableLayout: 'fixed', width: '100%', '& .MuiTableCell-root': { padding: '4px 8px' } }}>
                                 <TableHead sx={{ backgroundColor: "#d7d7d7" }}>
                                     <TableRow>
-                                        <TableCell sx={{ minWidth: 100, padding: '4px 6px' }}><strong>Name</strong></TableCell>
-                                        <TableCell sx={{ minWidth: 80, padding: '4px 6px' }}><strong>Erstellt</strong></TableCell>
-                                        <TableCell sx={{ minWidth: 80, padding: '4px 6px' }}><strong>Methode</strong></TableCell>
-                                        <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>Zielvar.</strong></TableCell>
-                                        <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>Erg.</strong></TableCell>
-                                        <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>Status</strong></TableCell>
-                                        <TableCell sx={{ width: 110, padding: '4px 4px' }}><strong>Aktionen</strong></TableCell>
+                                        <TableCell sx={{ minWidth: 100, padding: '4px 6px' }}><strong>{t('profile:col.name')}</strong></TableCell>
+                                        <TableCell sx={{ minWidth: 80, padding: '4px 6px' }}><strong>{t('profile:col.created')}</strong></TableCell>
+                                        <TableCell sx={{ minWidth: 80, padding: '4px 6px' }}><strong>{t('profile:col.method')}</strong></TableCell>
+                                        <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>{t('profile:col.groupIndicator')}</strong></TableCell>
+                                        <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>{t('profile:col.results')}</strong></TableCell>
+                                        <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>{t('profile:col.status')}</strong></TableCell>
+                                        <TableCell sx={{ width: 110, padding: '4px 4px' }}><strong>{t('profile:col.actions')}</strong></TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
                                     {savedProcesses.map((process) => (
                                         <TableRow key={process.id}>
                                             <TableCell sx={{ maxWidth: 120, padding: '4px 6px' }}>
-                                                <Typography variant="body2" noWrap title={process.name} sx={{ fontSize: '14px' }}>
-                                                    {process.name}
+                                                <Typography variant="body2" noWrap title={renderTemplateName(process)} sx={{ fontSize: '14px' }}>
+                                                    {renderTemplateName(process)}
                                                 </Typography>
                                             </TableCell>
                                             <TableCell sx={{ fontSize: '14px', padding: '4px 6px' }}>
                                                 {formatDate(process.created_at).split(' ')[0]}
                                             </TableCell>
                                             <TableCell sx={{ padding: '4px 6px' }}>
-                                                <Chip 
-                                                    label={process.matching_method === 'propensity_score' ? 'PS' : process.matching_method === 'variable_matching' ? 'VM' : matchingMethodLabel(process.matching_method)}
-                                                    size="small" 
+                                                <Chip
+                                                    label={process.matching_method === 'propensity_score' ? 'PS' : process.matching_method === 'variable_matching' ? 'VM' : matchingMethodLabel(process.matching_method, t)}
+                                                    size="small"
                                                     variant="outlined"
                                                     sx={{ fontSize: '14px', height: 20, minWidth: 30 }}
                                                 />
                                             </TableCell>
                                             <TableCell sx={{ padding: '4px 6px' }}>
                                                 <Typography variant="body2" component="code" sx={{ fontSize: '14px' }} noWrap>
-                                                    {process.target_variable}
+                                                    {process.target_variable ?? t('profile:placeholder.unknown')}
                                                 </Typography>
                                             </TableCell>
                                             <TableCell sx={{ padding: '4px 6px' }}>
@@ -347,35 +356,35 @@ function ProfilePage() {
                                                 </Typography>
                                             </TableCell>
                                             <TableCell sx={{ padding: '4px 6px' }}>
-                                                <Chip 
-                                                    label={getStatusText(process.status)} 
-                                                    size="small" 
+                                                <Chip
+                                                    label={getStatusText(process.status, t)}
+                                                    size="small"
                                                     color={getStatusColor(process.status)}
                                                     sx={{ fontSize: '12px', height: 20, minWidth: 50 }}
                                                 />
                                             </TableCell>
                                             <TableCell sx={{ padding: '4px 4px' }}>
                                                 <Box sx={{ display: 'flex', gap: 0.3 }}>
-                                                    <Tooltip title="Details anzeigen">
-                                                        <IconButton 
-                                                            size="small" 
+                                                    <Tooltip title={t('profile:action.viewDetails')}>
+                                                        <IconButton
+                                                            size="small"
                                                             onClick={() => handleViewClick(process)}
                                                         >
                                                             <Visibility />
                                                         </IconButton>
                                                     </Tooltip>
-                                                    <Tooltip title="Ergebnisse herunterladen">
-                                                        <IconButton 
-                                                            size="small" 
+                                                    <Tooltip title={t('profile:action.downloadResults')}>
+                                                        <IconButton
+                                                            size="small"
                                                             onClick={() => handleDownload(process)}
                                                             disabled={process.status !== 'completed'}
                                                         >
                                                             <Download />
                                                         </IconButton>
                                                     </Tooltip>
-                                                    <Tooltip title="Löschen">
-                                                        <IconButton 
-                                                            size="small" 
+                                                    <Tooltip title={t('profile:action.delete')}>
+                                                        <IconButton
+                                                            size="small"
                                                             onClick={() => handleDeleteClick(process)}
                                                             color="error"
                                                         >
@@ -395,41 +404,41 @@ function ProfilePage() {
 
             {/* Delete Confirmation Dialog */}
             <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-                <DialogTitle>Prozess löschen</DialogTitle>
+                <DialogTitle>{t('profile:delete.title')}</DialogTitle>
                 <DialogContent>
                     <Typography>
-                        Möchten Sie den Prozess "{processToDelete?.name}" wirklich löschen? 
-                        Diese Aktion kann nicht rückgängig gemacht werden.
+                        {t('profile:delete.confirmBody', { name: renderTemplateName(processToDelete) })}{' '}
+                        {t('profile:delete.confirmIrreversible')}
                     </Typography>
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setDeleteDialogOpen(false)}>
-                        Abbrechen
+                        {t('common:button.cancel')}
                     </Button>
                     <Button onClick={handleDeleteConfirm} color="error" variant="contained">
-                        Löschen
+                        {t('profile:action.delete')}
                     </Button>
                 </DialogActions>
             </Dialog>
 
             {/* View Details Dialog */}
             <Dialog open={viewDialogOpen} onClose={() => setViewDialogOpen(false)} maxWidth="md" fullWidth>
-                <DialogTitle>Prozess Details: {selectedProcess?.name}</DialogTitle>
+                <DialogTitle>{t('profile:details.title', { name: renderTemplateName(selectedProcess) })}</DialogTitle>
                 <DialogContent>
                     {selectedProcess && (
                         <Box sx={{ mt: 2 }}>
-                            <Typography variant="h6" gutterBottom>Konfiguration</Typography>
-                            <Typography><strong>Matching-Methode:</strong> {matchingMethodLabel(selectedProcess.matching_method || selectedProcess.matchingMethod)}</Typography>
-                            
+                            <Typography variant="h6" gutterBottom>{t('profile:details.configTitle')}</Typography>
+                            <Typography><strong>{t('profile:config.method')}</strong> {matchingMethodLabel(selectedProcess.matching_method || selectedProcess.matchingMethod, t)}</Typography>
+
                             {/* Zeige Parameter je nach Matching-Methode (stabile Codes) */}
                             {(selectedProcess.matching_method === 'propensity_score') && (
                                 <>
                                     {selectedProcess.target_variable && (
-                                        <Typography><strong>Zielvariable:</strong> {selectedProcess.target_variable}</Typography>
+                                        <Typography><strong>{t('profile:config.groupIndicator')}</strong> {selectedProcess.target_variable ?? t('profile:placeholder.unknown')}</Typography>
                                     )}
                                     {(selectedProcess.covariates && selectedProcess.covariates.length > 0) && (
                                         <>
-                                            <Typography><strong>Kontrollvariablen:</strong></Typography>
+                                            <Typography><strong>{t('profile:config.covariates')}</strong></Typography>
                                             <Box sx={{ ml: 2, mt: 1 }}>
                                                 {selectedProcess.covariates.map((variable, index) => (
                                                     <Chip key={index} label={variable} size="small" sx={{ mr: 1, mb: 1 }} />
@@ -438,26 +447,26 @@ function ProfilePage() {
                                         </>
                                     )}
                                     {(selectedProcess.ratio != null) && (
-                                        <Typography><strong>Verhältnis:</strong> 1:{selectedProcess.ratio}</Typography>
+                                        <Typography><strong>{t('profile:config.ratio')}</strong> 1:{selectedProcess.ratio}</Typography>
                                     )}
                                     {selectedProcess.score_method && (
-                                        <Typography><strong>Score-Methode:</strong> {scoreMethodLabel(selectedProcess.score_method)}</Typography>
+                                        <Typography><strong>{t('profile:config.scoreMethod')}</strong> {scoreMethodLabel(selectedProcess.score_method, t)}</Typography>
                                     )}
                                     {(selectedProcess.caliper != null) && (
-                                        <Typography><strong>Übereinstimmungswert:</strong> ±{selectedProcess.caliper}</Typography>
+                                        <Typography><strong>{t('profile:config.caliper')}</strong> ±{selectedProcess.caliper}</Typography>
                                     )}
                                 </>
                             )}
-                            
+
                             {/* Variablen-Matching Parameter */}
                             {(selectedProcess.matching_method === 'variable_matching') && (
                                 <>
                                     {selectedProcess.target_variable && (
-                                        <Typography><strong>Vergleichsgruppen:</strong> {selectedProcess.target_variable}</Typography>
+                                        <Typography><strong>{t('profile:config.comparisonGroups')}</strong> {selectedProcess.target_variable ?? t('profile:placeholder.unknown')}</Typography>
                                     )}
                                     {(selectedProcess.matching_variables && selectedProcess.matching_variables.length > 0) && (
                                         <>
-                                            <Typography><strong>Matching-Variablen:</strong></Typography>
+                                            <Typography><strong>{t('profile:config.matchingVariables')}</strong></Typography>
                                             <Box sx={{ ml: 2, mt: 1 }}>
                                                 {selectedProcess.matching_variables.map((variable, index) => (
                                                     <Chip key={index} label={variable} size="small" sx={{ mr: 1, mb: 1 }} />
@@ -466,37 +475,37 @@ function ProfilePage() {
                                         </>
                                     )}
                                     {selectedProcess.matching_tolerances && (
-                                        <Typography><strong>Matching-Toleranz:</strong> {
+                                        <Typography><strong>{t('profile:config.matchingTolerances')}</strong> {
                                             Object.entries(selectedProcess.matching_tolerances)
                                                 .map(([name, tolerance]) => `${name}: ±${tolerance}`)
                                                 .join(', ')
                                         }</Typography>
                                     )}
                                     {(selectedProcess.ratio != null) && (
-                                        <Typography><strong>Matching-Verhältnis:</strong> 1:{selectedProcess.ratio}</Typography>
+                                        <Typography><strong>{t('profile:config.ratio')}</strong> 1:{selectedProcess.ratio}</Typography>
                                     )}
                                 </>
                             )}
-                            
+
                             {/* Für alle Methoden relevante Parameter */}
                             {selectedProcess.algorithm && (
-                                <Typography><strong>Algorithmus:</strong> {algorithmLabel(selectedProcess.algorithm)}</Typography>
+                                <Typography><strong>{t('profile:config.algorithm')}</strong> {algorithmLabel(selectedProcess.algorithm, t)}</Typography>
                             )}
-                            
+
                             {(selectedProcess.replace !== null && selectedProcess.replace !== undefined) && (
-                                <Typography><strong>Ersetzung:</strong> {
-                                    selectedProcess.replace === true ? 'Ja' : 'Nein'
+                                <Typography><strong>{t('profile:config.replacement')}</strong> {
+                                    selectedProcess.replace === true ? t('profile:config.yes') : t('profile:config.no')
                                 }</Typography>
                             )}
-                            
-                            <Typography sx={{ mt: 2 }}><strong>Anzahl Ergebnisse:</strong> {selectedProcess.result_count || selectedProcess.resultCount || 0}</Typography>
-                            <Typography><strong>Erstellt am:</strong> {formatDate(selectedProcess.created_at)}</Typography>
+
+                            <Typography sx={{ mt: 2 }}><strong>{t('profile:config.resultCount')}</strong> {selectedProcess.result_count || selectedProcess.resultCount || 0}</Typography>
+                            <Typography><strong>{t('profile:config.createdOn')}</strong> {formatDate(selectedProcess.created_at)}</Typography>
                         </Box>
                     )}
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setViewDialogOpen(false)}>
-                        Schließen
+                        {t('profile:close')}
                     </Button>
                 </DialogActions>
             </Dialog>

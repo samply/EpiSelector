@@ -13,10 +13,12 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import {CardHeader} from "@mui/material";
 import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 
 function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setReplacement, isReplacement, setReplacementNav, isReplacementNav, setWorkflow, setCaliper}) {
+    const { t } = useTranslation();
 
     const [isActiveOM, setIsActiveOM] = useState(false);
     const [isActiveNNM, setIsActiveNNM] = useState(false);
@@ -42,7 +44,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
         if(!isActiveNNM){
             setIsActiveNNM(true);
             setAlgorithm("nearest");
-            setAlgorithmNav("Nearest Neighbour");
+            setAlgorithmNav("Nearest Neighbour"); // internal display value; translated at render
             setIsActiveOM(false);
         }
     }
@@ -50,7 +52,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
     function handleClickOptionOM () {
         if(!isActiveOM){
             setIsActiveOM(true);
-            setAlgorithm("Optimal Matching");
+            setAlgorithm("Optimal Matching"); // internal display value; translated at render
             setAlgorithmNav("Optimal Matching");
             // Optimal Matching takes no caliper and no replacement: clear both and skip the caliper step
             setCaliper('defaultCaliper');
@@ -82,7 +84,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
             return (
                 <div style={{ display: "flex", flexDirection: "column", paddingLeft: "5%", paddingBottom: "4%" }}>
                     <Typography style={{ fontSize: 18, fontWeight: "normal", paddingBottom: "1rem" }}>
-                        Selektion der Kontrollen:
+                        {t('workflow:algorithm.controlsHeading')}
                     </Typography>
 
                     <div style={{ display: "flex", alignItems: "center", marginBottom: "1rem" }}>
@@ -97,7 +99,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
                             }
                         }} />
                         <label style={{ marginLeft: "0.5rem" }}>
-                            <strong>Ohne Ersetzung</strong>, ein:e Nicht-Behandelte:r kann nur als Nicht-Behandelte:r für eine:n einzige:n Behandelte:n dienen
+                            <strong>{t('workflow:algorithm.withoutReplacementLabel')}</strong>: {t('workflow:algorithm.withoutReplacementExplanation')}
                         </label>
                     </div>
 
@@ -113,7 +115,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
                             }
                         }} />
                         <label style={{ marginLeft: "0.5rem" }}>
-                            <strong>Mit Ersetzung</strong>, ein:e Nicht-Behandelte:r kann als Nicht-Behandelte:r für mehrere Behandelte dienen
+                            <strong>{t('workflow:algorithm.withReplacementLabel')}</strong>: {t('workflow:algorithm.withReplacementExplanation')}
                         </label>
                     </div>
                 </div>
@@ -128,13 +130,13 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%"}}>
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingBottom: "3%", paddingLeft: "3%"}}>
-                    Matching-Algorithmus
+                    {t('workflow:algorithm.title')}
                 </Typography>
                 <div style={{width: "100%", height: "75%"}}>
                     <div style={{
@@ -166,7 +168,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
                                      borderRadius: "15px",
                                      boxShadow: isActiveNNM || isAlgorithmNav === "Nearest Neighbour" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                                  }}
-                            > Nearest Neighbour <br/>Matching (NNM)
+                            > {t('workflow:algorithm.optionNearest')} <br/>Matching (NNM)
                             </Box>
                             <Box
                                 style={{
@@ -184,7 +186,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
                                     opacity: 1,
                                 }}
                                 onClick={handleClickOptionOM}
-                            > Optimal Matching (OM)
+                            > {t('workflow:algorithm.optionOptimal')} (OM)
                             </Box>
                         </FormGroup>
                     </div>
@@ -202,7 +204,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                               <Grid item>
                 <Link style={{textDecoration: "none"}} to={isOptimal ? '/matching-results' : '/propensity-score-caliper'} onClick={() => {
@@ -221,7 +223,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
 
             </Grid>

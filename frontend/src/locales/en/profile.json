@@ -1,1 +1,67 @@
-{}
+{
+    "title": "My profile",
+    "loginPrompt": "Please log in to view your profile.",
+    "username": "Username:",
+    "memberSince": "Member since:",
+    "savedProcesses": {
+        "title": "Saved matching templates",
+        "loading": "Loading saved matching templates...",
+        "empty": "No matching templates saved yet."
+    },
+    "error": {
+        "loadingProcesses": "Error loading templates",
+        "loadingSaved": "Error loading saved templates",
+        "deleting": "Error deleting the template",
+        "downloadNoData": "No data available for download",
+        "downloadFailed": "Download failed"
+    },
+    "col": {
+        "name": "Name",
+        "created": "Created",
+        "method": "Method",
+        "groupIndicator": "Group ind.",
+        "results": "Results",
+        "status": "Status",
+        "actions": "Actions"
+    },
+    "status": {
+        "completed": "Completed",
+        "running": "Running",
+        "failed": "Failed"
+    },
+    "placeholder": {
+        "unknown": "Unknown"
+    },
+    "action": {
+        "viewDetails": "View details",
+        "downloadResults": "Download results",
+        "delete": "Delete"
+    },
+    "delete": {
+        "title": "Delete matching template",
+        "confirmBody": "Do you really want to delete the matching template \"{{name}}\"?",
+        "confirmIrreversible": "This action cannot be undone."
+    },
+    "details": {
+        "title": "Matching template details: {{name}}",
+        "configTitle": "Configuration"
+    },
+    "config": {
+        "method": "Matching method:",
+        "groupIndicator": "Group indicator:",
+        "covariates": "Covariates:",
+        "ratio": "Matching ratio:",
+        "scoreMethod": "Score method:",
+        "caliper": "Caliper:",
+        "comparisonGroups": "Comparison groups:",
+        "matchingVariables": "Matching variables:",
+        "matchingTolerances": "Matching tolerance:",
+        "algorithm": "Algorithm:",
+        "replacement": "Replacement:",
+        "yes": "Yes",
+        "no": "No",
+        "resultCount": "Number of results:",
+        "createdOn": "Created on:"
+    },
+    "close": "Close"
+}

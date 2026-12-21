@@ -13,8 +13,10 @@ import {CardHeader} from "@mui/material";
 import Card from "@mui/material/Card";
 import AppContext from "../../AppContext";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav, isRatioNav, isMatchingMethod, isVariableGroupIndicator, isMatchingTolerances, isAllMatchingVariables, isFullDataset, setWorkflow, setToleranceRangeSetToResult, isToleranceRangeSet}) {
+    const { t } = useTranslation();
 
 
 
@@ -122,14 +124,14 @@ function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav,
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingBottom: "3%", paddingLeft: "3%"}}>
-                    Matching-Verhältnis
+                    {t('workflow:matchingRatio.title')}
                 </Typography>
 
                 <div style={{paddingLeft: "35%"}}>
@@ -286,7 +288,7 @@ function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav,
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                                <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
@@ -308,7 +310,7 @@ function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav,
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
             </Grid>
             </Grid>
         </Card>

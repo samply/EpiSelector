@@ -1,1 +1,67 @@
-{}
+{
+    "title": "Mein Profil",
+    "loginPrompt": "Bitte melden Sie sich an, um Ihr Profil zu sehen.",
+    "username": "Benutzername:",
+    "memberSince": "Mitglied seit:",
+    "savedProcesses": {
+        "title": "Gespeicherte Matching-Vorlagen",
+        "loading": "Lade gespeicherte Matching-Vorlagen...",
+        "empty": "Noch keine Matching-Vorlagen gespeichert."
+    },
+    "error": {
+        "loadingProcesses": "Fehler beim Laden der Vorlagen",
+        "loadingSaved": "Fehler beim Laden der gespeicherten Vorlagen",
+        "deleting": "Fehler beim Löschen der Vorlage",
+        "downloadNoData": "Keine Daten zum Download verfügbar",
+        "downloadFailed": "Download fehlgeschlagen"
+    },
+    "col": {
+        "name": "Name",
+        "created": "Erstellt",
+        "method": "Methode",
+        "groupIndicator": "Gruppenindikator",
+        "results": "Ergebnisse",
+        "status": "Status",
+        "actions": "Aktionen"
+    },
+    "status": {
+        "completed": "Abgeschlossen",
+        "running": "Läuft",
+        "failed": "Fehlgeschlagen"
+    },
+    "placeholder": {
+        "unknown": "Unbekannt"
+    },
+    "action": {
+        "viewDetails": "Details anzeigen",
+        "downloadResults": "Ergebnisse herunterladen",
+        "delete": "Löschen"
+    },
+    "delete": {
+        "title": "Matching-Vorlage löschen",
+        "confirmBody": "Möchten Sie die Matching-Vorlage \"{{name}}\" wirklich löschen?",
+        "confirmIrreversible": "Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "details": {
+        "title": "Details der Matching-Vorlage: {{name}}",
+        "configTitle": "Konfiguration"
+    },
+    "config": {
+        "method": "Matching-Methode:",
+        "groupIndicator": "Gruppenindikator:",
+        "covariates": "Kontrollvariablen:",
+        "ratio": "Matching-Verhältnis:",
+        "scoreMethod": "Score-Methode:",
+        "caliper": "Übereinstimmungswert:",
+        "comparisonGroups": "Vergleichsgruppen:",
+        "matchingVariables": "Matching-Variablen:",
+        "matchingTolerances": "Matching-Toleranz:",
+        "algorithm": "Algorithmus:",
+        "replacement": "Ersetzung:",
+        "yes": "Ja",
+        "no": "Nein",
+        "resultCount": "Anzahl Ergebnisse:",
+        "createdOn": "Erstellt am:"
+    },
+    "close": "Schließen"
+}

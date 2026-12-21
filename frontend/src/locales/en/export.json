@@ -1,1 +1,27 @@
-{}
+{
+    "title": "Data export",
+    "protocolButton": "Download matching protocol (PDF)",
+    "protocolMarkdownButton": "Download matching protocol (Markdown)",
+    "datasetButton": "Download dataset",
+    "error": {
+        "noSummaryData": "Error: No summary data available. Please run the matching first.",
+        "noResultData": "Error: No result data available. Please run the matching first."
+    },
+    "csv": {
+        "pairIdNotice": "Notice: The exported dataset does not contain a \"MatchingID\" column.\n\nWhen matching with replacement, MatchIt does not assign pair IDs, because the same control unit can belong to several pairs. The column appears for matching without replacement as well as for exact and optimal matching."
+    },
+    "saveTemplate": {
+        "dialogTitle": "Save matching template",
+        "nameLabel": "Matching template name",
+        "placeholder": "e.g. Heart Failure Study 2024",
+        "summaryIntro": "The following settings will be saved:",
+        "mustBeLoggedIn": "You must be logged in to save a matching template.",
+        "enterName": "Please enter a name for the matching template.",
+        "success": "Matching template saved successfully!",
+        "errorSaving": "Error while saving",
+        "errorSavingTemplate": "Error saving the matching template: ",
+        "save": "Save",
+        "saving": "Saving...",
+        "covariatesUnavailable": "Covariates selected (details not available)"
+    }
+}

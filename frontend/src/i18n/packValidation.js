@@ -7,6 +7,7 @@ export const REQUIRED_NAMESPACES = Object.freeze([
     'auth',
     'profile',
     'errors',
+    'home',
     'help',
 ]);
 

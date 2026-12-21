@@ -1,1 +1,27 @@
-{}
+{
+    "title": "Datenexport",
+    "protocolButton": "Matching-Protokoll herunterladen (PDF)",
+    "protocolMarkdownButton": "Matching-Protokoll herunterladen (Markdown)",
+    "datasetButton": "Datensatz herunterladen",
+    "error": {
+        "noSummaryData": "Fehler: Keine Summary-Daten verfügbar. Bitte führen Sie zuerst das Matching durch.",
+        "noResultData": "Fehler: Keine Result-Daten verfügbar. Bitte führen Sie zuerst das Matching durch."
+    },
+    "csv": {
+        "pairIdNotice": "Hinweis: Der exportierte Datensatz enthält keine Spalte \"MatchingID\".\n\nBei Matching mit Zurücklegen (Ersetzung) vergibt MatchIt keine Paar-IDs, da dieselbe Kontrolleinheit mehreren Paaren zugehören kann. Die Spalte erscheint bei Matching ohne Zurücklegen sowie bei Exaktem und Optimalem Matching."
+    },
+    "saveTemplate": {
+        "dialogTitle": "Matching-Vorlage speichern",
+        "nameLabel": "Name der Matching-Vorlage",
+        "placeholder": "z. B. Herzinsuffizienz-Studie 2024",
+        "summaryIntro": "Die folgenden Einstellungen werden gespeichert:",
+        "mustBeLoggedIn": "Sie müssen angemeldet sein, um eine Matching-Vorlage zu speichern.",
+        "enterName": "Bitte geben Sie einen Namen für die Matching-Vorlage ein.",
+        "success": "Matching-Vorlage erfolgreich gespeichert!",
+        "errorSaving": "Fehler beim Speichern",
+        "errorSavingTemplate": "Fehler beim Speichern der Matching-Vorlage: ",
+        "save": "Speichern",
+        "saving": "Speichern...",
+        "covariatesUnavailable": "Kontrollvariablen ausgewählt (Details nicht verfügbar)"
+    }
+}

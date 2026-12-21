@@ -1,1 +1,80 @@
-{}
+{
+    "navigation": {
+        "title": "Ablauf"
+    },
+    "matchingMethod": {
+        "title": "Matching-Methode",
+        "tileVariableMatching": "Variablen-Matching",
+        "tilePropensityScore": "Propensity Score Matching",
+        "alertNoMethod": "Keine Matching-Methode — ",
+        "alertNoMethodAction": "Sie müssen eine Matching-Methode auswählen, um fortzufahren"
+    },
+    "groupIndicator": {
+        "title": "Gruppenindikator",
+        "ariaLabel": "Gruppenindikator"
+    },
+    "variableGroupIndicator": {
+        "title": "Variable zur Definition der Vergleichsgruppen auswählen",
+        "setButton": "Gruppenindikator setzen",
+        "chip": "Gruppenindikator: {{value}}",
+        "ariaLabel": "Gruppenindikator",
+        "navLabel": "Definition der Vergleichsgruppen"
+    },
+    "covariates": {
+        "title": "Kontrollvariablen",
+        "chipCount_one": "{{count}} Kontrollvariable",
+        "chipCount_other": "{{count}} Kontrollvariablen"
+    },
+    "matchingVariables": {
+        "title": "Matching-Variablen",
+        "chipCount_one": "{{count}} Matching-Variable",
+        "chipCount_other": "{{count}} Matching-Variablen"
+    },
+    "matchingTolerances": {
+        "title": "Matching-Toleranz",
+        "colSelectedVariable": "Ausgewählte Variable",
+        "colToleranceValue": "Toleranzwert",
+        "chipCount_one": "{{count}} Toleranzwert",
+        "chipCount_other": "{{count}} Toleranzwerte"
+    },
+    "matchingRatio": {
+        "title": "Matching-Verhältnis"
+    },
+    "scoreMethod": {
+        "title": "Methode zur Scoreberechnung",
+        "optionLogistic": "Logistische Regression",
+        "optionMachineLearning": "Machine-Learning-Methode"
+    },
+    "algorithm": {
+        "title": "Matching-Algorithmus",
+        "optionNearest": "Nearest Neighbor",
+        "optionOptimal": "Optimal Matching",
+        "controlsHeading": "Selektion der Kontrollen:",
+        "withoutReplacementLabel": "Ohne Ersetzung",
+        "withoutReplacementExplanation": "ein:e Nicht-Behandelte:r kann nur als Nicht-Behandelte:r für eine:n einzige:n Behandelte:n dienen",
+        "withReplacementLabel": "Mit Ersetzung",
+        "withReplacementExplanation": "ein:e Nicht-Behandelte:r kann als Nicht-Behandelte:r für mehrere Behandelte dienen"
+    },
+    "caliper": {
+        "title": "Bereich der Übereinstimmung der Propensity-Scores (Caliper)",
+        "valueHint": "Geben Sie einen Wert zwischen 0 und 1 an:",
+        "fieldLabel": "Übereinstimmungswert",
+        "navLabel": "Übereinstimmung des Prop.-Scores"
+    },
+    "dataSource": {
+        "title": "Datenquelle wählen",
+        "tileLocal": "Lokal",
+        "tileExternal": "Externe Quelle",
+        "localHint": "Laden Sie Ihre Daten von Ihrem lokalen Rechner hoch."
+    },
+    "uploadData": {
+        "title": "Datei hochladen",
+        "alertNoData": "Keine Daten — ",
+        "alertNoDataAction": "Sie müssen eine Datei hochladen, um fortzufahren",
+        "dropText": "CSV-Datei hier ablegen oder",
+        "selectFile": "Datei auswählen",
+        "importSuccess": "CSV erfolgreich importiert.",
+        "errorDuplicateColumns": "Fehler - Die CSV enthält doppelte Spaltennamen ({{names}}). Bitte benennen Sie die Spalten eindeutig.",
+        "errorGeneric": "Fehler - Bitte versuchen Sie es erneut."
+    }
+}

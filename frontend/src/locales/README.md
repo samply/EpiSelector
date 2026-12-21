@@ -10,9 +10,9 @@ Language packs discovered at build time make the frontend multingual
 src/locales/
   <lang>/            one folder per enabled language; <lang> must equal pack.tag
     locale.js        pack manifest (see contract below)
-    common.json      the eight bounded namespaces: common, workflow, results,
-    workflow.json    export, auth, profile, errors, help. Nothing else is
-    ...              accepted
+    common.json      the nine bounded namespaces: common, workflow, results,
+    workflow.json    export, auth, profile, errors, home, help. Nothing else
+    ...              is accepted
   _drafts/           optional; discovery does not match nested folders, so
                      drafts never enter the bundle
 ```
@@ -26,7 +26,7 @@ disables any pack that fails validation and logs the reasons:
 | --- | --- |
 | `tag` | lowercase BCP-47 language tag, identical to the folder name (`de`, `en`) |
 | `name` | language autonym shown in the TopNav switch (`Deutsch`, `English`) |
-| `namespaces` | all eight bounded namespaces as imported JSON objects, no extras |
+| `namespaces` | all nine bounded namespaces as imported JSON objects, no extras |
 | `sections` | section-keyed React long-content modules (guidebook, disclaimer, mainpage); may be empty, but DE/EN section IDs must match once present |
 | `mui` | `{ core, grid }` locale objects for `@mui/material` and `@mui/x-data-grid` (import a library locale or provide complete custom translations) |
 | `highcharts` | `{ lang }` options applied to Highcharts globals on init and language change (at minimum `decimalPoint`, `thousandsSep`) |
@@ -45,7 +45,7 @@ only. The registry disables broken packs and the UI falls back to German.
 
 ## Adding a language (resources-only procedure)
 
-1. Create `src/locales/<lang>/` with the eight namespace JSON files and a
+1. Create `src/locales/<lang>/` with the nine namespace JSON files and a
    `locale.js`.
 2. Translate every key of every namespace; keys are semantic English
    identifiers shared with the existing packs. Keep interpolation (`{{name}}`)

@@ -12,9 +12,11 @@ import { useState } from "react";
 import { CardHeader } from "@mui/material";
 import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, isAllCovariates, isScoreMethod, isMatchingMethod, isFullDataset, isRatio, setCaliper, isCaliper, setWorkflow, setReplacementToResult }) {
+    const { t } = useTranslation();
 
     const [caliperInput, setCaliperInput] = useState(0);
     const [value, setValue] = useState(() => { if (isCaliper !== "defaultCaliper") { return isCaliper } else { return '' } });
@@ -37,18 +39,18 @@ function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, 
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingLeft: "3%"}}>
-                    Bereich der Übereinstimmung der Propensity-Scores (Caliper)
+                    {t('workflow:caliper.title')}
                 </Typography>
 
                 <Typography sx={{fontSize: 15, paddingTop: "5%", paddingLeft: "3%"}}>
-                    Geben Sie einen Wert zwischen 0 und 1 an:
+                    {t('workflow:caliper.valueHint')}
                 </Typography>
 
                 <div style={{
@@ -60,7 +62,7 @@ function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, 
                     paddingBottom: "17.5%"
                 }}>
                     <Typography sx={{fontSize: 25}}>±</Typography>
-                    <TextField label="Übereinstimmungswert" variant="outlined" defaultValue={value}
+                    <TextField label={t('workflow:caliper.fieldLabel')} variant="outlined" defaultValue={value}
                                // MUI v5 truncates the unshrunk outlined label; keep the full label as in v4.
                                InputLabelProps={{ sx: { maxWidth: "none" } }}
                                value={value}
@@ -87,7 +89,7 @@ function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, 
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                                 <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
@@ -101,7 +103,7 @@ function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, 
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled" onClick={() =>{ setReplacementToResult('TRUE');}}>Fertig <ArrowForwardIcon/></Button></Link>
+                }} variant="filled" onClick={() =>{ setReplacementToResult('TRUE');}}>{t('common:button.finish')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
             </Grid>
         </Card>

@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, Typography, Box, IconButton } from '@mui/material';
 import { Info, Person, Lock, Close } from '@mui/icons-material';
 import { API_BASE_URL } from '../apiBaseUrl';
+import { useTranslation } from 'react-i18next';
 
 // The backend runtime config is the single source for demo mode and credentials; the card
 // hides unless a verified-ready demo account is advertised.
 function DemoInfo() {
     const [open, setOpen] = useState(true);
     const [demo, setDemo] = useState(null);
+    const { t } = useTranslation();
 
     useEffect(() => {
         let cancelled = false;
@@ -45,29 +47,29 @@ function DemoInfo() {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                     <Info color="primary" />
                     <Typography variant="h6" color="primary" sx={{ flexGrow: 1 }}>
-                        Demo-Modus
+                        {t('auth:demo.title')}
                     </Typography>
-                    <IconButton aria-label="Demo-Hinweis schließen" onClick={() => setOpen(false)} size="small">
+                    <IconButton aria-label={t('auth:demo.closeAria')} onClick={() => setOpen(false)} size="small">
                         <Close fontSize="small" />
                     </IconButton>
                 </Box>
 
                 <Typography variant="body2" sx={{ mb: 2 }}>
-                    Testbenutzer für Demo:
+                    {t('auth:demo.testUser')}
                 </Typography>
 
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Person fontSize="small" />
                         <Typography variant="body2">
-                            <strong>Benutzername:</strong> {demo.username}
+                            <strong>{t('auth:demo.username')}</strong> {demo.username}
                         </Typography>
                     </Box>
 
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Lock fontSize="small" />
                         <Typography variant="body2">
-                            <strong>Passwort:</strong> {demo.password}
+                            <strong>{t('auth:demo.password')}</strong> {demo.password}
                         </Typography>
                     </Box>
                 </Box>

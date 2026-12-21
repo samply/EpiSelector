@@ -1,7 +1,9 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { I18nextProvider } from 'react-i18next';
 import AppContext from '../../AppContext';
 import MatchingResults from './MatchingResults';
+import { createPackTestInstance } from '../../i18n/testI18n';
 
 const noop = jest.fn();
 
@@ -37,11 +39,13 @@ function renderMatchingResult(overrides = {}) {
     };
 
     return render(
-        <MemoryRouter>
-            <AppContext.Provider value={context}>
-                <MatchingResults />
-            </AppContext.Provider>
-        </MemoryRouter>
+        <I18nextProvider i18n={createPackTestInstance()}>
+            <MemoryRouter>
+                <AppContext.Provider value={context}>
+                    <MatchingResults />
+                </AppContext.Provider>
+            </MemoryRouter>
+        </I18nextProvider>
     );
 }
 

@@ -200,6 +200,119 @@ function render() {
   summary.textContent = counts.identical + ' identical, ' + counts.differs + ' differ, ' + counts.missing + ' only in one run';
 }
 
+const langRun = document.getElementById('lang-run');
+const langOutput = document.getElementById('lang-output');
+const langSummary = document.getElementById('lang-summary');
+
+runs.forEach((run, index) => langRun.add(new Option(label(run, index), run.id)));
+langRun.value = (runs[0] || {}).id;
+
+const splitLanguages = run => ({
+  german: run.sections.filter(section => /german/i.test(section.title)),
+  english: run.sections.filter(section => /english/i.test(section.title)),
+});
+
+// Pair the PS section with the PS section and VM with VM: Playwright truncates
+// test titles identically for both languages, so folder names cannot be matched.
+const sectionKind = section => {
+  const names = (section?.stages ?? []).map(stage => stage.name);
+  if (names.some(name => name.startsWith('12-caliper'))) return 'ps';
+  if (names.some(name => name.startsWith('10-comparison-groups'))) return 'vm';
+  return 'unknown';
+};
+
+function pairLanguageSections(run) {
+  const { german, english } = splitLanguages(run);
+  const byKind = sections => {
+    const groups = { ps: [], vm: [], unknown: [] };
+    for (const section of sections) (groups[sectionKind(section)] ??= []).push(section);
+    return groups;
+  };
+  const de = byKind(german);
+  const en = byKind(english);
+  const pairs = [];
+  for (const kind of ['ps', 'vm', 'unknown']) {
+    for (let i = 0; i < Math.max(de[kind].length, en[kind].length); i++) {
+      pairs.push({ kind, german: de[kind][i] || null, english: en[kind][i] || null });
+    }
+  }
+  return pairs;
+}
+
+function langCell(title, run, section, stage) {
+  const figure = document.createElement('figure');
+  const caption = document.createElement('figcaption');
+  caption.textContent = title;
+  figure.append(caption);
+  if (section && stage) {
+    const link = document.createElement('a');
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    link.href = encodeURI('../runs/' + run.id + '/' + section.title + '/stages/' + stage);
+    const img = document.createElement('img');
+    img.src = link.href;
+    img.alt = title + ' ' + stage;
+    img.loading = 'lazy';
+    link.append(img);
+    figure.append(link);
+  } else {
+    const missing = document.createElement('p');
+    missing.className = 'missing';
+    missing.textContent = 'Not in this run';
+    figure.append(missing);
+  }
+  return figure;
+}
+
+function renderLang() {
+  langOutput.textContent = '';
+  const run = runs.find(run => run.id === langRun.value);
+  if (!run) { langSummary.textContent = 'No archived runs.'; return; }
+  const pairs = pairLanguageSections(run);
+  if (pairs.length === 0) {
+    langSummary.textContent = 'This run has no German/English section pair to compare.';
+    return;
+  }
+  const counts = { identical: 0, differs: 0, missing: 0 };
+  for (let i = 0; i < pairs.length; i++) {
+    const { german: de, english: en, kind } = pairs[i];
+    const heading = document.createElement('h2');
+    heading.textContent = (kind === 'ps' ? 'Propensity score' : kind === 'vm' ? 'Variable matching' : 'Unclassified') + ' - test pair ' + (i + 1);
+    langOutput.append(heading);
+
+    const deStages = new Map((de?.stages ?? []).map(stage => [stage.name, stage.hash]));
+    const enStages = new Map((en?.stages ?? []).map(stage => [stage.name, stage.hash]));
+    const names = [...new Set([...deStages.keys(), ...enStages.keys()])].sort();
+
+    for (const name of names) {
+      const a = deStages.get(name);
+      const b = enStages.get(name);
+      const status = !a || !b ? 'missing' : a.hash === b.hash ? 'identical' : 'differs';
+      counts[status] += 1;
+      const row = document.createElement('div');
+      row.className = 'diff-row ' + status;
+      const title = document.createElement('h3');
+      title.textContent = name.replace(/\.png$/, '') + ' ';
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + status;
+      badge.textContent = status === 'missing' ? (a ? 'only in German' : 'only in English') : status;
+      title.append(badge);
+      const grid = document.createElement('div');
+      grid.className = 'grid lang-grid';
+      grid.append(
+        langCell('German', run, de, name),
+        langCell('English', run, en, name),
+      );
+      row.append(title, grid);
+      langOutput.append(row);
+    }
+  }
+  langSummary.textContent = counts.identical + ' identical, ' + counts.differs + ' differ, ' + counts.missing + ' only in one language';
+}
+
+langRun.addEventListener('change', renderLang);
+renderLang();
+
 selectA.addEventListener('change', render);
 selectB.addEventListener('change', render);
 onlyChanged.addEventListener('change', render);
@@ -243,6 +356,7 @@ function buildHtml(sections, runs) {
   .tabs button.active { background: white; font-weight: 600; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .diff-grid { grid-template-columns: repeat(3, 1fr); }
+  .lang-grid { grid-template-columns: repeat(2, 1fr); }
   figure { margin: 0; background: white; border: 1px solid #c5c5c5; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
   figcaption { font-size: 13px; padding: 5px 8px; border-bottom: 1px solid #e5e5e5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   figure.failure figcaption { color: #b11b18; font-weight: 700; }
@@ -266,6 +380,7 @@ function buildHtml(sections, runs) {
 <nav class="tabs">
   <button type="button" class="active" data-tab="tab-sheet">Contact sheet</button>
   <button type="button" data-tab="tab-diff">Diff</button>
+  <button type="button" data-tab="tab-lang">DE &harr; EN</button>
 </nav>
 <div class="panel" id="tab-sheet">
 ${sheet}
@@ -279,6 +394,13 @@ ${sheet}
   </div>
   <p class="summary" id="diff-summary"></p>
   <div id="diff-output"></div>
+</div>
+<div class="panel" id="tab-lang" hidden>
+  <div class="controls">
+    <label>Run <select id="lang-run"></select></label>
+  </div>
+  <p class="summary" id="lang-summary"></p>
+  <div id="lang-output"></div>
 </div>
 <script type="application/json" id="runs-data">${runsJson}</script>
 <script>${diffScript()}</script>

@@ -20,9 +20,11 @@ import Alert from "@mui/material/Alert";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import {AlertTitle} from "@mui/lab";
+import { useTranslation } from 'react-i18next';
 
 
 export default function UploadData() {
+    const { t } = useTranslation();
     const { setFile, isObservations, setColumnNames, setFullDataset, isFullDataset, setObservations, setOnlyBinaryColumns, setWorkflow } = useContext(AppContext);
 
     const [array, setArray] = useState([]);
@@ -157,14 +159,14 @@ export default function UploadData() {
     return (
         <Card sx={{ width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative' }}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingBottom: "1%", paddingLeft: "3%"}}>
-                    Datei hochladen
+                    {t('workflow:uploadData.title')}
                 </Typography>{/* File Uploader */}
                 <Collapse in={open}>
                     <Alert style={{maxWidth: "82%", marginLeft: "7%"}} action={
@@ -181,9 +183,8 @@ export default function UploadData() {
                         </IconButton>
                     }
                            sx={{mb: 2}} severity="error">
-                        <AlertTitle>Fehler</AlertTitle>
-                        Keine Daten — <strong>Sie müssen eine Datei hochladen, um
-                        fortzufahren</strong>
+                        <AlertTitle>{t('common:alert.title.error')}</AlertTitle>
+                        {t('workflow:uploadData.alertNoData')}<strong>{t('workflow:uploadData.alertNoDataAction')}</strong>
                     </Alert>
 
                 </Collapse>
@@ -201,7 +202,7 @@ export default function UploadData() {
                         marginLeft: "5%"
                     }}
                 >
-                    <p>CSV-Datei hier ablegen oder</p>
+                    <p>{t('workflow:uploadData.dropText')}</p>
                     <input
                         type="file"
                         id="csvFileInput"
@@ -215,7 +216,7 @@ export default function UploadData() {
                             color: "white",
                             "&:hover": {backgroundColor: "#1d4189"}
                         }}>
-                            Datei auswählen
+                            {t('workflow:uploadData.selectFile')}
                         </Button>
                     </label>
                 </div>
@@ -226,7 +227,7 @@ export default function UploadData() {
                     {csvImported && (
                         <>
                             <CheckCircle style={{color: 'green'}} className="checkIcon"/>
-                            <p style={{color: "green", marginLeft: "5px"}}>CSV erfolgreich importiert.</p>
+                            <p style={{color: "green", marginLeft: "5px"}}>{t('workflow:uploadData.importSuccess')}</p>
                         </>
                     )}
                     {importFailed && (
@@ -234,8 +235,8 @@ export default function UploadData() {
                             <Cancel style={{color: 'red'}} className="cancelIcon"/>
                             <p style={{color: "red", marginLeft: "5px"}}>
                                 {duplicateColumns.length > 0
-                                    ? `Fehler - Die CSV enthält doppelte Spaltennamen (${duplicateColumns.join(', ')}). Bitte benennen Sie die Spalten eindeutig.`
-                                    : "Fehler - Bitte versuchen Sie es erneut."}
+                                    ? t('workflow:uploadData.errorDuplicateColumns', { names: duplicateColumns.join(', ') })
+                                    : t('workflow:uploadData.errorGeneric')}
                             </p>
                         </>
                     )}
@@ -252,7 +253,7 @@ export default function UploadData() {
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                 <Grid item>
 
@@ -270,7 +271,7 @@ export default function UploadData() {
                         border: "none",
                         backgroundColor: "#1d4189",
                         "&:hover": {backgroundColor: "#1d4189"}
-                    }} variant="filled">Weiter <ArrowForwardIcon/></Button>
+                    }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button>
                 </Link>
                 </Grid>
             </Grid>

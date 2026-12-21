@@ -1,1 +1,30 @@
-{}
+{
+    "auth": {
+        "registration_failed": "Registration failed. Please check your details.",
+        "invalid_credentials": "Invalid login details.",
+        "not_authenticated": "Please log in to continue.",
+        "access_denied": "You do not have access to this resource."
+    },
+    "matching_template": {
+        "invalid": "The matching template could not be saved: invalid data.",
+        "not_found": "The saved matching template was not found.",
+        "save_failed": "Error while saving the matching template."
+    },
+    "matching": {
+        "invalid_input": "Invalid matching parameters. Please check your details.",
+        "failed": "The matching computation failed."
+    },
+    "upstream": {
+        "unavailable": "The analysis server is currently unavailable. Please try again later."
+    },
+    "internal": {
+        "error": "An internal error occurred. Please try again."
+    },
+    "language": {
+        "unsupported": "This language is not supported.",
+        "preference_read_failed": "The language preference could not be read.",
+        "preference_write_failed": "The language preference could not be saved."
+    },
+    "network": "Network error. Please try again.",
+    "generic": "An error occurred. Please try again."
+}

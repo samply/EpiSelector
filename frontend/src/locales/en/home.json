@@ -1,0 +1,16 @@
+{
+    "welcome": {
+        "titleLine1": "Welcome to EpiSelector,",
+        "titleLine2": "your observational study assistant",
+        "intro": "The observational study assistant helps you build comparison groups from your dataset based on criteria you define. EpiSelector offers several methods for this.",
+        "noteHeading": "Please note:",
+        "noteIntro": "Depending on the study design, by treated individuals or the treatment group we also mean",
+        "noteCasesItem": "cases and",
+        "noteExposedItem": "exposed individuals"
+    },
+    "disclaimer": {
+        "title": "Disclaimer",
+        "understoodButton": "Understood"
+    },
+    "startButton": "Start"
+}

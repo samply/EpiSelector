@@ -29,7 +29,8 @@ import Collapse from '@mui/material/Collapse';
 import styled from "@emotion/styled";
 import IconButton from "@mui/material/IconButton";
 import {useState} from "react";
-import {matchingMethodLabel} from "../model/matchingMethodLabel";
+import {matchingMethodLabel, algorithmLabel, scoreMethodLabel} from "../model/matchingMethodLabel";
+import { useTranslation } from 'react-i18next';
 
 
 export function visitedSite(icon){
@@ -42,6 +43,9 @@ export function visitedSite(icon){
 function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClickedCovariates, setClickedCovariates, setWorkflow, isDataSource, isFile, isMatchingMethod, isGroupIndicator, isCovariates, isAllMatchingVariables, isAllCovariates, isMatchingVariables, isMatchingTolerances, isMatchingTolerancesChip, isVariableGroupIndicator,isGroupIndicatorChip, isRatio,isRatioNav, isScoreMethod, isScoreMethodNav, isAlgorithm, isAlgorithmNav, isReplacement, isReplacementNav, isCaliper}) {
     const [expanded, setExpanded] = React.useState(false);
     const [expanded1, setExpanded1] = React.useState(false);
+    const { t } = useTranslation();
+
+    // Chip states hold raw data; chips are translated at render time on switch.
 
     const[isCovariatesArray, setCovariatesArray] = useState(isAllCovariates);
     const[isMatchingVariablesArray, setMatchingVariablesArray] = useState(isAllMatchingVariables);
@@ -84,7 +88,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
     return (
             <Card variant="outlined" className="NavBStyle" sx={{borderRadius: '10px 10px 10px 10px', boxShadow: '1' }}>
                 <CardHeader
-                    title="Ablauf"
+                    title={t('workflow:navigation.title')}
                     titleTypographyProps={{fontSize:14, color:"text.secondary"}}
                     sx={{backgroundColor:"#E9F0FF", minWidth:"100%"}}/>
 
@@ -102,7 +106,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                     <Link to='/data-source' style={linkStyle} onClick={() => {
                                         visitedSite("data-source");
                                         setWorkflow("dataSource");
-                                    }}>Datenquelle wählen
+                                    }}>{t('workflow:dataSource.title')}
                                         <br/>
                                         <div style={{
                                             display: "flex",
@@ -131,7 +135,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                 </TimelineSeparator>
                                 <TimelineContent>
                                 <Link to='/upload-data' onClick={()=>{visitedSite("upload-data");  setWorkflow("uploadData");}} style={linkStyle}>
-                                Datei hochladen<br/>
+                                {t('workflow:uploadData.title')}<br/>
                                     <div
                                         style={{display: "flex",
                                         paddingLeft: "10%",
@@ -158,7 +162,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                     <TimelineConnector/>
                                 </TimelineSeparator>
                                 <TimelineContent><Link to='/matching-method' onClick={()=>{visitedSite("matching-method"); setWorkflow("matchingMethod")}}
-                                                       style={linkStyle}>Matching-Methode <br/><div style={{  display: "flex",
+                                                       style={linkStyle}>{t('workflow:matchingMethod.title')} <br/><div style={{  display: "flex",
                                     paddingLeft: "10%",
                                     paddingRight: "10%",
                                     left: "60px",
@@ -170,7 +174,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                     justifyContent: "baseline",
                                     paddingTop:"1%",
                                     visibility: isMatchingMethod === "defaultMatchingMethod" ? "hidden" : "visible" ,
-                                }}> {matchingMethodLabel(isMatchingMethod)}</div></Link></TimelineContent>
+                                }}> {matchingMethodLabel(isMatchingMethod, t)}</div></Link></TimelineContent>
                             </TimelineItem>
 
                              {
@@ -190,7 +194,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  visitedSite("group-indicator");
                                                  setWorkflow("groupIndicator");
                                              }}
-                                                 style={linkStyle}>Zielvariable <br/><div style={{  display: "flex",
+                                                 style={linkStyle}>{t('workflow:groupIndicator.title')} <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
@@ -218,7 +222,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                              setWorkflow("covariates");
                                              setExpanded(!expanded);
                                          }}
-                                             style={linkStyle}>Kontrollvariablen <br/>
+                                             style={linkStyle}>{t('workflow:covariates.title')} <br/>
 
                                              </Link><div style={{  display: "flex",
                                              paddingLeft: "10%",
@@ -233,7 +237,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                              paddingTop:"1%",
                                              marginBottom:"4px",
                                              visibility: isCovariates === "defaultCovariates" ? "hidden" : "visible"}}>
-                                             {isCovariates}
+                                             {Number.isFinite(isCovariates) ? t('workflow:covariates.chipCount', {count: isCovariates}) : isCovariates}
                                          </div>
                                              <Collapse in={expanded}  >
                                                  {() => {
@@ -257,7 +261,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  visitedSite("matching-ratio");
                                                  setWorkflow("matchingRatio")
                                              }} style={linkStyle}>
-                                                 Matching-Verhältnis  <br/><div style={{  display: "flex",
+                                                 {t('workflow:matchingRatio.title')}  <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
@@ -284,7 +288,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  visitedSite("score-method");
                                                  setWorkflow("scoreMethod");
                                              }}
-                                                 style={linkStyle}>Methode der Score-Berechnung<br/><div style={{  display: "flex",
+                                                 style={linkStyle}>{t('workflow:scoreMethod.title')}<br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
@@ -296,7 +300,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
                                                  visibility: isScoreMethodNav === "defaultScoreMethod" ? "hidden" : "visible" ,
-                                             }}> {isScoreMethodNav}</div></Link></TimelineContent>
+                                             }}> {scoreMethodLabel(isScoreMethodNav, t)}</div></Link></TimelineContent>
                                          </TimelineItem>
 
                                          <TimelineItem>
@@ -311,7 +315,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  visitedSite("matching-algorithm");
                                                  setWorkflow("matchingAlgorithm");
                                              }}
-                                                 style={linkStyle}>Matching-Algorithmus<br/><div style={{  display: "flex",
+                                                 style={linkStyle}>{t('workflow:algorithm.title')}<br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
@@ -323,7 +327,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
                                                  visibility: isAlgorithmNav === "defaultAlgorithm" ? "hidden" : "visible" ,
-                                             }}>{isAlgorithmNav} </div></Link></TimelineContent>
+                                             }}>{algorithmLabel(isAlgorithmNav, t)} </div></Link></TimelineContent>
                                          </TimelineItem>
 
                                          <TimelineItem sx={{display: isAlgorithm === "Optimal Matching" ? "none" : undefined}}>
@@ -338,7 +342,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  visitedSite("caliper");
                                                  setWorkflow("caliper");
                                              }}
-                                                 style={linkStyle}>Übereinstimmung des Prop.-Scores <br/><div style={{  display: "flex",
+                                                 style={linkStyle}>{t('workflow:caliper.navLabel')} <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
@@ -369,7 +373,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  setWorkflow("matchingVariables");
                                                  setExpanded1(!expanded1);
                                              }}
-                                                   style={linkStyle}>Matching-Variablen <br/>
+                                                   style={linkStyle}>{t('workflow:matchingVariables.title')} <br/>
 
                                              </Link><div style={{  display: "flex",
                                              paddingLeft: "10%",
@@ -384,7 +388,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                              paddingTop:"1%",
                                              marginBottom:"4px",
                                              visibility: isMatchingVariables === "defaultMatchingVariables" ? "hidden" : "visible"}}>
-                                             {isMatchingVariables}
+                                             {Number.isFinite(isMatchingVariables) ? t('workflow:matchingVariables.chipCount', {count: isMatchingVariables}) : isMatchingVariables}
                                          </div>
                                                                                           <Collapse in={expanded1} style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -418,7 +422,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  visitedSite("matching-tolerances");
                                                  setWorkflow("matchingTolerances");
                                              }}
-                                                 style={linkStyle}>Matching-Toleranz <br/><div style={{  display: "flex",
+                                                 style={linkStyle}>{t('workflow:matchingTolerances.title')} <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
@@ -430,7 +434,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
                                                  visibility: isMatchingTolerancesChip === "" ? "hidden" : "visible" ,
-                                             }}>{isMatchingTolerancesChip} </div></Link></TimelineContent>
+                                             }}>{Number.isFinite(isMatchingTolerancesChip) ? t('workflow:matchingTolerances.chipCount', {count: isMatchingTolerancesChip}) : isMatchingTolerancesChip} </div></Link></TimelineContent>
                                          </TimelineItem>
 
                                          <TimelineItem>
@@ -445,7 +449,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  visitedSite("variable-group-indicator");
                                                  setWorkflow("variableGroupIndicator");
                                              }}
-                                                 style={linkStyle}>Definition der Vergleichsgruppen<br/><div style={{  display: "flex",
+                                                 style={linkStyle}>{t('workflow:variableGroupIndicator.navLabel')}<br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
@@ -457,7 +461,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
                                                  visibility: isVariableGroupIndicator === "defaultVariableGroupIndicator" ? "hidden" : "visible" ,
-                                             }}>{isGroupIndicatorChip}</div></Link></TimelineContent>
+                                             }}>{t('workflow:variableGroupIndicator.chip', {value: isGroupIndicatorChip})}</div></Link></TimelineContent>
                                          </TimelineItem>
 
 
@@ -472,7 +476,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                      visitedSite("matching-ratio");
                                      setWorkflow("matchingRatio");
                                  }} style={linkStyle}>
-                                 Matching-Verhältnis  <br/><div style={{  display: "flex",
+                                 {t('workflow:matchingRatio.title')}  <br/><div style={{  display: "flex",
                                  paddingLeft: "10%",
                                  paddingRight: "10%",
                                  left: "60px",
@@ -515,7 +519,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                 <TimelineContent><Link to='/matching-results' onClick={()=> {
                                     visitedSite("matching-results");
                                     setWorkflow("matchingResults");
-                                }} style={linkStyle}>Matching-Ergebnis </Link></TimelineContent>
+                                }} style={linkStyle}>{t('results:title')} </Link></TimelineContent>
                             </TimelineItem>
 
 
@@ -530,7 +534,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                     visitedSite("data-export");
                                     setWorkflow("dataExport");
                                 }}
-                                style={linkStyle}>Datenexport </Link></TimelineContent>
+                                style={linkStyle}>{t('export:title')} </Link></TimelineContent>
                             </TimelineItem>
                         </Timeline>
 

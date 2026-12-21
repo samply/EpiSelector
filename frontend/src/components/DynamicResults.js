@@ -19,6 +19,8 @@ import {useEffect, useState, useContext, useMemo} from 'react';
 import { Panorama, TurnedIn } from '@mui/icons-material';
 import { CardHeader } from "@mui/material";
 import AppContext from '../AppContext';
+import { useTranslation } from 'react-i18next';
+import i18next from '../i18n/i18n';
 import { MAX_CATEGORICAL_LEVELS, MIN_CATEGORICAL_LEVELS } from '../matchingConfig';
 HighchartsMore(Highcharts);
 
@@ -84,9 +86,9 @@ function setHistograms(data_pre_match, data_post_match, x_axis_label, x_categori
 }
 
 
-function clearHistograms() {
+function clearHistograms(xAxisLabel) {
 
-    setHistograms([], [], 'Ausgew. Variable', [], []);
+    setHistograms([], [], xAxisLabel, [], []);
 
 }
 
@@ -143,20 +145,20 @@ function findYAxisValues(a) {
   }
 
 
-function clearBoxplots() {
+function clearBoxplots(yAxisLabel, xAxisLabel) {
 
-    setBoxplots('Ausgewählte Variable', 'Zielvariable', [], [], [], []);
+    setBoxplots(yAxisLabel, xAxisLabel, [], [], [], []);
 
 }
 
 
-function setPiechart(balanced_var_count, non_balanced_var_count, delete_text) {
+function setPiechart(balanced_var_count, non_balanced_var_count, delete_text, t) {
 
     let chartDom_e = document.getElementById("container_e");
     console.log("chartDom_e: " +chartDom_e);
     let chart_e = Highcharts.charts[Highcharts.attr(chartDom_e, 'data-highcharts-chart')];
 
-    let char_text = balanced_var_count + ' von ' + (balanced_var_count + non_balanced_var_count) + ' Variablen';
+    let char_text = t('results:chart.pieBalancedLabel', { count: balanced_var_count, total: balanced_var_count + non_balanced_var_count });
 
     if (delete_text == true) {
         char_text = '';
@@ -286,7 +288,7 @@ function getNumericVariables(resultData, summaryData, targetVariable) {
     return numericVars;
 }
 
-function calculateBoxplotData(resultData, variable, targetVariable, targetValues) {
+function calculateBoxplotData(resultData, variable, targetVariable, targetValues, t) {
     if (!resultData || !variable || targetValues.length !== 2) return { pre_matching: {}, post_matching: {} };
 
     const [firstTargetValue, secondTargetValue] = targetValues;
@@ -348,12 +350,12 @@ function calculateBoxplotData(resultData, variable, targetVariable, targetValues
     
     const result = {
         pre_matching: {
-            boxplot_one: calculateBoxplotStats(preGroup0Data, `PRE Gruppe 1 (${targetVariable}=${firstTargetValue})`),
-            boxplot_two: calculateBoxplotStats(preGroup1Data, `PRE Gruppe 2 (${targetVariable}=${secondTargetValue})`)
+            boxplot_one: calculateBoxplotStats(preGroup0Data, t('results:chart.boxplotSeriesPre1', { details: `${targetVariable}=${firstTargetValue}` })),
+            boxplot_two: calculateBoxplotStats(preGroup1Data, t('results:chart.boxplotSeriesPre2', { details: `${targetVariable}=${secondTargetValue}` }))
         },
         post_matching: {
-            boxplot_one: calculateBoxplotStats(postGroup0Data, `POST Gruppe 1 (${targetVariable}=${firstTargetValue})`),
-            boxplot_two: calculateBoxplotStats(postGroup1Data, `POST Gruppe 2 (${targetVariable}=${secondTargetValue})`)
+            boxplot_one: calculateBoxplotStats(postGroup0Data, t('results:chart.boxplotSeriesPost1', { details: `${targetVariable}=${firstTargetValue}` })),
+            boxplot_two: calculateBoxplotStats(postGroup1Data, t('results:chart.boxplotSeriesPost2', { details: `${targetVariable}=${secondTargetValue}` }))
         }
     };
     
@@ -380,6 +382,7 @@ function calculateBalanceData(summaryData) {
 
 function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCovariates, isScoreMethod, isMatchingMethod, isFullDataset, isRatio, isJsonPackage, isCaliper, isToleranceRangeSetToResult, isToleranceRangeSet, isReplacementToResult, isVariableGroupIndicator }) {
     const { isResultDataset, isSummaryData } = useContext(AppContext);
+    const { t, i18n } = useTranslation();
     
     // Bestimme die Zielvariable für Achsenbeschriftung basierend auf Matching-Methode
     const getTargetVariableForLabels = () => {
@@ -444,7 +447,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             // Berechne Balance-Daten für Pie Chart
             if (isSummaryData && Array.isArray(isSummaryData)) {
                 const balanceData = calculateBalanceData(isSummaryData);
-                setPiechart(balanceData.balanced, balanceData.notBalanced, "false");
+                setPiechart(balanceData.balanced, balanceData.notBalanced, "false", t);
             }
             
             // Aktualisiere die Achsenbeschriftungen
@@ -486,12 +489,18 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         if (label_variable_zero && label_variable_one) {
             label_variable_zero.textContent = targetValues.length === 2
                 ? `${targetVariableForLabels} = ${targetValues[0]}`
-                : 'Gruppe 1';
+                : t('results:chart.groupLegend1');
             label_variable_one.textContent = targetValues.length === 2
                 ? `${targetVariableForLabels} = ${targetValues[1]}`
-                : 'Gruppe 2';
+                : t('results:chart.groupLegend2');
         }
     };
+
+    // Re-translate the legend text nodes on a language switch.
+    useEffect(() => {
+        updateAxisLabels();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [i18n.resolvedLanguage]);
 
     const selectVariableA = (event) => {
         const selectedVariable = event.target.value;
@@ -499,7 +508,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         if (!selectedVariable || selectedVariable === "-") {
             console.log("Keine Variable ausgewählt oder leerer Eintrag");
             // Leere die Histogramme wenn "-" gewählt wird
-            clearHistograms();
+            clearHistograms(t('results:chart.selectedVariable'));
             setHistogramVariable('');
             setVariableA('');
             return;
@@ -685,7 +694,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         if (!selectedVariable || selectedVariable === "-") {
             console.log("Keine Variable ausgewählt für Boxplot oder leerer Eintrag");
             // Leere die Boxplots wenn "-" gewählt wird
-            clearBoxplots();
+            clearBoxplots(t('results:chart.selectedVariable'), t('results:chart.boxplotXAxis'));
             setBoxplotVariable('');
             setVariableB('');
             return;
@@ -708,7 +717,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         }
         
         // Berechne Boxplot-Daten mit korrekter Pre/Post-Matching Unterscheidung
-        const boxplotData = calculateBoxplotData(isResultDataset, selectedVariable, targetVariableForLabels, targetValues);
+        const boxplotData = calculateBoxplotData(isResultDataset, selectedVariable, targetVariableForLabels, targetValues, t);
         
         console.log("📊 Boxplot-Daten berechnet:", boxplotData);
         console.log("📊 Pre-matching boxplots:", boxplotData.pre_matching);
@@ -758,7 +767,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 text: ''
             },
             subtitle: {
-                text: 'Prä-Matching'
+                text: i18next.t('results:chart.subtitlePre')
             },
             accessibility: {
                 point: {
@@ -772,10 +781,10 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     step: 1
                 },
                 accessibility: {
-                    description: 'Kategorien der ausgewählten Variable'
+                    description: i18next.t('results:chart.histXAxis')
                 },
                 title: {
-                    text: 'Ausgew. Variable'
+                    text: i18next.t('results:chart.selectedVariable')
                 }
             }],
             yAxis: {
@@ -789,8 +798,8 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     enabled: false
                 },
                 accessibility: {
-                    description: 'Anteil der Population',
-                    rangeDescription: 'Prozentanteil innerhalb der Gruppe'
+                    description: i18next.t('results:chart.histYAxis'),
+                    rangeDescription: i18next.t('results:chart.histTooltip')
                 }
             },
 
@@ -818,11 +827,11 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             },
 
             series: [{
-                name: 'Gruppe 1',
+                name: i18next.t('results:chart.groupLegend1'),
                 data: [],
                 color: '#b11b18'
             }, {
-                name: 'Gruppe 2',
+                name: i18next.t('results:chart.groupLegend2'),
                 data: [],
                 color: '#1c4189'
             }]
@@ -842,7 +851,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 text: ''
             },
             subtitle: {
-                text: 'Post-Matching'
+                text: i18next.t('results:chart.subtitlePost')
             },
             accessibility: {
                 point: {
@@ -856,10 +865,10 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     step: 1
                 },
                 accessibility: {
-                    description: 'Kategorien der ausgewählten Variable'
+                    description: i18next.t('results:chart.histXAxis')
                 },
                 title: {
-                    text: 'Ausgew. Variable'
+                    text: i18next.t('results:chart.selectedVariable')
                 }
             }],
             yAxis: {
@@ -872,8 +881,8 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     },
                 },
                 accessibility: {
-                    description: 'Anteil der Population',
-                    rangeDescription: 'Prozentanteil innerhalb der Gruppe'
+                    description: i18next.t('results:chart.histYAxis'),
+                    rangeDescription: i18next.t('results:chart.histTooltip')
                 }
             },
 
@@ -901,11 +910,11 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             },
 
             series: [{
-                name: 'Gruppe 1',
+                name: i18next.t('results:chart.groupLegend1'),
                 data: [],
                 color: '#b11b18'
             }, {
-                name: 'Gruppe 2',
+                name: i18next.t('results:chart.groupLegend2'),
                 data: [],
                 color: '#1c4189'
             }]
@@ -927,7 +936,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 text: ''
             },
             subtitle: {
-                text: 'Prä-Matching'
+                text: i18next.t('results:chart.subtitlePre')
             },
 
             legend: {
@@ -937,13 +946,13 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             xAxis: {
                 categories: [],
                 title: {
-                    text: 'Zielvariable'
+                    text: i18next.t('results:chart.boxplotXAxis')
                 }
             },
 
             yAxis: {
                 title: {
-                    text: 'Ausgewählte Variable',
+                    text: i18next.t('results:chart.selectedVariable'),
                     enabled: false
                 },
                 labels: {
@@ -967,7 +976,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     valueDecimals: 2
                 }
             }, {
-                name: 'Ausreißer',
+                name: i18next.t('results:chart.outliers'),
                 lineColor: 'black',
                 type: 'scatter',
                 data: [ // x, y positions where 0 is the first category
@@ -979,7 +988,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     lineColor: '#555'
                 },
                 tooltip: {
-                    pointFormat: 'Wert: {point.y:.2f}'
+                    pointFormat: i18next.t('results:chart.pointTooltip')
                 }
             }]
 
@@ -1000,7 +1009,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 text: ''
             },
             subtitle: {
-                text: 'Post-Matching'
+                text: i18next.t('results:chart.subtitlePost')
             },
 
             legend: {
@@ -1010,13 +1019,13 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             xAxis: {
                 categories: [],
                 title: {
-                    text: 'Zielvariable'
+                    text: i18next.t('results:chart.boxplotXAxis')
                 }
             },
 
             yAxis: {
                 title: {
-                    text: 'Ausgewählte Variable',
+                    text: i18next.t('results:chart.selectedVariable'),
                 },
                 labels: {
                     format: '{value:.2f}'
@@ -1039,7 +1048,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     valueDecimals: 2
                 }
             }, {
-                name: 'Ausreißer',
+                name: i18next.t('results:chart.outliers'),
                 lineColor: 'black',
                 type: 'scatter',
                 data: [ // x, y positions where 0 is the first category
@@ -1051,7 +1060,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                     lineColor: '#555'
                 },
                 tooltip: {
-                    pointFormat: 'Wert: {point.y:.2f}'
+                    pointFormat: i18next.t('results:chart.pointTooltip')
                 }
             }]
 
@@ -1077,7 +1086,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 text: ''
             },
             subtitle: {
-                text: 'Anteile der balancierten Kontrollvariablen'
+                text: i18next.t('results:chart.pieTitle')
             },
             tooltip: {
                 pointFormat: '{series.name}: <b>{point.percentage:.2f}%</b>'
@@ -1105,7 +1114,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 }
             },
             series: [{
-                name: 'Anteil',
+                name: i18next.t('results:chart.pieSeriesName'),
                 data: []
             }]
         });
@@ -1181,9 +1190,9 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                         }}>
                             <div class="flexbox-container">
                                 <div><Box sx={{ width: 14, height: 14, background: "#B11B18", borderRadius: 50 }}></Box></div>
-                                <div><Typography id="binary_target_variable_legend_text_zero" sx={{ fontSize: 11, pl: 1, pr: 1, fontWeight: 'bold' }}>Gruppe 1</Typography></div>
+                                <div><Typography id="binary_target_variable_legend_text_zero" sx={{ fontSize: 11, pl: 1, pr: 1, fontWeight: 'bold' }}>{t('results:chart.groupLegend1')}</Typography></div>
                                 <div><Box sx={{ width: 14, height: 14, background: "#1C4189", borderRadius: 50 }}></Box></div>
-                                <div><Typography id="binary_target_variable_legend_text_one" sx={{ fontSize: 11, pl: 1, fontWeight: 'bold' }}>Gruppe 2</Typography></div>
+                                <div><Typography id="binary_target_variable_legend_text_one" sx={{ fontSize: 11, pl: 1, fontWeight: 'bold' }}>{t('results:chart.groupLegend2')}</Typography></div>
                             </div>
                         </div>
                     </Grid>
@@ -1247,14 +1256,14 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                                             <div class="flexbox-container">
 
                                                 <div><Box sx={{ width: 14, height: 14, background: "#1C4189", borderRadius: 50 }}></Box></div>
-                                                <div><Typography sx={{ fontSize: 11, pl: 1, fontWeight: 'bold' }}>Balanciert</Typography></div>
+                                                <div><Typography sx={{ fontSize: 11, pl: 1, fontWeight: 'bold' }}>{t('results:status.balanced')}</Typography></div>
 
                                             </div>
 
                                             <div class="flexbox-container">
 
                                                 <div><Box sx={{ width: 14, height: 14, background: "#B11B18", borderRadius: 50 }}></Box></div>
-                                                <div><Typography sx={{ fontSize: 11, pl: 1, pr: 1, fontWeight: 'bold' }}>Nicht balanciert</Typography></div>
+                                                <div><Typography sx={{ fontSize: 11, pl: 1, pr: 1, fontWeight: 'bold' }}>{t('results:status.notBalanced')}</Typography></div>
                                             </div>
                                         </div>
                                     </div>

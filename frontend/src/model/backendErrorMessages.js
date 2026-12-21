@@ -1,31 +1,28 @@
-// Mapping from stable backend error codes to user-facing text.
-//
-// The backend answers errors with `{"code": "area.reason", "params": {...}}`; raw
-// codes/params/diagnostics are never shown. Known codes map to their message;
-// unknown codes fall back to the same generic text (the backend also localizes
-// unknown codes to generic text and logs them operator-side).
-const MESSAGES = {
-    'auth.registration_failed': 'Registrierung fehlgeschlagen. Bitte prüfen Sie Ihre Angaben.',
-    'auth.invalid_credentials': 'Ungültige Anmeldedaten.',
-    'auth.not_authenticated': 'Bitte melden Sie sich an, um fortzufahren.',
-    'auth.access_denied': 'Sie haben keinen Zugriff auf diese Ressource.',
-    'matching_template.invalid': 'Die Maske konnte nicht gespeichert werden: ungültige Daten.',
-    'matching_template.not_found': 'Die gespeicherte Maske wurde nicht gefunden.',
-    'matching_template.save_failed': 'Fehler beim Speichern der Maske.',
-    'matching.invalid_input': 'Ungültige Matching-Parameter. Bitte prüfen Sie Ihre Angaben.',
-    'matching.failed': 'Die Matching-Berechnung ist fehlgeschlagen.',
-    'upstream.unavailable': 'Der Analyse-Server ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.',
-    'internal.error': 'Ein interner Fehler ist aufgetreten. Bitte versuchen Sie es erneut.',
-    'language.unsupported': 'Diese Sprache wird nicht unterstützt.',
-    'language.preference_read_failed': 'Die Spracheinstellung konnte nicht gelesen werden.',
-    'language.preference_write_failed': 'Die Spracheinstellung konnte nicht gespeichert werden.',
+// Stable backend codes to user-facing text; unknown codes get the localized generic fallback, never raw codes or diagnostics.
+
+const ERROR_KEYS = {
+    'auth.registration_failed': 'auth.registration_failed',
+    'auth.invalid_credentials': 'auth.invalid_credentials',
+    'auth.not_authenticated': 'auth.not_authenticated',
+    'auth.access_denied': 'auth.access_denied',
+    'matching_template.invalid': 'matching_template.invalid',
+    'matching_template.not_found': 'matching_template.not_found',
+    'matching_template.save_failed': 'matching_template.save_failed',
+    'matching.invalid_input': 'matching.invalid_input',
+    'matching.failed': 'matching.failed',
+    'upstream.unavailable': 'upstream.unavailable',
+    'internal.error': 'internal.error',
+    'language.unsupported': 'language.unsupported',
+    'language.preference_read_failed': 'language.preference_read_failed',
+    'language.preference_write_failed': 'language.preference_write_failed',
 };
 
-const GENERIC_ERROR = 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.';
-
-export function backendErrorMessage(payload) {
+export function backendErrorMessage(payload, t) {
     const code = payload && typeof payload === 'object' ? payload.code : null;
-    return (code && MESSAGES[code]) || GENERIC_ERROR;
+    const key = code && ERROR_KEYS[code];
+    return t(`errors:${key ?? 'generic'}`);
 }
 
-export const GENERIC_BACKEND_ERROR = GENERIC_ERROR;
+export function genericBackendError(t) {
+    return t('errors:generic');
+}

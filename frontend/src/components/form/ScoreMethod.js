@@ -13,10 +13,12 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import {CardHeader} from "@mui/material";
 import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
+import { useTranslation } from 'react-i18next';
 
 
 
 function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreMethodNav, setWorkflow}) {
+    const { t } = useTranslation();
 
     const [isActiveML, setIsActiveML] = useState(false);
     const [isActiveLR, setIsActiveLR] = useState(false);
@@ -43,14 +45,14 @@ function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreM
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{fontSize: 14, color: "text.secondary"}}
                 sx={{backgroundColor: "#E9F0FF", minWidth: "100%"}}/>
 
             <CardContent sx={{backgroundColor: "white", width: "100%"}}>
 
                 <Typography sx={{fontSize: 18, paddingTop: "1%", paddingBottom: "8%", paddingLeft: "3%"}}>
-                    Methode der Score-Berechnung
+                    {t('workflow:scoreMethod.title')}
                 </Typography>
 
                 <div style={{width: "100%", height: "75%"}}>
@@ -78,7 +80,7 @@ function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreM
                                      borderRadius: "15px",
                                      boxShadow: isActiveLR || isScoreMethod === "Logistische Regression" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                                  }}
-                            > Logistische Regression
+                            > {t('workflow:scoreMethod.optionLogistic')}
                             </Box>
                             <Box
                                 style={{
@@ -96,7 +98,7 @@ function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreM
                                     opacity: 1, // Opazität umgekehrt
                                 }}
                             >
-                                Machine Learning Methode
+                                {t('workflow:scoreMethod.optionMachineLearning')}
                             </Box>
 
 
@@ -115,7 +117,7 @@ function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreM
                     borderColor: "#1d4189",
                     "&:hover": {backgroundColor: "white", borderColor: "#1d4189"},
                     color: "#1d4189"
-                }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                }} variant="outlined"><ArrowBackIcon/>{t('common:button.back')}</Button></Link>
                 </Grid>
                                <Grid item>
                 <Link style={{textDecoration: "none"}} to='/matching-algorithm' onClick={() => {
@@ -128,7 +130,7 @@ function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreM
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                }} variant="filled">{t('common:button.next')} <ArrowForwardIcon/></Button></Link>
                 </Grid>
 
             </Grid>
