@@ -1,1 +1,7 @@
-{}
+{
+    "infoBox": {
+        "overview": "Overview",
+        "glossary": "Glossary",
+        "tips": "Tips for entering data"
+    }
+}

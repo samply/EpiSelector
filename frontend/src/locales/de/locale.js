@@ -9,13 +9,15 @@ import home from './home.json';
 import profile from './profile.json';
 import results from './results.json';
 import workflow from './workflow.json';
+import { infoBoxSections, mainpageSections } from './sections';
 
-// German language pack; `sections` holds the section-keyed long-content modules, ported later.
+// German language pack; `sections` holds the section-keyed long-content modules
+// (InfoBox guidebook, Mainpage disclaimer) mirrored by the EN pack.
 const pack = {
     tag: 'de',
     name: 'Deutsch',
     namespaces: { auth, common, errors, export: exportTranslations, help, home, profile, results, workflow },
-    sections: {},
+    sections: { infoBox: infoBoxSections, mainpage: mainpageSections },
     mui: { core, grid },
     highcharts: {
         lang: {

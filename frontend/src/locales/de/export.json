@@ -8,7 +8,7 @@
         "noResultData": "Fehler: Keine Result-Daten verfügbar. Bitte führen Sie zuerst das Matching durch."
     },
     "csv": {
-        "pairIdNotice": "Hinweis: Der exportierte Datensatz enthält keine Spalte \"MatchingID\".\n\nBei Matching mit Zurücklegen (Ersetzung) vergibt MatchIt keine Paar-IDs, da dieselbe Kontrolleinheit mehreren Paaren zugehören kann. Die Spalte erscheint bei Matching ohne Zurücklegen sowie bei Exaktem und Optimalem Matching."
+        "pairIdNotice": "Hinweis: Der exportierte Datensatz enthält keine Spalte \"MatchingID\".\n\nBei Matching mit Zurücklegen vergibt MatchIt keine Paar-IDs, da dieselbe Kontrolleinheit mehreren Paaren zugehören kann. Die Spalte erscheint bei Matching ohne Zurücklegen sowie bei Exaktem und Optimalem Matching."
     },
     "saveTemplate": {
         "dialogTitle": "Matching-Vorlage speichern",

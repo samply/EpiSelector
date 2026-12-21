@@ -27,7 +27,7 @@ const STRINGS = {
     importSuccess: 'CSV erfolgreich importiert.',
     tileVM: /Variablen-Matching/,
     scoreLogistic: 'Logistische Regression',
-    withoutReplacement: 'Ohne Ersetzung',
+    withoutReplacement: 'Ohne Zurücklegen',
     next: /^Weiter/,
     done: /Fertig/,
     countsPre: /Prä-Matching:.*60 Beobachtungen/,

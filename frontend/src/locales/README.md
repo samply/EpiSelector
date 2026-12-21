@@ -27,7 +27,7 @@ disables any pack that fails validation and logs the reasons:
 | `tag` | lowercase BCP-47 language tag, identical to the folder name (`de`, `en`) |
 | `name` | language autonym shown in the TopNav switch (`Deutsch`, `English`) |
 | `namespaces` | all nine bounded namespaces as imported JSON objects, no extras |
-| `sections` | section-keyed React long-content modules (guidebook, disclaimer, mainpage); may be empty, but DE/EN section IDs must match once present |
+| `sections` | section-keyed React long-content modules, imported from `sections.js` in the pack folder: `infoBox` (guidebook: one `{ overview, glossary, tips }` entry per workflow section, `null` for empty panels) and `mainpage` (`{ disclaimer: { body, citations } }`). May be empty, but DE/EN section IDs, markup structure and link/citation targets must match exactly once present — enforced by `src/i18n/sectionsParity.test.js` |
 | `mui` | `{ core, grid }` locale objects for `@mui/material` and `@mui/x-data-grid` (import a library locale or provide complete custom translations) |
 | `highcharts` | `{ lang }` options applied to Highcharts globals on init and language change (at minimum `decimalPoint`, `thousandsSep`) |
 | `pdf` | `{ font }` naming the jsPDF font for generated PDFs; embed a glyph-complete TTF via the pack when standard fonts do not cover the language |
@@ -52,8 +52,10 @@ only. The registry disables broken packs and the UI falls back to German.
    and plural (`_one`/`_other`) placeholders identical in meaning.
 3. Cover `mui.core`/`mui.grid` (library locale or complete custom object),
    `highcharts.lang` and `pdf.font` for the language.
-4. Mirror every React content section of the existing packs with matching
-   section IDs, markup structure and link/citation targets.
+4. Mirror every React content section of the existing packs in
+   `sections.js` with matching section IDs, markup structure and
+   link/citation targets (the parity test fails otherwise), and
+   translate the `help` namespace keys.
 5. Run the unit tests and a production build; the pack must pass validation.
    The switch lists it automatically because the registry supplies the options.
 

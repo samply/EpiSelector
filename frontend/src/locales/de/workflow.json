@@ -50,9 +50,9 @@
         "optionNearest": "Nearest Neighbor",
         "optionOptimal": "Optimal Matching",
         "controlsHeading": "Selektion der Kontrollen:",
-        "withoutReplacementLabel": "Ohne Ersetzung",
+        "withoutReplacementLabel": "Ohne Zurücklegen",
         "withoutReplacementExplanation": "ein:e Nicht-Behandelte:r kann nur als Nicht-Behandelte:r für eine:n einzige:n Behandelte:n dienen",
-        "withReplacementLabel": "Mit Ersetzung",
+        "withReplacementLabel": "Mit Zurücklegen",
         "withReplacementExplanation": "ein:e Nicht-Behandelte:r kann als Nicht-Behandelte:r für mehrere Behandelte dienen"
     },
     "caliper": {

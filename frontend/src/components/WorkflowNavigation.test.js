@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import NavB from './NavB';
 import InfoBox from './InfoBox';
-import { createPackTestInstance } from '../i18n/testI18n';
+import { createPackTestInstance, PackLocaleProvider } from '../i18n/testI18n';
 
 function NavigationWithHelp({ method }) {
     const [workflow, setWorkflow] = useState('home');
@@ -29,7 +29,9 @@ test.each([
     await instance.changeLanguage('de');
     const { container } = render(
         <I18nextProvider i18n={instance}>
-            <MemoryRouter><NavigationWithHelp method={method} /></MemoryRouter>
+            <PackLocaleProvider instance={instance}>
+                <MemoryRouter><NavigationWithHelp method={method} /></MemoryRouter>
+            </PackLocaleProvider>
         </I18nextProvider>
     );
     const link = container.querySelector(`a[href="${route}"]`);
@@ -44,7 +46,9 @@ test('renders the side navigation title and chips from the language pack', async
     await instance.changeLanguage('de');
     const { container } = render(
         <I18nextProvider i18n={instance}>
-            <MemoryRouter><NavigationWithHelp method="Propensity Score" /></MemoryRouter>
+            <PackLocaleProvider instance={instance}>
+                <MemoryRouter><NavigationWithHelp method="Propensity Score" /></MemoryRouter>
+            </PackLocaleProvider>
         </I18nextProvider>
     );
     expect(container.textContent).toContain('Ablauf');

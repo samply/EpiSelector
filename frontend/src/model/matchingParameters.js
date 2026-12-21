@@ -91,7 +91,7 @@ export function buildMatchingParameterRows({
         push("Toleranzwert (Caliper)", isSet(isCaliper, DEFAULTS.caliper)
             ? `±${isCaliper}`
             : null);
-        push("Ersetzung bzw. Mehrfachverwendung der Kontrollen", isReplacement === "TRUE" || isReplacement === true
+        push("Zurücklegen bzw. Mehrfachverwendung der Kontrollen", isReplacement === "TRUE" || isReplacement === true
             ? "Ja"
             : (isReplacement === "FALSE" || isReplacement === false ? "Nein" : null));
         push("Matching-Verhältnis", ratioDescription(isRatio));

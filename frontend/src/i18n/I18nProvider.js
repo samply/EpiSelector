@@ -5,23 +5,25 @@ import LocaleContext from './LocaleContext';
 import i18next, { enabledPacks } from './i18n';
 
 export default function I18nProvider({ children }) {
-    const [language, setLanguage] = useState(i18next.language);
+    const [language, setLanguage] = useState(() => i18next.resolvedLanguage ?? i18next.language);
 
     useEffect(() => {
         const onLanguageChanged = (next) => setLanguage(next);
         i18next.on('languageChanged', onLanguageChanged);
+        // The detector resolves the initial language after the first render; sync it on mount.
+        setLanguage(i18next.resolvedLanguage ?? i18next.language);
         return () => i18next.off('languageChanged', onLanguageChanged);
     }, []);
 
-    const theme = useMemo(() => {
-        const pack = enabledPacks.find((candidate) => candidate.tag === language);
-        return createTheme({}, pack?.mui?.grid, pack?.mui?.core);
-    }, [language]);
+    const pack = useMemo(() => enabledPacks.find((candidate) => candidate.tag === language), [language]);
+
+    const theme = useMemo(() => createTheme({}, pack?.mui?.grid, pack?.mui?.core), [pack]);
 
     const value = useMemo(() => ({
         language,
         supportedLanguages: enabledPacks.map(({ tag, name }) => ({ tag, name })),
-    }), [language]);
+        sections: pack?.sections ?? {},
+    }), [language, pack]);
 
     return (
         <LocaleContext.Provider value={value}>
