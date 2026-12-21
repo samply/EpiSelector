@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { API_BASE_URL } from '../apiBaseUrl';
+import { backendErrorMessage } from '../model/backendErrorMessages';
 
 const AuthContext = createContext();
 
@@ -65,10 +66,10 @@ export const AuthProvider = ({ children }) => {
                 setIsAuthenticated(true);
                 
                 console.log('✅ Registrierung erfolgreich:', data.user.username);
-                return { success: true, message: data.message, user: data.user };
+                return { success: true, message: data.code, user: data.user };
             } else {
-                console.error('❌ Registrierung fehlgeschlagen:', data.error);
-                return { success: false, message: data.error };
+                console.error('❌ Registrierung fehlgeschlagen:', data.code);
+                return { success: false, message: backendErrorMessage(data) };
             }
         } catch (error) {
             console.error('❌ Registrierung Netzwerkfehler:', error);
@@ -103,10 +104,10 @@ export const AuthProvider = ({ children }) => {
                 setIsAuthenticated(true);
                 
                 console.log('✅ Anmeldung erfolgreich:', data.user.username);
-                return { success: true, message: data.message, user: data.user };
+                return { success: true, message: data.code, user: data.user };
             } else {
-                console.error('❌ Anmeldung fehlgeschlagen:', data.error);
-                return { success: false, message: data.error };
+                console.error('❌ Anmeldung fehlgeschlagen:', data.code);
+                return { success: false, message: backendErrorMessage(data) };
             }
         } catch (error) {
             console.error('❌ Anmeldung Netzwerkfehler:', error);
@@ -123,7 +124,6 @@ export const AuthProvider = ({ children }) => {
             await apiCall('/api/logout/', {
                 method: 'POST',
             });
-
             // Lokale Daten löschen
             localStorage.removeItem('auth_token');
             localStorage.removeItem('user_data');
@@ -144,17 +144,17 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    // Matching-Prozess speichern
+    // Matching-Vorlage speichern
     const saveMatchingProcess = async (processData) => {
         try {
-            console.log('💾 Speichere Matching-Prozess:', processData);
+            console.log('💾 Speichere Matching-Vorlage:', processData);
             
             // Füge User-ID hinzu falls ein Benutzer angemeldet ist
             if (currentUser && currentUser.id) {
                 processData.user_id = currentUser.id;
             }
             
-            const response = await apiCall('/control_selection/save-request/', {
+            const response = await apiCall('/control_selection/matching-templates/', {
                 method: 'POST',
                 body: JSON.stringify(processData),
             });
@@ -162,11 +162,11 @@ export const AuthProvider = ({ children }) => {
             const data = await response.json();
 
             if (response.ok) {
-                console.log('✅ Matching-Prozess erfolgreich gespeichert');
-                return { success: true, message: data.message };
+                console.log('✅ Matching-Vorlage erfolgreich gespeichert');
+                return { success: true, code: data.code, id: data.id };
             } else {
-                console.error('❌ Fehler beim Speichern:', data.error);
-                return { success: false, message: data.error || 'Fehler beim Speichern' };
+                console.error('❌ Fehler beim Speichern:', data.code);
+                return { success: false, message: backendErrorMessage(data) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Speichern:', error);
@@ -174,20 +174,21 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    // Gespeicherte Matching-Prozesse laden
+    // Gespeicherte Matching-Vorlagen laden
     const getSavedProcesses = async () => {
         try {
-            console.log('📋 Lade gespeicherte Matching-Prozesse...');
+            console.log('📋 Lade gespeicherte Vorlagen...');
             
-            const response = await apiCall('/control_selection/list-requests/');
+            const response = await apiCall('/control_selection/matching-templates/');
             
             if (response.ok) {
                 const data = await response.json();
-                console.log('✅ Gespeicherte Prozesse geladen:', data.length);
+                console.log('✅ Gespeicherte Vorlagen geladen:', data.length);
                 return { success: true, processes: data };
             } else {
-                console.error('❌ Fehler beim Laden der Prozesse');
-                return { success: false, message: 'Fehler beim Laden der Prozesse' };
+                const data = await response.json().catch(() => ({}));
+                console.error('❌ Fehler beim Laden der Vorlagen:', data.code);
+                return { success: false, message: backendErrorMessage(data) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Laden:', error);
@@ -195,20 +196,21 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    // Einzelnen Matching-Prozess laden (mit Datensatz)
+    // Einzelne Matching-Vorlage laden (mit Ergebnisdatensatz)
     const getMatchingProcess = async (processId) => {
         try {
-            console.log('📄 Lade Matching-Prozess:', processId);
+            console.log('📄 Lade Matching-Vorlage:', processId);
             
-            const response = await apiCall(`/control_selection/get-request/${processId}/`);
+            const response = await apiCall(`/control_selection/matching-templates/${processId}/`);
             
             if (response.ok) {
                 const data = await response.json();
-                console.log('✅ Matching-Prozess geladen');
+                console.log('✅ Matching-Vorlage geladen');
                 return { success: true, process: data };
             } else {
-                console.error('❌ Fehler beim Laden des Prozesses');
-                return { success: false, message: 'Prozess nicht gefunden' };
+                const data = await response.json().catch(() => ({}));
+                console.error('❌ Fehler beim Laden der Vorlage:', data.code);
+                return { success: false, message: backendErrorMessage(data) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Laden:', error);
@@ -216,22 +218,23 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    // Matching-Prozess löschen
+    // Matching-Vorlage löschen
     const deleteMatchingProcess = async (processId) => {
         try {
-            console.log('🗑️ Lösche Matching-Prozess:', processId);
+            console.log('🗑️ Lösche Matching-Vorlage:', processId);
             
-            const response = await apiCall(`/control_selection/delete-request/${processId}/`, {
+            const response = await apiCall(`/control_selection/matching-templates/${processId}/`, {
                 method: 'DELETE',
             });
 
             if (response.ok) {
                 const data = await response.json();
-                console.log('✅ Matching-Prozess gelöscht');
-                return { success: true, message: data.message };
+                console.log('✅ Matching-Vorlage gelöscht');
+                return { success: true, code: data.code };
             } else {
-                console.error('❌ Fehler beim Löschen');
-                return { success: false, message: 'Fehler beim Löschen' };
+                const data = await response.json().catch(() => ({}));
+                console.error('❌ Fehler beim Löschen:', data.code);
+                return { success: false, message: backendErrorMessage(data) };
             }
         } catch (error) {
             console.error('❌ Netzwerkfehler beim Löschen:', error);

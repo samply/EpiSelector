@@ -21,6 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { TextField, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import {matchingMethodLabel} from "../../model/matchingMethodLabel";
 import {buildMatchingParameterRows} from "../../model/matchingParameters";
+import {toAlgorithmCode, toScoreMethodCode} from "../../model/wireContract";
 import {calculateMatchingVariableCounts} from "../../model/matchingVariableCounts";
 import {buildMatchingProtokollMarkdown} from "../../model/protocolMarkdown";
 import ArticleIcon from '@mui/icons-material/Article';
@@ -65,21 +66,18 @@ function DataExport() {
             return Number.isFinite(number) ? number.toFixed(4) : String(parsedValue);
         };
 
-        // No || here: a legitimate 0 would be skipped as falsy
-        const firstNonNullishValue = (...values) => values.find(w => w !== null && w !== undefined) ?? '';
-
         isSummaryData.forEach((variable, index) => {
             console.log(`Protokoll Export - Variable ${index}:`, variable);
             
             const ticketData = [
-                variable.row_names || variable.Variable || "",
-                formatProtocolNumber(firstNonNullishValue(variable.unadjusted_means_treated, variable.preMatchingIcu_mort0, variable.prematch_mean_treated)),
-                formatProtocolNumber(firstNonNullishValue(variable.unadjusted_means_control, variable.preMatchingIcu_mort1, variable.prematch_mean_control)),
-                formatProtocolNumber(firstNonNullishValue(variable.unadjusted_mean_diff, variable.preMatchingDif, variable.prematch_mean_diff)),
-                formatProtocolNumber(firstNonNullishValue(variable.adjusted_means_treated, variable.postMatchingIcu_mort0, variable.postmatch_mean_treated)),
-                formatProtocolNumber(firstNonNullishValue(variable.adjusted_means_control, variable.postMatchingIcu_mort1, variable.postmatch_mean_control)),
-                formatProtocolNumber(firstNonNullishValue(variable.adjusted_mean_diff, variable.postMatchingDif, variable.postmatch_mean_diff)),
-                variable.balance_covariats_post_matching || variable.balancePostMat || variable.balance_post_matching || "Balanced",
+                variable.row_names || "",
+                formatProtocolNumber(variable.unadjusted_means_treated),
+                formatProtocolNumber(variable.unadjusted_means_control),
+                formatProtocolNumber(variable.unadjusted_mean_diff),
+                formatProtocolNumber(variable.adjusted_means_treated),
+                formatProtocolNumber(variable.adjusted_means_control),
+                formatProtocolNumber(variable.adjusted_mean_diff),
+                variable.balance_covariates_post_matching || "Balanced",
             ];
             
             console.log(`Protokoll Export - Processed ticketData for variable ${index}:`, ticketData);
@@ -343,48 +341,55 @@ function DataExport() {
         setSaving(true);
         
         try {
+            // Stable wire/DB contract: distinct snake_case domain fields, stable enum codes,
+            // separate caliper/matching_tolerances and covariates/matching_variables, JSON null for missing values.
             const backendData = {
-                groupindicator: null,
-                controllvariables: [],
-                mmethod: isMatchingMethod || null,
-                mdistance: null,
-                mscoremethod: null,
-                mreplace: false,
-                mratio: null,
-                mcaliper: null,
-                mcalipervariables: null,
-                dataset_json: '',
+                group_indicator: null,
+                covariates: null,
+                matching_variables: null,
+                matching_method: null,
+                score_method: null,
+                algorithm: null,
+                replace: false,
+                ratio: null,
+                caliper: null,
+                matching_tolerances: null,
+                result_dataset_json: '',
             };
 
             if (isMatchingMethod === "Propensity Score") {
+                backendData.matching_method = 'propensity_score';
+
                 // Effective group indicator: target variable if set, otherwise the chosen group indicator (mirrors the protocol column heads)
-                backendData.groupindicator = isGroupIndicator !== "defaultGroupIndicator"
+                backendData.group_indicator = isGroupIndicator !== "defaultGroupIndicator"
                     ? isGroupIndicator
                     : (isVariableGroupIndicator && isVariableGroupIndicator !== 'defaultVariableGroupIndicator'
                         ? isVariableGroupIndicator
                         : null);
                 
                 if (isAllCovariates && Array.isArray(isAllCovariates)) {
-                    backendData.controllvariables = isAllCovariates.map(variable =>
+                    backendData.covariates = isAllCovariates.map(variable =>
                         typeof variable === 'object' && variable !== null 
                             ? variable.var || variable.name || variable.label || variable.text || variable
                             : variable
                     ).filter(name => name);
                 }
                 
-                backendData.mdistance = isAlgorithm !== "defaultAlgorithm" ? isAlgorithm : 'nearest';
+                backendData.algorithm = toAlgorithmCode(isAlgorithm) ?? 'nearest';
                 
-                backendData.mscoremethod = isScoreMethod && isScoreMethod !== "defaultScoreMethod" ? isScoreMethod : null;
+                backendData.score_method = toScoreMethodCode(isScoreMethod);
                 
-                backendData.mreplace = isReplacement === "TRUE" || isReplacement === true;
-                backendData.mratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
+                backendData.replace = isReplacement === "TRUE" || isReplacement === true;
+                backendData.ratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
                 
                 if (isCaliper && isCaliper !== "defaultCaliper") {
-                    backendData.mcaliper = parseFloat(isCaliper);
+                    backendData.caliper = parseFloat(isCaliper);
                 }
                 
             } else if (isMatchingMethod === "Exaktes Matching") {
-                backendData.groupindicator = isVariableGroupIndicator || null;
+                backendData.matching_method = 'variable_matching';
+
+                backendData.group_indicator = isVariableGroupIndicator || null;
                 
                 if (isAllMatchingVariables) {
                     const extractVariableNames = (variables) => {
@@ -401,32 +406,38 @@ function DataExport() {
                         }
                         return [variables];
                     };
-                    backendData.controllvariables = extractVariableNames(isAllMatchingVariables);
+                    backendData.matching_variables = extractVariableNames(isAllMatchingVariables);
                 }
                 
-                backendData.mdistance = 'exact';
-                backendData.mratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
+                backendData.ratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
                 
-                // Tolerances stored per-variable so each entry maps to mcalipervariables (parseFloat on the whole array would only take the first value)
+                // Tolerances are stored per unique column name (matching_tolerances maps
+                // column → numeric tolerance); entries without a parseable value are skipped.
                 if (isMatchingTolerances && isMatchingTolerances !== '') {
-                    backendData.mcaliper = Array.isArray(isMatchingTolerances)
-                        ? isMatchingTolerances.map(toleranceValue => {
-                            if (typeof toleranceValue === 'number') return Number.isFinite(toleranceValue) ? toleranceValue : null;
-                            if (typeof toleranceValue === 'string' && toleranceValue.trim() !== '') {
-                                const parsedValue = parseFloat(toleranceValue.trim());
-                                return Number.isFinite(parsedValue) ? parsedValue : null;
-                            }
-                            return null;
-                        })
-                        : parseFloat(isMatchingTolerances);
-                    backendData.mcalipervariables = backendData.controllvariables;
+                    const toleranceValues = Array.isArray(isMatchingTolerances)
+                        ? isMatchingTolerances
+                        : [isMatchingTolerances];
+                    const tolerancesByName = {};
+                    (backendData.matching_variables || []).forEach((name, index) => {
+                        const rawValue = toleranceValues[index];
+                        if (rawValue === undefined || rawValue === null) return;
+                        const parsedValue = typeof rawValue === 'number'
+                            ? rawValue
+                            : parseFloat(String(rawValue).trim());
+                        if (Number.isFinite(parsedValue)) {
+                            tolerancesByName[name] = parsedValue;
+                        }
+                    });
+                    if (Object.keys(tolerancesByName).length > 0) {
+                        backendData.matching_tolerances = tolerancesByName;
+                    }
                 }
             }
 
             if (isResultDataset && Array.isArray(isResultDataset)) {
-                backendData.dataset_json = JSON.stringify(isResultDataset);
+                backendData.result_dataset_json = JSON.stringify(isResultDataset);
             } else {
-                backendData.dataset_json = JSON.stringify([]);
+                backendData.result_dataset_json = JSON.stringify([]);
             }
 
             console.log('💾 Sending to Django Backend:', backendData);
@@ -437,7 +448,7 @@ function DataExport() {
                 alert('Maske erfolgreich gespeichert!');
                 setSaveDialogOpen(false);
                 setProcessName('');
-                console.log('✅ Matching-Prozess erfolgreich im Backend gespeichert');
+                console.log('✅ Matching-Vorlage erfolgreich im Backend gespeichert');
             } else {
                 throw new Error(result.message || 'Fehler beim Speichern');
             }

@@ -31,7 +31,7 @@ import {
     DateRange
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
-import { matchingMethodLabel } from '../model/matchingMethodLabel';
+import { algorithmLabel, matchingMethodLabel, scoreMethodLabel } from '../model/matchingMethodLabel';
 
 function ProfilePage() {
     const { currentUser, getSavedProcesses, deleteMatchingProcess, getMatchingProcess } = useAuth();
@@ -59,15 +59,21 @@ function ProfilePage() {
             const result = await getSavedProcesses();
             
             if (result.success) {
-                // Transformiere Backend-Daten in Frontend-Format
+                // Transformiere Backend-Daten in Frontend-Format (stabile Codes → Anzeige)
                 const transformedProcesses = result.processes.map(process => ({
                     id: process.id,
-                    name: `${matchingMethodLabel(process.mmethod) || 'Unbekannt'} - ${process.groupindicator || 'Matching'}`,
+                    name: `${matchingMethodLabel(process.matching_method) || 'Unbekannt'} - ${process.group_indicator || 'Matching'}`,
                     created_at: process.created_at,
-                    matching_method: process.mmethod || 'Unbekannt',
-                    algorithm: process.mdistance || 'nearest',
-                    target_variable: process.groupindicator || 'Unbekannt',
-                    control_variables: Array.isArray(process.controllvariables) ? process.controllvariables : [],
+                    matching_method: process.matching_method || null,
+                    algorithm: process.algorithm || null,
+                    score_method: process.score_method || null,
+                    target_variable: process.group_indicator || 'Unbekannt',
+                    covariates: Array.isArray(process.covariates) ? process.covariates : [],
+                    matching_variables: Array.isArray(process.matching_variables) ? process.matching_variables : [],
+                    matching_tolerances: process.matching_tolerances || null,
+                    caliper: process.caliper ?? null,
+                    ratio: process.ratio ?? null,
+                    replace: process.replace ?? null,
                     result_count: estimateResultCount(process),
                     status: 'completed',
                     // Rohdaten für Details
@@ -91,12 +97,12 @@ function ProfilePage() {
 
     const estimateResultCount = (process) => {
         try {
-            if (process.dataset_json) {
-                const dataset = JSON.parse(process.dataset_json);
+            if (process.result_dataset_json) {
+                const dataset = JSON.parse(process.result_dataset_json);
                 return Array.isArray(dataset) ? dataset.length : 0;
             }
             // Fallback-Schätzung
-            return process.mratio ? process.mratio * 50 : 100;
+            return process.ratio ? process.ratio * 50 : 100;
         } catch {
             return 0;
         }
@@ -170,9 +176,9 @@ function ProfilePage() {
             // Für jetzt erstellen wir eine einfache JSON-Download-Lösung
             const result = await getMatchingProcess(process.id);
             
-            if (result.success && result.process.dataset_json) {
+            if (result.success && result.process.result_dataset_json) {
                 // JSON-Daten als Download anbieten
-                const datasetData = JSON.parse(result.process.dataset_json);
+                const datasetData = JSON.parse(result.process.result_dataset_json);
                 const blob = new Blob([JSON.stringify(datasetData, null, 2)], { type: 'application/json' });
                 const url = window.URL.createObjectURL(blob);
                 const link = document.createElement('a');
@@ -323,7 +329,7 @@ function ProfilePage() {
                                             </TableCell>
                                             <TableCell sx={{ padding: '4px 6px' }}>
                                                 <Chip 
-                                                    label={process.matching_method === 'Propensity Score' ? 'PS' : process.matching_method === 'Exaktes Matching' ? 'VM' : matchingMethodLabel(process.matching_method)} 
+                                                    label={process.matching_method === 'propensity_score' ? 'PS' : process.matching_method === 'variable_matching' ? 'VM' : matchingMethodLabel(process.matching_method)}
                                                     size="small" 
                                                     variant="outlined"
                                                     sx={{ fontSize: '14px', height: 20, minWidth: 30 }}
@@ -415,88 +421,72 @@ function ProfilePage() {
                             <Typography variant="h6" gutterBottom>Konfiguration</Typography>
                             <Typography><strong>Matching-Methode:</strong> {matchingMethodLabel(selectedProcess.matching_method || selectedProcess.matchingMethod)}</Typography>
                             
-                            {/* Zeige Parameter je nach Matching-Methode */}
-                            {(selectedProcess.matching_method === "Propensity Score" || selectedProcess.matchingMethod === "Propensity Score") && (
+                            {/* Zeige Parameter je nach Matching-Methode (stabile Codes) */}
+                            {(selectedProcess.matching_method === 'propensity_score') && (
                                 <>
                                     {selectedProcess.target_variable && (
                                         <Typography><strong>Zielvariable:</strong> {selectedProcess.target_variable}</Typography>
                                     )}
-                                    {(selectedProcess.control_variables || selectedProcess.controlVariables) && (
+                                    {(selectedProcess.covariates && selectedProcess.covariates.length > 0) && (
                                         <>
                                             <Typography><strong>Kontrollvariablen:</strong></Typography>
                                             <Box sx={{ ml: 2, mt: 1 }}>
-                                                {(selectedProcess.control_variables || selectedProcess.controlVariables)?.map((variable, index) => (
+                                                {selectedProcess.covariates.map((variable, index) => (
                                                     <Chip key={index} label={variable} size="small" sx={{ mr: 1, mb: 1 }} />
                                                 ))}
                                             </Box>
                                         </>
                                     )}
-                                    {(selectedProcess.ratio || selectedProcess.ratio) && (
+                                    {(selectedProcess.ratio != null) && (
                                         <Typography><strong>Verhältnis:</strong> 1:{selectedProcess.ratio}</Typography>
                                     )}
-                                    {(selectedProcess.score_method || selectedProcess.scoreMethod) && (
-                                        <Typography><strong>Score-Methode:</strong> {selectedProcess.score_method || selectedProcess.scoreMethod}</Typography>
+                                    {selectedProcess.score_method && (
+                                        <Typography><strong>Score-Methode:</strong> {scoreMethodLabel(selectedProcess.score_method)}</Typography>
                                     )}
-                                    {(selectedProcess.match_value || selectedProcess.matchValue) && (
-                                        <Typography><strong>Übereinstimmungswert:</strong> ±{selectedProcess.match_value || selectedProcess.matchValue}</Typography>
+                                    {(selectedProcess.caliper != null) && (
+                                        <Typography><strong>Übereinstimmungswert:</strong> ±{selectedProcess.caliper}</Typography>
                                     )}
                                 </>
                             )}
                             
-                            {/* Exaktes Matching Parameter */}
-                            {(selectedProcess.matching_method === "Exaktes Matching" || selectedProcess.matchingMethod === "Exaktes Matching") && (
+                            {/* Variablen-Matching Parameter */}
+                            {(selectedProcess.matching_method === 'variable_matching') && (
                                 <>
-                                    {(selectedProcess.groupIndicator) && (
-                                        <Typography><strong>Vergleichsgruppen:</strong> {selectedProcess.groupIndicator}</Typography>
+                                    {selectedProcess.target_variable && (
+                                        <Typography><strong>Vergleichsgruppen:</strong> {selectedProcess.target_variable}</Typography>
                                     )}
-                                    {(selectedProcess.matchingVariables) && (
+                                    {(selectedProcess.matching_variables && selectedProcess.matching_variables.length > 0) && (
                                         <>
                                             <Typography><strong>Matching-Variablen:</strong></Typography>
                                             <Box sx={{ ml: 2, mt: 1 }}>
-                                                {selectedProcess.matchingVariables?.map((variable, index) => {
-                                                    // Extrahiere nur den var-Teil aus dem Objekt
-                                                    const variableName = typeof variable === 'object' && variable !== null
-                                                        ? (variable.var || variable.name || variable.label || variable.text || '')
-                                                        : variable;
-                                                    return variableName ? (
-                                                        <Chip key={index} label={variableName} size="small" sx={{ mr: 1, mb: 1 }} />
-                                                    ) : null;
-                                                }).filter(chip => chip !== null)}
+                                                {selectedProcess.matching_variables.map((variable, index) => (
+                                                    <Chip key={index} label={variable} size="small" sx={{ mr: 1, mb: 1 }} />
+                                                ))}
                                             </Box>
                                         </>
                                     )}
-                                    {(selectedProcess.matchingTolerance) && (
+                                    {selectedProcess.matching_tolerances && (
                                         <Typography><strong>Matching-Toleranz:</strong> {
-                                            Array.isArray(selectedProcess.matchingTolerance)
-                                                ? selectedProcess.matchingTolerance.map(tol => 
-                                                    typeof tol === 'string' ? tol.trim() : tol
-                                                  ).join(', ')
-                                                : (typeof selectedProcess.matchingTolerance === 'object' 
-                                                    ? JSON.stringify(selectedProcess.matchingTolerance)
-                                                    : selectedProcess.matchingTolerance)
+                                            Object.entries(selectedProcess.matching_tolerances)
+                                                .map(([name, tolerance]) => `${name}: ±${tolerance}`)
+                                                .join(', ')
                                         }</Typography>
                                     )}
-                                    {(selectedProcess.ratio && selectedProcess.ratio !== "defaultRatio") && (
+                                    {(selectedProcess.ratio != null) && (
                                         <Typography><strong>Matching-Verhältnis:</strong> 1:{selectedProcess.ratio}</Typography>
                                     )}
                                 </>
                             )}
                             
                             {/* Für alle Methoden relevante Parameter */}
-                            {(selectedProcess.algorithm && selectedProcess.algorithm !== "defaultAlgo") && (
-                                <Typography><strong>Algorithmus:</strong> {selectedProcess.algorithm}</Typography>
+                            {selectedProcess.algorithm && (
+                                <Typography><strong>Algorithmus:</strong> {algorithmLabel(selectedProcess.algorithm)}</Typography>
                             )}
                             
-                            {(selectedProcess.replacement !== undefined || selectedProcess.replacement !== undefined) && (
+                            {(selectedProcess.replace !== null && selectedProcess.replace !== undefined) && (
                                 <Typography><strong>Ersetzung:</strong> {
-                                    selectedProcess.replacement === "TRUE" || selectedProcess.replacement === true 
-                                        ? 'Ja' 
-                                        : 'Nein'
+                                    selectedProcess.replace === true ? 'Ja' : 'Nein'
                                 }</Typography>
-                            )}
-                            
-                            {(selectedProcess.tolerance !== undefined) && (
-                                <Typography><strong>Toleranz:</strong> {selectedProcess.tolerance}</Typography>
                             )}
                             
                             <Typography sx={{ mt: 2 }}><strong>Anzahl Ergebnisse:</strong> {selectedProcess.result_count || selectedProcess.resultCount || 0}</Typography>

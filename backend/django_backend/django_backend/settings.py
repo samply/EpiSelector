@@ -130,7 +130,9 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',  # Standardmäßig offen, einzelne Views können IsAuthenticated setzen
-    ]
+    ],
+    # Normalize every REST backend error body to the stable {code, params} contract.
+    'EXCEPTION_HANDLER': 'django_backend.exceptions.contract_exception_handler',
 }
 
 

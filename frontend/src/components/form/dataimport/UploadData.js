@@ -28,6 +28,7 @@ export default function UploadData() {
     const [array, setArray] = useState([]);
     const [csvImported, setCsvImported] = useState(false);
     const [importFailed, setImportFailed] = useState(false);
+    const [duplicateColumns, setDuplicateColumns] = useState([]);
 
     let column = [];
     let rows = [];
@@ -46,6 +47,25 @@ export default function UploadData() {
             const parsed = Papa.parse(csv, { skipEmptyLines: true });
             const headers = parsed.data[0];
             const rows = parsed.data.slice(1);
+
+            // Duplicate column names are rejected: they would overwrite each other on import
+            // and corrupt the matching/tolerance mapping.
+            const trimmedHeaders = headers.map(header => String(header ?? '').trim());
+            const seenNames = new Set();
+            const duplicates = [];
+            trimmedHeaders.forEach(name => {
+                if (name !== '' && seenNames.has(name) && !duplicates.includes(name)) {
+                    duplicates.push(name);
+                }
+                seenNames.add(name);
+            });
+            if (duplicates.length > 0) {
+                setDuplicateColumns(duplicates);
+                setImportFailed(true);
+                setCsvImported(false);
+                return;
+            }
+            setDuplicateColumns([]);
 
             // Umformatieren der CSV-Daten mit Typ-Konvertierung
             const jsonData = {};
@@ -94,13 +114,20 @@ export default function UploadData() {
             setFullDataset(jsonData);
             setObservations(rows.length);
 
+            setCsvImported(true);
+            setImportFailed(false);
+
             console.log(rows.length);
             console.log("Dateiname:", file.name);
             console.log(headers);
             console.log(isObservations);
         };
+        reader.onerror = () => {
+            setImportFailed(true);
+            setCsvImported(false);
+            setDuplicateColumns([]);
+        };
         reader.readAsText(file);
-        setCsvImported(true);
     };
 
 
@@ -205,7 +232,11 @@ export default function UploadData() {
                     {importFailed && (
                         <>
                             <Cancel style={{color: 'red'}} className="cancelIcon"/>
-                            <p style={{color: "red", marginLeft: "5px"}}>Fehler - Bitte versuchen Sie es erneut.</p>
+                            <p style={{color: "red", marginLeft: "5px"}}>
+                                {duplicateColumns.length > 0
+                                    ? `Fehler - Die CSV enthält doppelte Spaltennamen (${duplicateColumns.join(', ')}). Bitte benennen Sie die Spalten eindeutig.`
+                                    : "Fehler - Bitte versuchen Sie es erneut."}
+                            </p>
                         </>
                     )}
                 </p>

@@ -21,11 +21,115 @@ import CloseIcon from "@mui/icons-material/Close";
 import { AlertTitle } from "@mui/lab";
 import { API_BASE_URL } from '../../apiBaseUrl';
 import { BALANCE_THRESHOLD } from '../../matchingConfig';
+import { isPropensityScoreMethod, isVariableMatchingMethod, toAlgorithmCode } from '../../model/wireContract';
 
 
 const formatDisplayedResult = (value) =>
     typeof value === 'number' && Number.isFinite(value) ? value.toFixed(2) : value;
 
+
+// Derives the wire-level domain fields from the internal state values. Distinct
+// snake_case keys and stable codes are applied by buildMatchingQuery; the distance
+// metric (glm/mahalanobis) is derived inside the R adapter and is never sent.
+function deriveWireFields({ isMatchingMethod, isAlgorithm, isReplacement, isGroupIndicator, isVariableGroupIndicator, covariateNamesCsv, matchingVariableNamesCsv }) {
+    if (isVariableMatchingMethod(isMatchingMethod)) {
+        return {
+            groupIndicator: isVariableGroupIndicator,
+            covariates: '',
+            matchingVariables: matchingVariableNamesCsv,
+            matchingMethod: 'variable_matching',
+            algorithm: '',
+            // Variable matching is computed without replacement (unchanged behavior).
+            replace: 'false',
+        };
+    }
+    if (isPropensityScoreMethod(isMatchingMethod)) {
+        return {
+            groupIndicator: isGroupIndicator,
+            covariates: covariateNamesCsv,
+            matchingVariables: '',
+            matchingMethod: 'propensity_score',
+            algorithm: toAlgorithmCode(isAlgorithm) ?? 'nearest',
+            replace: (isReplacement === 'TRUE' || isReplacement === true) ? 'true' : 'false',
+        };
+    }
+    return { groupIndicator: '', covariates: '', matchingVariables: '', matchingMethod: '', algorithm: '', replace: '' };
+}
+
+// Caliper (propensity score, scalar) and per-variable matching tolerances (variable
+// matching, JSON object of unique column names → numeric tolerances) for the wire query.
+function computeToleranceWireValues({ isMatchingMethod, isAlgorithm, isCaliper, isMatchingTolerances, isAllMatchingVariables }) {
+    if (isPropensityScoreMethod(isMatchingMethod) && isAlgorithm === 'nearest') {
+        const caliperValue = Number(
+            typeof isCaliper === 'string'
+                ? isCaliper.trim()
+                : isCaliper
+        );
+        return {
+            caliper: Number.isFinite(caliperValue) && caliperValue > 0 ? String(caliperValue) : null,
+            matchingTolerances: null,
+        };
+    }
+    if (isVariableMatchingMethod(isMatchingMethod) && Array.isArray(isMatchingTolerances) && Array.isArray(isAllMatchingVariables)) {
+        const tolerances = {};
+        for (let i = 0; i < isMatchingTolerances.length; i++) {
+            const toleranceValue = isMatchingTolerances[i];
+
+            // Only tolerances that are actually set (not 0, null or empty)
+            const isNonZero = toleranceValue &&
+                             toleranceValue !== '0.00' &&
+                             toleranceValue !== '0' &&
+                             toleranceValue !== '' &&
+                             toleranceValue !== null &&
+                             parseFloat(toleranceValue) !== 0;
+
+            if (!isNonZero || !isAllMatchingVariables[i]) continue;
+            const entry = isAllMatchingVariables[i];
+            const variableName = entry.var || entry.variable || entry.name || String(entry);
+            const parsedValue = parseFloat(toleranceValue);
+            if (Number.isFinite(parsedValue)) {
+                tolerances[variableName] = parsedValue;
+            }
+        }
+        return {
+            caliper: null,
+            matchingTolerances: Object.keys(tolerances).length > 0 ? JSON.stringify(tolerances) : null,
+        };
+    }
+    return { caliper: null, matchingTolerances: null };
+}
+
+// Builds the query string for the R-proxied matching endpoints: distinct snake_case
+// domain keys, JSON arrays for the variable lists, balance_threshold only for /summary.
+function buildMatchingQuery({ wire, toleranceValues, ratio, includeBalanceThreshold }) {
+    const namesToArray = (csv) => String(csv || '')
+        .split(',')
+        .map(name => name.trim())
+        .filter(name => name !== '');
+
+    const query = {
+        group_indicator: wire.groupIndicator,
+        matching_method: wire.matchingMethod,
+        replace: wire.replace,
+        ratio: ratio ?? '',
+    };
+    if (wire.matchingMethod === 'propensity_score') {
+        query.algorithm = wire.algorithm;
+        query.covariates = JSON.stringify(namesToArray(wire.covariates));
+        if (toleranceValues.caliper !== null) {
+            query.caliper = toleranceValues.caliper;
+        }
+    } else if (wire.matchingMethod === 'variable_matching') {
+        query.matching_variables = JSON.stringify(namesToArray(wire.matchingVariables));
+        if (toleranceValues.matchingTolerances !== null) {
+            query.matching_tolerances = toleranceValues.matchingTolerances;
+        }
+    }
+    if (includeBalanceThreshold) {
+        query.balance_threshold = BALANCE_THRESHOLD;
+    }
+    return new URLSearchParams(query).toString();
+}
 
 function MatchingResults() {
     const { setResults, setSummaryData: setGlobalSummaryData, setResultDataset: setGlobalResultData, isFile, isFullDataset, isAllCovariates, isCovariates, isMatchingMethod, isColumnNames, isObservations, isVariableGroupIndicator, isGroupIndicator, setWorkflow, isReplacement, isToleranceRangeSet, isRatio, isCaliper, isToleranceRange, isAlgorithm, isScoreMethod, isMatchingTolerances, isMatchingVariables, isAllMatchingVariables } = useContext(AppContext);
@@ -130,145 +234,20 @@ function MatchingResults() {
             setLocalResultData(null); // Reset previous data
 
            
-            var distance = "";
-            var rGroupIndicator = ""
-            var rControlVariables = ""
-            var replace = ""
-            var test = ""
-            var rMatchingMethod = ""
-            var rReplacement = ""
-
-            console.log("Vorablog der Ersetzung:")
-            console.log("Algorithmus ist: " + isAlgorithm)
-      
-            
+            // Stable wire contract: derive the domain fields (stable codes; the distance
+            // metric is derived inside the R adapter and is never sent).
+            const wire = deriveWireFields({ isMatchingMethod, isAlgorithm, isReplacement, isGroupIndicator, isVariableGroupIndicator, covariateNamesCsv, matchingVariableNamesCsv });
+            console.log("Wire-Parameter:", wire);
             
 
-
-            if(isMatchingMethod == "Exaktes Matching") {
-                distance = "mahalanobis"
-                rGroupIndicator = isVariableGroupIndicator
-                rControlVariables = matchingVariableNamesCsv
-                console.log("isAllMatchingVariables:", matchingVariableNamesCsv)
-                rMatchingMethod = "exact"
-                rReplacement = "FALSE"
-            }
-            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "nearest") {
-                console.log("Fall Propensity Score Matching Nearest Neighbour tritt ein mit Zielvariable: " + isGroupIndicator)
-                distance = "glm"
-                rGroupIndicator = isGroupIndicator
-                rControlVariables = covariateNamesCsv
-                rMatchingMethod = "nearest"
-                rReplacement = isReplacement
-            }
-            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "Optimal Matching") {
-                console.log("Fall Optimal-Matching tritt ein")
-                distance = "glm"
-                rGroupIndicator = isGroupIndicator
-                rControlVariables = covariateNamesCsv
-                rMatchingMethod = "optimal"
-            }
-      
+            // Caliper/tolerance wire values: only set, non-null, non-zero entries, with the
+            // variable-matching tolerances mapped to their unique column names.
+            const toleranceValues = computeToleranceWireValues({ isMatchingMethod, isAlgorithm, isCaliper, isMatchingTolerances, isAllMatchingVariables });
+            console.log("Tolerance-/Caliper-Wire-Werte:", toleranceValues);
 
 
-
-            console.log("receivedResults Groupindicator: " + rGroupIndicator)
-            console.log("receivedResults Kontrollvariablen: " + rControlVariables)
-            console.log("receivedResults Matching-Methode: " + isMatchingMethod)
-            console.log("receivedResults Distanz: " + distance)        
-            console.log("receivedResults Mreplace: " + replace)
-            console.log("receivedResults Mratio: " + isRatio)
-            console.log("DEBUG - isToleranceRange type:", typeof isToleranceRange)
-            console.log("DEBUG - isToleranceRange content:", isToleranceRange)
-            console.log("DEBUG - isMatchingTolerances type:", typeof isMatchingTolerances)
-            console.log("DEBUG - isMatchingTolerances content:", isMatchingTolerances)
-            console.log("receivedResults Caliper-Variablen: " + isToleranceRange)
-            console.log("receivedResults Toleranzwerte (alternative): " + isMatchingTolerances)
-            
-
-            // Bestimme welche Variablen und Werte tatsächlich Toleranzwerte haben (nicht 0 oder null)
-            let caliperVariables = [];
-            let caliperValues = [];
-            console.log("DEBUG - Filtering Caliper Variables and Values:");
-            console.log("DEBUG - isMatchingTolerances Array:", isMatchingTolerances);
-            console.log("DEBUG - isAllMatchingVariables Array:", isAllMatchingVariables);
-
-            if (isMatchingMethod === "Propensity Score" && isAlgorithm === "nearest") {
-                const caliperValue = Number(
-                    typeof isCaliper === 'string'
-                        ? isCaliper.trim()
-                        : isCaliper
-                );
-
-                if (Number.isFinite(caliperValue) && caliperValue > 0) {
-                    caliperValues.push(String(caliperValue));
-                }
-            } else if (
-                isMatchingMethod === "Exaktes Matching" &&
-                Array.isArray(isMatchingTolerances) &&
-                Array.isArray(isAllMatchingVariables)
-            ) {
-                console.log("DEBUG - Both arrays are valid, length:", isMatchingTolerances.length, isAllMatchingVariables.length);
-
-                for (let i = 0; i < isMatchingTolerances.length; i++) {
-                    const toleranceValue = isMatchingTolerances[i];
-                    console.log(`DEBUG - Index ${i}: Toleranzwert = "${toleranceValue}" (type: ${typeof toleranceValue})`);
-
-                    // Prüfe ob der Toleranzwert gesetzt ist (nicht 0, nicht null, nicht leer)
-                    const isNonZero = toleranceValue &&
-                                     toleranceValue !== "0.00" &&
-                                     toleranceValue !== "0" &&
-                                     toleranceValue !== "" &&
-                                     toleranceValue !== null &&
-                                     parseFloat(toleranceValue) !== 0;
-
-                    console.log(`DEBUG - Index ${i}: isNonZero = ${isNonZero}`);
-
-                    if (isNonZero) {
-                        // Sammle sowohl die Variable als auch den Wert
-                        caliperValues.push(toleranceValue);
-                        if (isAllMatchingVariables[i]) {
-                            const variableName = isAllMatchingVariables[i].var || isAllMatchingVariables[i].variable || isAllMatchingVariables[i].name || String(isAllMatchingVariables[i]);
-                            console.log(`DEBUG - Adding variable: ${variableName} with value: ${toleranceValue}`);
-                            caliperVariables.push(variableName);
-                        }
-                    }
-                }
-            }
-            const caliperVariablesString = `${caliperVariables.join(', ')}`;
-            const caliperValuesString = `${caliperValues.join(', ')}`;
-            console.log("Caliper-Variables mit Toleranzwerten:", caliperVariablesString);
-            console.log("Caliper-Values (nur Nicht-Null):", caliperValuesString);
-
-
-            // Parameter als Variablen definieren
             const baseUrl = `${API_BASE_URL}/control_selection/result_data`;
-            const params = {
-                groupindicator: rGroupIndicator,
-                controllvariables: rControlVariables,
-                mmethod: rMatchingMethod,
-                mdistance: distance,
-                mreplace: rReplacement,
-                mratio: isRatio,
-                mcaliper: caliperValuesString,
-                mcalipervariables: caliperVariablesString
-            };
-
-            // test
-            // URL-Parameter in einen Query-String umwandeln
-            const queryString = new URLSearchParams({
-                groupindicator: params.groupindicator,
-                controllvariables: `[${params.controllvariables}]`,
-                mmethod: params.mmethod,
-                mdistance: params.mdistance,
-                mreplace: params.mreplace,
-                mratio: params.mratio,
-                mcaliper: Array.isArray(params.mcaliper) ? params.mcaliper.join(',') : params.mcaliper,
-                mcalipervariables: Array.isArray(params.mcalipervariables) ? params.mcalipervariables.join(',') : params.mcalipervariables
-            }).toString();
-
-            // Kompletten URL zusammenbauen
-            const fullUrl = `${baseUrl}?${queryString}`;
+            const fullUrl = `${baseUrl}?${buildMatchingQuery({ wire, toleranceValues, ratio: isRatio, includeBalanceThreshold: false })}`;
 
             // Dataset für den Body - jetzt mit verbesserter Typ-Konvertierung
             const bodyData = isFullDataset
@@ -315,147 +294,20 @@ function MatchingResults() {
             setSummaryData(null); // Reset previous data
 
            
-            var distance = "";
-            var rGroupIndicator = ""
-            var rControlVariables = ""
-            var replace = ""
-            var test = ""
-            var rMatchingMethod = ""
-            var rReplacement = ""
-
-            console.log("Vorablog der Ersetzung:")
-            console.log("Algorithmus ist: " + isAlgorithm)
-      
-            
+            // Stable wire contract: derive the domain fields (stable codes; the distance
+            // metric is derived inside the R adapter and is never sent).
+            const wire = deriveWireFields({ isMatchingMethod, isAlgorithm, isReplacement, isGroupIndicator, isVariableGroupIndicator, covariateNamesCsv, matchingVariableNamesCsv });
+            console.log("Wire-Parameter:", wire);
             
 
-
-            if(isMatchingMethod == "Exaktes Matching") {
-                distance = "mahalanobis"
-                rGroupIndicator = isVariableGroupIndicator
-                rControlVariables = matchingVariableNamesCsv
-                console.log("isAllMatchingVariables:", matchingVariableNamesCsv)
-                rMatchingMethod = "exact"
-                rReplacement = "FALSE"
-            }
-            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "nearest") {
-                console.log("Fall Propensity Score Matching Nearest Neighbour tritt ein mit Zielvariable: " + isGroupIndicator)
-                distance = "glm"
-                rGroupIndicator = isGroupIndicator
-                rControlVariables = covariateNamesCsv
-                rMatchingMethod = "nearest"
-                rReplacement = isReplacement
-            }
-            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "Optimal Matching") {
-                console.log("Fall Optimal-Matching tritt ein")
-                distance = "glm"
-                rGroupIndicator = isGroupIndicator
-                rControlVariables = covariateNamesCsv
-                rMatchingMethod = "optimal"
-            }
-      
+            // Caliper/tolerance wire values: only set, non-null, non-zero entries, with the
+            // variable-matching tolerances mapped to their unique column names.
+            const toleranceValues = computeToleranceWireValues({ isMatchingMethod, isAlgorithm, isCaliper, isMatchingTolerances, isAllMatchingVariables });
+            console.log("Tolerance-/Caliper-Wire-Werte:", toleranceValues);
 
 
-
-            console.log("receivedResults Groupindicator: " + rGroupIndicator)
-            console.log("receivedResults Kontrollvariablen: " + rControlVariables)
-            console.log("receivedResults Matching-Methode: " + isMatchingMethod)
-            console.log("receivedResults Distanz: " + distance)        
-            console.log("receivedResults Mreplace: " + replace)
-            console.log("receivedResults Mratio: " + isRatio)
-            console.log("DEBUG - isToleranceRange type:", typeof isToleranceRange)
-            console.log("DEBUG - isToleranceRange content:", isToleranceRange)
-            console.log("DEBUG - isMatchingTolerances type:", typeof isMatchingTolerances)
-            console.log("DEBUG - isMatchingTolerances content:", isMatchingTolerances)
-            console.log("receivedResults Caliper-Variablen: " + isToleranceRange)
-            console.log("receivedResults Toleranzwerte (alternative): " + isMatchingTolerances)
-            
-
-            // Bestimme welche Variablen und Werte tatsächlich Toleranzwerte haben (nicht 0 oder null)
-            let caliperVariables = [];
-            let caliperValues = [];
-            console.log("DEBUG - Filtering Caliper Variables and Values:");
-            console.log("DEBUG - isMatchingTolerances Array:", isMatchingTolerances);
-            console.log("DEBUG - isAllMatchingVariables Array:", isAllMatchingVariables);
-
-            if (isMatchingMethod === "Propensity Score" && isAlgorithm === "nearest") {
-                const caliperValue = Number(
-                    typeof isCaliper === 'string'
-                        ? isCaliper.trim()
-                        : isCaliper
-                );
-
-                if (Number.isFinite(caliperValue) && caliperValue > 0) {
-                    caliperValues.push(String(caliperValue));
-                }
-            } else if (
-                isMatchingMethod === "Exaktes Matching" &&
-                Array.isArray(isMatchingTolerances) &&
-                Array.isArray(isAllMatchingVariables)
-            ) {
-                console.log("DEBUG - Both arrays are valid, length:", isMatchingTolerances.length, isAllMatchingVariables.length);
-
-                for (let i = 0; i < isMatchingTolerances.length; i++) {
-                    const toleranceValue = isMatchingTolerances[i];
-                    console.log(`DEBUG - Index ${i}: Toleranzwert = "${toleranceValue}" (type: ${typeof toleranceValue})`);
-
-                    // Prüfe ob der Toleranzwert gesetzt ist (nicht 0, nicht null, nicht leer)
-                    const isNonZero = toleranceValue &&
-                                     toleranceValue !== "0.00" &&
-                                     toleranceValue !== "0" &&
-                                     toleranceValue !== "" &&
-                                     toleranceValue !== null &&
-                                     parseFloat(toleranceValue) !== 0;
-
-                    console.log(`DEBUG - Index ${i}: isNonZero = ${isNonZero}`);
-
-                    if (isNonZero) {
-                        // Sammle sowohl die Variable als auch den Wert
-                        caliperValues.push(toleranceValue);
-                        if (isAllMatchingVariables[i]) {
-                            const variableName = isAllMatchingVariables[i].var || isAllMatchingVariables[i].variable || isAllMatchingVariables[i].name || String(isAllMatchingVariables[i]);
-                            console.log(`DEBUG - Adding variable: ${variableName} with value: ${toleranceValue}`);
-                            caliperVariables.push(variableName);
-                        }
-                    }
-                }
-            }
-            const caliperVariablesString = `${caliperVariables.join(', ')}`;
-            const caliperValuesString = `${caliperValues.join(', ')}`;
-            console.log("Caliper-Variables mit Toleranzwerten:", caliperVariablesString);
-            console.log("Caliper-Values (nur Nicht-Null):", caliperValuesString);
-
-
-            // Parameter als Variablen definieren
             const baseUrl = `${API_BASE_URL}/control_selection/summary`;
-            const params = {
-                groupindicator: rGroupIndicator,
-                controllvariables: rControlVariables,
-                mmethod: rMatchingMethod,
-                mdistance: distance,
-                mreplace: rReplacement,
-                mratio: isRatio,
-                mcaliper: caliperValuesString,
-                mcalipervariables: caliperVariablesString,
-                balanceThreshold: BALANCE_THRESHOLD
-            };
-
-            // test
-            // URL-Parameter in einen Query-String umwandeln
-            const queryString = new URLSearchParams({
-                groupindicator: params.groupindicator,
-                controllvariables: `[${params.controllvariables}]`,
-                mmethod: params.mmethod,
-                mdistance: params.mdistance,
-                mreplace: params.mreplace,
-                mratio: params.mratio,
-                mcaliper: Array.isArray(params.mcaliper) ? params.mcaliper.join(',') : params.mcaliper,
-                mcalipervariables: Array.isArray(params.mcalipervariables) ? params.mcalipervariables.join(',') : params.mcalipervariables,
-                balance_threshold: params.balanceThreshold
-            }).toString();
-
-            // Kompletten URL zusammenbauen
-            const fullUrl = `${baseUrl}?${queryString}`;
+            const fullUrl = `${baseUrl}?${buildMatchingQuery({ wire, toleranceValues, ratio: isRatio, includeBalanceThreshold: true })}`;
 
             // Dataset für den Body - jetzt mit verbesserter Typ-Konvertierung
             const bodyData = isFullDataset

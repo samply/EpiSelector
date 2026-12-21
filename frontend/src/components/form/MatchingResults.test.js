@@ -57,7 +57,7 @@ describe('matching caliper requests', () => {
         jest.restoreAllMocks();
     });
 
-    test('sends the configured propensity-score caliper to result and summary endpoints', () => {
+    test('sends the stable propensity-score query contract to result and summary endpoints', () => {
         renderMatchingResult();
 
         expect(global.fetch).toHaveBeenCalledTimes(2);
@@ -69,13 +69,21 @@ describe('matching caliper requests', () => {
         ]);
 
         for (const request of requests) {
-            expect(request.searchParams.get('mmethod')).toBe('nearest');
-            expect(request.searchParams.get('mcaliper')).toBe('0.2');
-            expect(request.searchParams.get('mcalipervariables')).toBe('');
+            expect(request.searchParams.get('matching_method')).toBe('propensity_score');
+            expect(request.searchParams.get('algorithm')).toBe('nearest');
+            expect(request.searchParams.get('group_indicator')).toBe('BPMeds');
+            expect(request.searchParams.get('covariates')).toBe('["age"]');
+            expect(request.searchParams.get('replace')).toBe('false');
+            expect(request.searchParams.get('ratio')).toBe('1');
+            expect(request.searchParams.get('caliper')).toBe('0.2');
+            expect(request.searchParams.has('matching_variables')).toBe(false);
+            expect(request.searchParams.has('matching_tolerances')).toBe(false);
         }
+        expect(requests[1].searchParams.get('balance_threshold')).toBe('0.1');
+        expect(requests[0].searchParams.has('balance_threshold')).toBe(false);
     });
 
-    test('keeps named per-variable tolerances for exact matching', () => {
+    test('keeps the per-variable tolerance association for variable matching', () => {
         renderMatchingResult({
             isMatchingMethod: 'Exaktes Matching',
             isVariableGroupIndicator: 'BPMeds',
@@ -85,9 +93,12 @@ describe('matching caliper requests', () => {
 
         const requests = global.fetch.mock.calls.map(([url]) => new URL(url, 'http://localhost'));
         for (const request of requests) {
-            expect(request.searchParams.get('mmethod')).toBe('exact');
-            expect(request.searchParams.get('mcaliper')).toBe('0.5');
-            expect(request.searchParams.get('mcalipervariables')).toBe('BMI');
+            expect(request.searchParams.get('matching_method')).toBe('variable_matching');
+            expect(request.searchParams.get('matching_variables')).toBe('["age","BMI"]');
+            expect(request.searchParams.get('matching_tolerances')).toBe('{"BMI":0.5}');
+            expect(request.searchParams.has('caliper')).toBe(false);
+            expect(request.searchParams.has('algorithm')).toBe(false);
+            expect(request.searchParams.has('covariates')).toBe(false);
         }
     });
 
@@ -96,9 +107,9 @@ describe('matching caliper requests', () => {
 
         const requests = global.fetch.mock.calls.map(([url]) => new URL(url, 'http://localhost'));
         for (const request of requests) {
-            expect(request.searchParams.get('mmethod')).toBe('optimal');
-            expect(request.searchParams.get('mcaliper')).toBe('');
-            expect(request.searchParams.get('mcalipervariables')).toBe('');
+            expect(request.searchParams.get('matching_method')).toBe('propensity_score');
+            expect(request.searchParams.get('algorithm')).toBe('optimal');
+            expect(request.searchParams.has('caliper')).toBe(false);
         }
     });
 });

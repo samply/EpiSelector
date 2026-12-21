@@ -368,9 +368,9 @@ function calculateBalanceData(summaryData) {
     let notBalanced = 0;
     
     summaryData.forEach(item => {
-        if (item.balance_covariats_post_matching === "Balanced") {
+        if (item.balance_covariates_post_matching === "Balanced") {
             balanced++;
-        } else if (item.balance_covariats_post_matching === "Not Balanced") {
+        } else if (item.balance_covariates_post_matching === "Not Balanced") {
             notBalanced++;
         }
     });

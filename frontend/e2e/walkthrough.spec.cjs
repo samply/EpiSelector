@@ -127,7 +127,7 @@ async function saveAndRetrieve(page, request, info, kind) {
     const dialog = page.getByRole('dialog', { name: 'Maske speichern' });
     await dialog.getByRole('textbox', { name: 'Name der Maske' }).fill(name);
     await shot(page, info, '19-save-dialog');
-    const responsePromise = page.waitForResponse(r => r.url().includes('/control_selection/save-request/') && r.request().method() === 'POST');
+    const responsePromise = page.waitForResponse(r => r.url().includes('/control_selection/matching-templates/') && r.request().method() === 'POST');
     const alertPromise = new Promise(resolve => page.once('dialog', d => d.accept().then(resolve)));
     await dialog.getByRole('button', { name: 'Speichern' }).click();
     const response = await responsePromise;
@@ -141,7 +141,7 @@ async function saveAndRetrieve(page, request, info, kind) {
     await page.locator('.TopNav button').last().click();
     await page.getByRole('menuitem', { name: 'Mein Profil' }).click();
     await shot(page, info, '21-profile', '/profile');
-    const listed = await request.get(`${base}/control_selection/list-requests/`, { headers });
+    const listed = await request.get(`${base}/control_selection/matching-templates/`, { headers });
     expect(listed.ok()).toBeTruthy();
     const saved = await listed.json();
     expect(saved[0].id, 'Newest profile row must be the E2E-created template').toBe(savedId);
@@ -151,18 +151,19 @@ async function saveAndRetrieve(page, request, info, kind) {
     await row.locator('button').first().click({ timeout: 7_000 });
     await expect(page.getByRole('dialog', { name: /Prozess Details/ })).toContainText('group');
     await shot(page, info, '23-saved-details-viewed');
-    const detail = await request.get(`${base}/control_selection/get-request/${savedId}/`, { headers });
+    const detail = await request.get(`${base}/control_selection/matching-templates/${savedId}/`, { headers });
     expect(detail.ok()).toBeTruthy();
     const body = await detail.json();
-    expect(body.groupindicator).toBe('group');
-    expect(JSON.parse(body.dataset_json).length).toBeGreaterThan(0);
+    expect(body.group_indicator).toBe('group');
+    expect(body.matching_method === 'propensity_score' || body.matching_method === 'variable_matching').toBeTruthy();
+    expect(JSON.parse(body.result_dataset_json).length).toBeGreaterThan(0);
     await shot(page, info, '24-saved-dataset-retrieved');
     info.annotations.push({ type: 'not-implemented', description: 'Profile has no restore-to-workflow action; only get/view/download are available.' });
   } finally {
     if (savedId) {
-      const removal = await request.delete(`${base}/control_selection/delete-request/${savedId}/`, { headers, timeout: 10_000 });
+      const removal = await request.delete(`${base}/control_selection/matching-templates/${savedId}/`, { headers, timeout: 10_000 });
       expect(removal.ok(), `Cleanup of E2E-only saved template ${savedId}`).toBeTruthy();
-      const listed = await request.get(`${base}/control_selection/list-requests/`, { headers });
+      const listed = await request.get(`${base}/control_selection/matching-templates/`, { headers });
       expect((await listed.json()).some(item => item.id === savedId)).toBeFalsy();
       if (!page.isClosed()) {
         await page.reload();

@@ -20,5 +20,4 @@ urlpatterns = [
     path('control_selection/', include('control_selection.urls')),
     path('admin/', admin.site.urls),
     path('api/', include('accounts.urls')),
-    path('api/', include('control_selection.urls')),
 ]
