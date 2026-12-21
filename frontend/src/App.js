@@ -26,6 +26,7 @@ import AppContext from './AppContext';
 import { AuthProvider } from "./context/AuthContext";
 import ProfilePage from "./pages/ProfilePage";
 import DemoInfo from "./components/DemoInfo";
+import I18nProvider from './i18n/I18nProvider';
 
 function App() {
 
@@ -68,6 +69,7 @@ function App() {
 
 
     return (
+        <I18nProvider>
         <AuthProvider>
             <AppContext.Provider value={{setResults, isResults, setSummaryData, isSummaryData, setResultDataset, isResultDataset, setMatchingMethod, isMatchingMethod, isFullDataset, setFullDataset, setWorkflow, setColumnNames, setFile, isFile, setObservations, setOnlyBinaryColumns, setDataSource, setGroupIndicator, setCovariates, isCovariates, setRatio, isRatio, setScoreMethod, isScoreMethod, setAlgorithm, isAlgorithm, setReplacement, setCaliper, isCaliper, setDisclaimer, isAllCovariates, isColumnNames, isObservations, isVariableGroupIndicator, isGroupIndicator, isReplacement, isToleranceRangeSet, setToleranceRange, isToleranceRange, isMatchingTolerances, isAllMatchingVariables, isMatchingVariables}}>
             <div className="App">
@@ -292,6 +294,7 @@ function App() {
         </div>
         </AppContext.Provider>
         </AuthProvider>
+        </I18nProvider>
     );
 }
 

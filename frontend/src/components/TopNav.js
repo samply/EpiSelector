@@ -7,6 +7,7 @@ import { Person, AccountCircle } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import AppContext from '../AppContext';
 import LoginDialog from './auth/LoginDialog';
+import LanguageSwitch from './LanguageSwitch';
 
 
 function TopNav({setWorkflow, setDataSource, setFile, setMatchingMethod, setGroupIndicator, setCovariates, setRatio, setScoreMethod, setAlgorithm,setReplacement, setCaliper}) {
@@ -79,6 +80,7 @@ function TopNav({setWorkflow, setDataSource, setFile, setMatchingMethod, setGrou
             </Typography>
             
             <Box sx={{ paddingRight: "2%", display: 'flex', alignItems: 'center', gap: 1 }}>
+                <LanguageSwitch />
                 {isAuthenticated ? (
                     <>
                         <Typography variant="body2" sx={{ color: 'white', mr: 1 }}>
