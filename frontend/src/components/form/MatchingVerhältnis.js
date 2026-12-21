@@ -15,7 +15,7 @@ import Card from "@mui/material/Card";
 import AppContext from "../../AppContext";
 import Grid from '@mui/material/Grid';
 
-function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältnis, isVerhältnis, setVerhältnisNav, isVerhältnisNav, isMatchingMethode, isFälleKontrollenGruppenindikator, isMatchingtoleranz, isAllMatchingvariablen, isVollständigeDatei, isEMJsonPackage, setWorkflow, setToleranzBereichSetToResult, isToleranzBereichSet}) {
+function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältnis, isVerhältnis, setVerhältnisNav, isVerhältnisNav, isMatchingMethode, isFälleKontrollenGruppenindikator, isMatchingtoleranz, isAllMatchingvariablen, isVollständigeDatei, setWorkflow, setToleranzBereichSetToResult, isToleranzBereichSet}) {
 
 
 
@@ -121,22 +121,6 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
 
         console.log("selectedVariables to Backend:" +selectedVariables);
 
-        //Richtige url einfügen
-      /!*  fetch('http://127.0.0.1:8000/control_selection/pie_chart', {
-            method: "post",
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(selectedVariables)
-        })
-            .then((response) => response.json())
-            .then((data) => {
-                console.log("Data:", data);
-            })
-            .catch((err) => {
-                console.log(err.message);
-            });*!/
     }*/
 
     let toFunction = () => {

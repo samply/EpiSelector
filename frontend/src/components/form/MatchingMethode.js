@@ -27,7 +27,6 @@ function MatchingMethode() {
     const { setMatchingMethode, isMatchingMethode, isVollständigeDatei, setWorkflow } = useContext(AppContext);
     const [isActiveAusgVar, setIsActiveAusgVar] = useState(false);
     const [isActivePropS, setIsActivePropS] = useState(false);
-    const [isActiveZufallsP, setIsActiveZufallsP] = useState(false);
     const [isgewählteMethode, setgewählteMethode] = useState(false);
 
     const handleClickOptionAusgVar = () => {
@@ -35,7 +34,6 @@ function MatchingMethode() {
             setIsActiveAusgVar(true);
             setMatchingMethode('Exaktes Matching');
             setgewählteMethode('Exaktes Matching');
-            setIsActiveZufallsP(false);
             setIsActivePropS(false);
         }
     };
@@ -45,19 +43,9 @@ function MatchingMethode() {
             setIsActivePropS(true);
             setMatchingMethode('Propensity Score');
             setgewählteMethode('Propensity Score');
-                setIsActiveZufallsP(false);
             setIsActiveAusgVar(false);
         }
     };
-
-   /* const handleClickOptionZufallsP = () => {
-        if (!isActiveZufallsP) {
-            setIsActiveZufallsP(true);
-            setMatchingMethode('Zufallsprinzip');
-            setIsActivePropS(false);
-            setIsActiveAusgVar(false);
-        }
-    };*/
 
     let toFunction = () => {
         if(isgewählteMethode==="Exaktes Matching"){
@@ -72,7 +60,6 @@ function MatchingMethode() {
         setMatchingMethode('defaultMethode');
         setIsActiveAusgVar(false);
         setIsActivePropS(false);
-        setIsActiveZufallsP(false);
     }
 
     const [open, setOpen] = React.useState(false);
@@ -157,25 +144,6 @@ function MatchingMethode() {
                         > Propensity Score Matching
                         </Box>
 
-                        <Box
-                            style={{
-                                backgroundColor: '#f4f4f5',
-                                color: "#bababa",
-                                fontSize: "large",
-                                display: "flex",
-                                width: "15rem",
-                                height: "8rem",
-                                alignItems: "center",
-                                justifyContent: "space-evenly",
-                                borderRadius: "15px",
-                                boxShadow: "",
-                                pointerEvents: "auto", // Pointer-Ereignisse umgekehrt
-                                opacity: 1, // Opazität umgekehrt
-                            }}
-                            // onClick={handleClickOptionZufallsP} <-- Hier wird das onClick-Ereignis entfernt
-                        >
-                            Zufallsprinzip
-                        </Box>
                     </FormGroup>
                 </div>
 

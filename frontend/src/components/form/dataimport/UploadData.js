@@ -6,8 +6,6 @@ import {Link} from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import Papa from 'papaparse';
 import {useContext, useState} from "react";
-import Datainput from "../../../model/DataInput";
-import Form from '../../../model/Form';
 import {visitedSite} from "../../NavB";
 import Button from "@mui/material/Button";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";

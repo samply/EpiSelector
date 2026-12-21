@@ -17,7 +17,7 @@ import Grid from '@mui/material/Grid';
 // let ip_django = "127.0.0.1:8000";
 
 
-function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontrollvariablen, isScoreMethode, isMatchingMethode, isVollständigeDatei, isVerhältnis, setÜbereinstimmungswert, isPSJsonPackage, isÜbereinstimmungswert, setWorkflow, setErsetzungToResult }) {
+function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontrollvariablen, isScoreMethode, isMatchingMethode, isVollständigeDatei, isVerhältnis, setÜbereinstimmungswert, isÜbereinstimmungswert, setWorkflow, setErsetzungToResult }) {
 
     const [isWert, setWert] = useState(0);
     const [value, setValue] = useState(() => { if (isÜbereinstimmungswert !== "defaultÜbereinstimmungswert") { return isÜbereinstimmungswert } else { return '' } });

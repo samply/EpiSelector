@@ -253,8 +253,7 @@ function MatchingErgebnis() {
                 mreplace: realErsetzung,
                 mratio: isVerhältnis,
                 mcaliper: caliperValuesString,
-                mcalipervariables: caliperVariablesString,
-                dataset: isVollständigeDatei
+                mcalipervariables: caliperVariablesString
             };
 
             // test
@@ -440,8 +439,7 @@ function MatchingErgebnis() {
                 mratio: isVerhältnis,
                 mcaliper: caliperValuesString,
                 mcalipervariables: caliperVariablesString,
-                balanceThreshold: BALANCE_THRESHOLD,
-                dataset: isVollständigeDatei
+                balanceThreshold: BALANCE_THRESHOLD
             };
 
             // test

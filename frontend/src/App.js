@@ -51,11 +51,7 @@ function App() {
     const [isErsetzungNav, setErsetzungNav] = useState('Ohne Ersetzung');
     const [isDateiSpaltenNamen, setDateiSpaltenNamen] = useState('');
     const [isVollständigeDatei, setVollständigeDatei] = useState('defaultVollständigedatei');
-    const [isPSJsonPackage, setPSJsonPackage] = useState('defaultPackage');
-    const [isEMJsonPackage, setEMJsonPackage] = useState('defaultPackage');
     const [isAllKontrollvariablen, setAllKontrollvariablen] = useState('');
-    const [isPackageB, setPackageB] = useState('');
-    const [isX, setX] = useState({})
     const [isBeobachtungen, setBeobachtungen] = useState('');
     const [isDisclaimer, setDisclaimer] = useState(true);
     const [isFKChip, setFKChip] = useState(" ");
@@ -265,7 +261,7 @@ function App() {
                             </Routes>
                         </div>
                         <div className="dynamicResults">
-                                <DynamicResult isPackageB={isPackageB} isAlgorithmus={isAlgorithmus}
+                                <DynamicResult isAlgorithmus={isAlgorithmus}
                                                isAllKontrollvariablen={isAllKontrollvariablen}
                                                isVerhältnis={isVerhältnis} 
                                                isErsetzung={isErsetzung}
