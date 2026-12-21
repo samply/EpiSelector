@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AppContext from '../../AppContext';
-import MatchingErgebnis from './MatchingErgebnis';
+import MatchingErgebnis from './MatchingResults';
 
 const noop = jest.fn();
 

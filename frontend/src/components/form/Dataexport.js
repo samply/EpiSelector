@@ -22,8 +22,8 @@ import { useAuth } from '../../context/AuthContext';
 import { TextField, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import {matchingMethodLabel} from "../../model/matchingMethodLabel";
 import {buildMatchingParameterRows} from "../../model/matchingParameters";
-import {datensatzUmfang} from "../../model/datensatzUmfang";
-import {buildMatchingProtokollMarkdown} from "../../model/protokollMarkdown";
+import {datensatzUmfang} from "../../model/matchingVariableCounts";
+import {buildMatchingProtokollMarkdown} from "../../model/protocolMarkdown";
 import ArticleIcon from '@mui/icons-material/Article';
 
 // EpiSelector color scheme (mirrors App.css and component color values)

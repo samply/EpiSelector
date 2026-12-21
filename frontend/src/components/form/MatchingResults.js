@@ -14,7 +14,7 @@ import Card from "@mui/material/Card";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Cancel from '@mui/icons-material/Cancel';
 import AppContext from '../../AppContext';
-import { datensatzUmfang } from '../../model/datensatzUmfang';
+import { datensatzUmfang } from '../../model/matchingVariableCounts';
 import Grid from '@mui/material/Grid';
 import IconButton from "@mui/material/IconButton";
 import Alert from "@mui/material/Alert";

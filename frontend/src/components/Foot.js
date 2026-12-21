@@ -1,8 +1,8 @@
 import React from 'react'
 import '../App.css';
 import DKFZLogo from '../assets/dkfz_logo.webp';
-import UMMLogo from '../assets/Universitätsklinikum_Mannheim_Logo.svg.png'
-import MFLogo from '../assets/medizinische-fakultät-logo-removebg-preview.png';
+import UMMLogo from '../assets/mannheim_clinic_logo.png'
+import MFLogo from '../assets/mannheim_faculty_logo.png';
 
 function Foot() {
     return (
