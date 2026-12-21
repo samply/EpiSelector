@@ -208,20 +208,21 @@ function ProfilePage() {
     return (
         <Box sx={{ 
             width: "100%", 
-            height: "100vh", 
+            height: "100%",
             display: "flex",
             flexDirection: "column",
             gap: 2,
             padding: 2,
             boxSizing: "border-box",
-            overflow: "auto"
+            overflow: "auto",
+            minHeight: 0
         }}>
             {/* User Info Card */}
             <Card sx={{ 
                 width: "100%", 
                 borderRadius: '10px', 
                 height: "auto",
-                maxHeight: "150px",
+                maxHeight: "220px",
                 flexShrink: 0,
                 display: "flex",
                 flexDirection: "column"
@@ -229,11 +230,11 @@ function ProfilePage() {
                 <CardHeader
                     title="Mein Profil"
                     titleTypographyProps={{ fontSize: 14, color: "text.secondary" }}
-                    sx={{ backgroundColor: "#E9F0FF", minWidth: "100%", flexShrink: 0 }}
+                    sx={{ backgroundColor: "#E9F0FF", flexShrink: 0 }}
                 />
                 <CardContent sx={{ 
                     backgroundColor: "white", 
-                    width: "100%", 
+                    boxSizing: "border-box",
                     padding: "16px"
                 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -251,13 +252,13 @@ function ProfilePage() {
                 </CardContent>
             </Card>
 
-            {/* Saved Processes Card - FESTE HÖHE */}
+            {/* Let the saved processes card fill the remaining space inside the
+                workflow form container; the table scrolls within the card. */}
             <Card sx={{ 
                 width: "100%", 
                 borderRadius: '10px', 
-                height: "50px",  // FESTE HÖHE
-                maxHeight: "400px",  // ZUSÄTZLICHE SICHERHEIT
-                flexShrink: 0,  // VERHINDERT VERKLEINERUNG
+                flex: "1 1 0%",
+                minHeight: 0,
                 display: "flex",
                 flexDirection: "column",
                 overflow: "hidden"
@@ -265,13 +266,13 @@ function ProfilePage() {
                 <CardHeader
                     title="Gespeicherte Matching-Prozesse"
                     titleTypographyProps={{ fontSize: 14, color: "text.secondary" }}
-                    sx={{ backgroundColor: "#E9F0FF", minWidth: "100%", flexShrink: 0 }}
+                    sx={{ backgroundColor: "#E9F0FF", flexShrink: 0 }}
                 />
                 <CardContent sx={{ 
                     backgroundColor: "white", 
-                    width: "100%", 
-                    height: "calc(100% - 48px)",  // Header height berücksichtigen
-                    overflow: "hidden",
+                    flex: "1 1 0%",
+                    minHeight: 0,
+                    boxSizing: "border-box",
                     display: "flex",
                     flexDirection: "column",
                     padding: "16px"
@@ -293,11 +294,11 @@ function ProfilePage() {
                             component={Paper} 
                             sx={{ 
                                 overflow: 'auto', 
-                                height: "300px",  // FESTE HÖHE FÜR TABELLE
-                                maxHeight: "300px"
+                                flex: "1 1 0%",
+                                minHeight: 0
                             }}
                         >
-                            <Table size="small" sx={{ '& .MuiTableCell-root': { padding: '4px 8px' } }}>
+                            <Table size="small" sx={{ tableLayout: 'fixed', width: '100%', '& .MuiTableCell-root': { padding: '4px 8px' } }}>
                                 <TableHead sx={{ backgroundColor: "#d7d7d7" }}>
                                     <TableRow>
                                         <TableCell sx={{ minWidth: 100, padding: '4px 6px' }}><strong>Name</strong></TableCell>
@@ -306,7 +307,7 @@ function ProfilePage() {
                                         <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>Zielvar.</strong></TableCell>
                                         <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>Erg.</strong></TableCell>
                                         <TableCell sx={{ minWidth: 60, padding: '4px 6px' }}><strong>Status</strong></TableCell>
-                                        <TableCell sx={{ minWidth: 80, padding: '4px 6px' }}><strong>Aktionen</strong></TableCell>
+                                        <TableCell sx={{ width: 110, padding: '4px 4px' }}><strong>Aktionen</strong></TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -385,15 +386,6 @@ function ProfilePage() {
                     )}
                 </CardContent>
             </Card>
-
-            {/* Platzhalter für Matching-Ergebnisse (falls später hinzugefügt) */}
-            <Box sx={{ 
-                height: "100px", 
-                backgroundColor: "transparent",
-                marginBottom: 2 
-            }}>
-                {/* Dieser Bereich kann später für Matching-Ergebnisse verwendet werden */}
-            </Box>
 
             {/* Delete Confirmation Dialog */}
             <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
