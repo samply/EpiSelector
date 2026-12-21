@@ -4,7 +4,6 @@ import CardContent from '@mui/material/CardContent';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import SimCardDownloadIcon from '@mui/icons-material/SimCardDownload';
 import CollectionsBookmarkIcon from '@mui/icons-material/CollectionsBookmark';

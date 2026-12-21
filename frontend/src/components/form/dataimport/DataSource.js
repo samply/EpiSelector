@@ -4,7 +4,6 @@ import Box from '@mui/material/Box';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
-import DeleteIcon from '@mui/icons-material/Delete';
 import {FormGroup} from "@mui/material";
 import { useState} from 'react';
 import {visitedSite} from '../../NavB';
@@ -36,12 +35,6 @@ function DataSource({setDataSource, isDataSource, setWorkflow}) {
         if(!isActiveDRE){
         setIsActiveDRE(true);
         setDataSource("DRE");}
-        setIsLocalSourceSelected(false);
-    }
-
-    function clearSelection(){
-        setDataSource('defaultDataSource');
-        setIsActiveDRE(false);
         setIsLocalSourceSelected(false);
     }
 
@@ -108,9 +101,6 @@ function DataSource({setDataSource, isDataSource, setWorkflow}) {
                 <Grid item>
                     <Link style={{textDecoration: "none"}} to='/home' onClick={()=>{setWorkflow("home");}}><Button sx={{height:"100%", width:"auto", borderColor:"#1d4189","&:hover": { backgroundColor: "white", borderColor:"#1d4189" }, color:"#1d4189"}} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-                {/*<Grid item>
-                    <Button sx={{width:"auto", borderColor:"#B11B18", color:"#B11B18","&:hover": {backgroundColor: "white", borderColor:"#B11B18" }}} variant="outlined"onClick={clearSelection}> <DeleteIcon/>Löschen</Button>
-                </Grid>*/}
                 <Grid item>
                     <Link style={{textDecoration: "none"}} to='/upload-data' onClick={()=>{visitedSite("upload-data"); setWorkflow("uploadData");}}><Button sx={{height:"100%", width:"auto", color:"white", border:"none",backgroundColor:"#1d4189", "&:hover": { backgroundColor: "#1d4189" }}} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
                 </Grid>

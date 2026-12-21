@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
 import {useState} from "react";
 import {FormGroup} from "@mui/material";
 import Box from "@mui/material/Box";
@@ -62,16 +61,6 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
     }
 
     const isOptimal = isActiveOM || isAlgorithmNav === "Optimal Matching";
-
-    function clearSelection(){
-        setAlgorithm('defaultAlgorithm');
-        setAlgorithmNav('defaultAlgorithm');
-        setIsActiveNNM(false);
-        setIsActiveOM(false);
-        setReplacement('FALSE');
-        setReplacementNav('Ohne Ersetzung');
-
-    }
 
     function defaultValueOE(){
         if(isReplacementNav === "Ohne Ersetzung"){
@@ -215,15 +204,7 @@ function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setRe
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-              {/*  <Grid item>
-                <Link style={{textDecoration: "none"}}><Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button></Link>
-                </Grid>*/}
-                <Grid item>
+                              <Grid item>
                 <Link style={{textDecoration: "none"}} to={isOptimal ? '/matching-results' : '/propensity-score-caliper'} onClick={() => {
                     if (isOptimal) {
                         visitedSite("matching-results");

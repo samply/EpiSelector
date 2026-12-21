@@ -3,7 +3,6 @@ import { useContext, useEffect, useState } from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
 
 import { visitedSite } from "../NavB";
 import Button from "@mui/material/Button";
@@ -731,15 +730,7 @@ function MatchingResults() {
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon />Zurück</Button></Link>
                 </Grid>
-                {/* <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined"><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                                <Grid item>
                     <Link style={{ textDecoration: "none" }} to='/data-export' onClick={() => {
                         visitedSite("data-export");
                         setWorkflow("dataExport")

@@ -4,10 +4,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import PlayCircleFilledIcon from '@mui/icons-material/PlayCircleFilled';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import FormControl from '@mui/material/FormControl';
-import Select from '@mui/material/Select';
 import Button from '@mui/material/Button';
 import {visitedSite} from "../NavB";
 import PropTypes from 'prop-types';
@@ -61,12 +57,6 @@ BootstrapDialogTitle.propTypes = {
 };
 
 function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
-
-    const [maske, setMaske] = React.useState('');
-
-    const handleChange = (event) => {
-        setMaske(event.target.value);
-    };
 
     const [open, setOpen] = React.useState({isDisclaimer});
 
@@ -165,30 +155,6 @@ function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
                         </DialogActions>
                     </BootstrapDialog>
                 </div>
-                <br/>
-                {/* <Typography variant="body">
-                    Optional können Sie eine Maske anwenden:
-                </Typography>
-                <br/><br/>
-                <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
-                    <InputLabel id="demo-select-small">Maske</InputLabel>
-                    <Select
-                        labelId="demo-select-small"
-                        id="demo-select-small"
-                        value={maske}
-                        label="Maske"
-                        onChange={handleChange}
-                    >
-                        <MenuItem value="">
-                            <em>None</em>
-                        </MenuItem>
-                        <MenuItem value={10}>Maske 1</MenuItem>
-                        <MenuItem value={20}>Maske 2</MenuItem>
-                        <MenuItem value={30}>Maske 3</MenuItem>
-                    </Select>
-                </FormControl>*/}
-
-                <br/><br/>
 
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>

@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import {Link} from "react-router-dom";
-import DeleteIcon from "@mui/icons-material/Delete";
 import {visitedSite} from "../NavB";
 import Button from "@mui/material/Button";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -20,10 +19,6 @@ function PropensityScoreGroupIndicator({setGroupIndicator, isColumnNames, isGrou
     console.log("BinarySpalten: " +isOnlyBinaryColumns);
     console.log("BinarySpalten: " +isOnlyBinaryColumns.length);
     console.log(isMatchingMethod)
-
-    function clearSelection(){
-        setGroupIndicator('defaultGroupIndicator');
-    }
 
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
@@ -57,15 +52,7 @@ function PropensityScoreGroupIndicator({setGroupIndicator, isColumnNames, isGrou
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-               {/* <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                               <Grid item>
                 <Link style={{textDecoration: "none"}} to='/covariates' onClick={() => {
                     visitedSite("covariates");
                     setWorkflow("covariates")

@@ -4,7 +4,6 @@ import Box from '@mui/material/Box';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
 import {useContext, useState} from "react";
 import {visitedSite} from "../NavB";
 import Button from "@mui/material/Button";
@@ -102,27 +101,6 @@ function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav,
     };
  
 
-   /* let sendVariablesToBackend = () => {
-        console.log("Log über Fertig-Button");
-        console.log(isFullDataset);
-        console.log(isMatchingMethod);
-        console.log(isAllMatchingVariables);
-        console.log(isMatchingTolerances);
-        console.log(isVariableGroupIndicator);
-        console.log(isRatio);
-
-        let selectedVariables = [];
-        selectedVariables.push(isFullDataset);
-        selectedVariables.push(isMatchingMethod);
-        selectedVariables.push(isAllMatchingVariables);
-        selectedVariables.push(isMatchingTolerances);
-        selectedVariables.push(isVariableGroupIndicator);
-        selectedVariables.push(isRatio);
-
-        console.log("selectedVariables to Backend:" +selectedVariables);
-
-    }*/
-
     let toFunction = () => {
         if(isMatchingMethod==="Exaktes Matching"){
 
@@ -140,17 +118,6 @@ function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav,
             return "/covariates";
         }
     };
-
-    function clearSelection(){
-        setIsActive11(false);
-        setIsActive12(false);
-        setIsActive13(false);
-        setIsActive14(false);
-        setIsActive110(false);
-        setIsActive1Edit(false);
-        setRatio("");
-        setRatioEdit("");
-    }
 
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
@@ -321,15 +288,7 @@ function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav,
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-               {/* <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                               <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
                     if (isMatchingMethod === "Exaktes Matching") {
                         visitedSite("matching-results");

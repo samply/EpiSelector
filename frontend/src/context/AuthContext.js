@@ -11,24 +11,6 @@ export const AuthProvider = ({ children }) => {
     // Prüfe beim App-Start ob ein Token vorhanden ist (nur wenn explizit angemeldet)
     useEffect(() => {
         // Für jetzt: Kein automatischer Login
-        // Falls später gewünscht, kann man das wieder einkommentieren:
-        /*
-        const token = localStorage.getItem('auth_token');
-        const userData = localStorage.getItem('user_data');
-        
-        if (token && userData) {
-            try {
-                const user = JSON.parse(userData);
-                setCurrentUser(user);
-                setIsAuthenticated(true);
-                console.log('🔑 Benutzer automatisch angemeldet:', user.username);
-            } catch (error) {
-                console.error('❌ Fehler beim Laden der Benutzerdaten:', error);
-                localStorage.removeItem('auth_token');
-                localStorage.removeItem('user_data');
-            }
-        }
-        */
         setLoading(false);
     }, []);
 

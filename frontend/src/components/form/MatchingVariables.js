@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { Link } from "react-router-dom";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { DataGrid } from '@mui/x-data-grid';
 import { visitedSite } from "../NavB";
 import Button from "@mui/material/Button";
@@ -53,12 +52,6 @@ function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isCo
         { field: 'id', headerName: 'ID', width: 0, hide: true },
         { field: 'var', headerName: 'Variable', width: 510 },
     ];
-
-    function clearSelection() {
-        setMatchingVariables('defaultMatchingVariables');
-        onRowsSelectionHandler([]);
-        setSelectionModel('');
-    }
 
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
@@ -110,15 +103,7 @@ function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isCo
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-              {/*  <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                              <Grid item>
                 <Link style={{textDecoration: "none"}} to='/matching-tolerances' onClick={() => {
                     visitedSite("matching-tolerances");
                     setWorkflow("matchingTolerances")

@@ -166,11 +166,6 @@ function setPiechart(balanced_var_count, non_balanced_var_count, delete_text) {
 
 }
 
-
-function clearPieChart() {
-    // setPiechart(0, 0, true);
-}
-
 // Hilfsfunktionen für die Datenverarbeitung
 function getBinaryVariables(resultData, summaryData, targetVariable) {
     console.log("getBinaryVariables aufgerufen mit:", { resultData: resultData?.length, summaryData: summaryData?.length, targetVariable });
@@ -1128,37 +1123,6 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         }
     };
 
-    let updateDiagrams = () => {
-        // setPiechart(json[0].count, json[1].count, false);
-
-        const label_variable_zero = document.getElementById('binary_target_variable_legend_text_zero');
-        label_variable_zero.textContent = targetValues.length === 2
-            ? `${targetVariableForLabels} = ${targetValues[0]}`
-            : 'Gruppe 1';
-
-        const label_variable_one = document.getElementById('binary_target_variable_legend_text_one');
-        label_variable_one.textContent = targetValues.length === 2
-            ? `${targetVariableForLabels} = ${targetValues[1]}`
-            : 'Gruppe 2';
-        setDisableVarSelect(targetValues.length !== 2);
-
-    };
-
-    let clearDiagrams = () => {
-        clearBoxplots();
-        clearHistograms();
-        clearPieChart();
-        setDisableVarSelect(true);
-        setHistoSelector([""]);
-        setBoxplotSelector([""]);
-        setVariableA("");
-        setVariableB("")
-        const label_variable_zero = document.getElementById('binary_target_variable_legend_text_zero');
-        label_variable_zero.textContent = 'Gruppe 1';
-        const label_variable_one = document.getElementById('binary_target_variable_legend_text_one');
-        label_variable_one.textContent = 'Gruppe 2';
-    }
-
     return (
         <Card sx={{ width: "100%", minHeight: "100%", borderRadius: '10px 10px 10px 10px' }}>
             <CardHeader
@@ -1168,9 +1132,6 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             />
 
                 <div sx={{ display: "flex", background: "white", justifyItems: "flex-end" }} item xs={12}>
-
-                 {/*   <button onClick={clearDiagrams}>Clear</button>
-                    <button onClick={updateDiagrams}>Load</button>*/}
 
                 </div>
                 <div style={{ display: "flex", flexFlow: "row" }}>

@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { Link } from "react-router-dom";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { DataGrid } from '@mui/x-data-grid';
 import { visitedSite } from "../NavB";
 import Button from "@mui/material/Button";
@@ -86,11 +85,6 @@ function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, se
     console.log("isMatchingTolerances" + isMatchingTolerances);
 
 
-    function clearSelection() {
-        setMatchingTolerances("");
-        setMatchingTolerancesChip("");
-    }
-
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
             <CardHeader
@@ -138,15 +132,7 @@ function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, se
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-               {/* <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                               <Grid item>
                 <Link style={{textDecoration: "none"}} to='/variable-group-indicator' onClick={() => {
                     visitedSite("variable-group-indicator");
                     setWorkflow("variableGroupIndicator")

@@ -4,7 +4,6 @@ import Box from '@mui/material/Box';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
 import {useContext, useState} from "react";
 import {FormGroup} from "@mui/material";
 import {visitedSite} from "../NavB";
@@ -55,12 +54,6 @@ function MatchingMethod() {
             return "/group-indicator";
         }
     };
-
-    function clearSelection(){
-        setMatchingMethod('defaultMatchingMethod');
-        setIsVariableMatchingSelected(false);
-        setIsActivePropS(false);
-    }
 
     const [open, setOpen] = React.useState(false);
     const [isPlaceholder, setPlaceholder] = React.useState(true);
@@ -160,15 +153,7 @@ function MatchingMethod() {
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-               {/* <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                               <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
                     if (isMatchingMethod === "Exaktes Matching") {
                         visitedSite("matching-variables");

@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router-dom';
-import DeleteIcon from '@mui/icons-material/Delete';
 import { TextField } from "@mui/material";
 import { visitedSite } from "../NavB";
 import Button from "@mui/material/Button";
@@ -14,87 +13,12 @@ import { CardHeader } from "@mui/material";
 import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
 
-// let ip_django = "127.0.0.1:8000";
-
 
 function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, isAllCovariates, isScoreMethod, isMatchingMethod, isFullDataset, isRatio, setCaliper, isCaliper, setWorkflow, setReplacementToResult }) {
 
     const [caliperInput, setCaliperInput] = useState(0);
     const [value, setValue] = useState(() => { if (isCaliper !== "defaultCaliper") { return isCaliper } else { return '' } });
 
-   /* let sendVariablesToBackend = () => {
-        console.log("Log über Fertig-Button");
-        console.log(isAlgorithm);
-        console.log(isReplacement);
-        console.log(isGroupIndicator);
-        console.log(isAllCovariates);
-        console.log(isScoreMethod);
-        console.log(isMatchingMethod);
-        console.log(isFullDataset);
-        console.log(isRatio);
-
-        let selectedVariables = [];
-        selectedVariables.push(isFullDataset);
-        selectedVariables.push(isMatchingMethod);
-        selectedVariables.push(isAlgorithm);
-        selectedVariables.push(isReplacement);
-        selectedVariables.push(isAllCovariates);
-        selectedVariables.push(isScoreMethod);
-        selectedVariables.push(isGroupIndicator);
-        selectedVariables.push(isCaliper);
-        selectedVariables.push(isRatio);
-
-        var temp_string = "["
-        for (var i = 0; i <= isAllCovariates.length - 2; i++) {
-            console.log(isAllCovariates[i])
-            console.log(isAllCovariates[i].var)
-            temp_string += isAllCovariates[i].var + ","
-        }
-        temp_string += isAllCovariates[isAllCovariates.length - 1].var
-        temp_string += "]"
-
-        var param = {
-            groupindicator: isGroupIndicator,
-            controllvariables: temp_string,
-            mmethod: isAlgorithm,
-            mdistance: "glm",
-            mreplace: isReplacement,
-            mratio: isRatio,
-            mcaliper: isCaliper,
-        };
-
-        console.log("selectedVariables to Backend:" +selectedVariables);
-
-        // (B) BUILD URL
-        var url = new URL("http://" + ip_django + "/control_selection/summary");
-        for (let k in param) {
-            url.searchParams.append(k, param[k]);
-        }
-        //Richtige url einfügen
-          fetch('http://127.0.0.1:8000/control_selection/summary', {
-              method: "post",
-              headers: {
-                  'Accept': 'application/json',
-                  'Content-Type': 'application/json'
-              },
-              body: JSON.stringify(isFullDataset)
-          })
-              .then((response) => response.json())
-              .then((data) => {
-                  console.log("Data:", data);
-              })
-              .catch((err) => {
-                  console.log(err.message);
-              });
-    }*/
-
-    function clearSelection() {
-        setCaliper('defaultCaliper');
-        setCaliperInput(0);
-        setValue('');
-    }
-
-    // global.aktuellerStatus = 'übereinstimmungswert';
     let toFunction = () => {
             if(isReplacement === "TRUE"){
                 setReplacementToResult("TRUE");
@@ -165,15 +89,7 @@ function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, 
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-                {/*<Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                                <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
                     visitedSite("matching-results");
                     setWorkflow("matchingResults");

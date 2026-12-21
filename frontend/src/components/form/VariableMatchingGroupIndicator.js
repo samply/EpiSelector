@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { Link } from "react-router-dom";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { visitedSite } from "../NavB";
 import Button from "@mui/material/Button";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -16,29 +15,6 @@ import Grid from '@mui/material/Grid';
 
 
 function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupIndicatorChip, isAllMatchingVariables, isVariableGroupIndicator, isColumnNames, setWorkflow }) {
-
-    let tmpFallID = [];
-    let gruppenindikatorToggle = true;
-
-    function selectFallID(event){
-        tmpFallID.push(event.value);
-    }
-
-    /*  const columns = [
-          { field: 'id', headerName: 'ID', width: 0, hide: true},
-          { field: 'variable', headerName: 'Variable', width: 255},
-          { field: 'gruppenindikator', headerName: 'Gruppenindikator', width: 165,  renderCell: () => (
-                  <div>
-                      <Checkbox id="checkboxgruppenindikator" onChange={selectGroupIndicator}/>
-                  </div>
-              ),},
-          { field: 'fallID', headerName: 'Fall-ID',     headerClassName: 'super-app-theme--header', width: 165, renderCell: () => (
-                  <div>
-                      <Checkbox id="checkboxfallid" onChange={selectFallID}/>
-                  </div>
-              ), },
-      ];*/
-
 
     let filteredArray;
 
@@ -94,14 +70,6 @@ function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupInd
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-                {/*<Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={()=>{ setGroupIndicatorChip(' ');}}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
                 <Grid item>
                 <Link style={{textDecoration: "none"}} to='/matching-ratio' onClick={() => {
                     visitedSite("matching-ratio");

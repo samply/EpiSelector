@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { Link } from "react-router-dom";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { DataGrid } from '@mui/x-data-grid';
 import { visitedSite } from "../NavB";
 import Button from "@mui/material/Button";
@@ -50,13 +49,6 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
 
     console.log(isAllCovariates);
 
-/*    const [selectionModel, setSelectionModel] = useState(() => {
-        for(let i =0; i <isAllCovariates.length ; i++){
-            resultArray.filter((r) =>
-                r.variable === isAllCovariates[i].var).map((r) => r.id)
-        }
-    });*/
-
     const [selectionModel, setSelectionModel] = useState(()=> {let tmpArray=[]; for(let i =0; i<isAllCovariates.length; i++){ if (isAllCovariates[i].var !== isGroupIndicator) { tmpArray.push(isAllCovariates[i].id); } } return tmpArray});
 
     // Drop the group indicator from covariates chosen before it was picked as group indicator
@@ -72,13 +64,6 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
         { field: 'id', headerName: 'ID', width: 70, hide: true },
         { field: 'var', headerName: 'Variable', width: 130 },
     ];
-
-    function clearSelection() {
-        setCovariates('defaultCovariates');
-        setAllCovariates("");
-        onRowsSelectionHandler([]);
-        setSelectionModel('');
-    }
 
     return (
         <Card sx={{width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative'}}>
@@ -129,15 +114,7 @@ function Covariates({ setCovariates, setAllCovariates, isColumnNames, isAllCovar
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-               {/* <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                               <Grid item>
                 <Link style={{textDecoration: "none"}} onClick={() => {
                     visitedSite("matching-ratio");
                     setWorkflow("matchingRatio")

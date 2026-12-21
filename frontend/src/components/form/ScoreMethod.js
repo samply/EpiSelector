@@ -3,7 +3,6 @@ import * as React from 'react';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
 import {useState} from "react";
 import {FormGroup} from "@mui/material";
 import Box from "@mui/material/Box";
@@ -39,13 +38,6 @@ function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreM
             setScoreMethodNav("Machine Learning Methode");
         setIsActiveLR(false);
         }
-    }
-
-    function clearSelection(){
-        setIsActiveLR(false);
-        setIsActiveML(false);
-        setScoreMethod('defaultScoreMethod');
-        setScoreMethodNav('defaultScoreMethod');
     }
 
     return (
@@ -125,15 +117,7 @@ function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreM
                     color: "#1d4189"
                 }} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
-               {/* <Grid item>
-                <Button sx={{
-                    width: "auto",
-                    borderColor: "#B11B18",
-                    color: "#B11B18",
-                    "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
-                </Grid>*/}
-                <Grid item>
+                               <Grid item>
                 <Link style={{textDecoration: "none"}} to='/matching-algorithm' onClick={() => {
                     visitedSite("matching-algorithm");
                     setWorkflow("matchingAlgorithm")

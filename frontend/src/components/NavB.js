@@ -386,22 +386,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                              visibility: isMatchingVariables === "defaultMatchingVariables" ? "hidden" : "visible"}}>
                                              {isMatchingVariables}
                                          </div>
-                                             {/* <div style={{  display: "flex",
-                                                 paddingLeft: "10%",
-                                                 paddingRight: "10%",
-                                                 left: "60px",
-                                                 backgroundColor: "#B11B18",
-                                                 width: "auto",
-                                                 height: "21%",
-                                                 borderRadius: "15px",
-                                                 color: "white",
-                                                 justifyContent: "baseline",
-                                                 paddingTop:"1%",
-                                                 marginBottom:"4px",
-                                                 visibility: isCovariates === "defaultCovariates" ? "hideen" : "visible",
-
-                                             }}>{isCovariates}</div>*/}
-                                             <Collapse in={expanded1} style={{  display: "flex",
+                                                                                          <Collapse in={expanded1} style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
                                                  left: "60px",
