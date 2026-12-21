@@ -15,7 +15,7 @@ import Card from "@mui/material/Card";
 import AppContext from "../../AppContext";
 import Grid from '@mui/material/Grid';
 
-function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältnis, isVerhältnis, setVerhältnisNav, isVerhältnisNav, isMatchingMethode, isFälleKontrollenGruppenindikator, isMatchingtoleranz, isAllMatchingvariablen, isVollständigeDatei, setWorkflow, setToleranzBereichSetToResult, isToleranzBereichSet}) {
+function MatchingRatio({ratioEdit, setRatioEdit, setRatio, isRatio, setRatioNav, isRatioNav, isMatchingMethod, isVariableGroupIndicator, isMatchingTolerances, isAllMatchingVariables, isFullDataset, setWorkflow, setToleranceRangeSetToResult, isToleranceRangeSet}) {
 
 
 
@@ -36,8 +36,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
             setIsActive14(false);
             setIsActive110(false);
             setIsActive1Edit(false);
-            setVerhältnis("1");
-            setVerhältnisNav("1:1");
+            setRatio("1");
+            setRatioNav("1:1");
         }
     };
     const handleClickOption12 = () => {
@@ -48,16 +48,16 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
             setIsActive14(false);
             setIsActive110(false);
             setIsActive1Edit(false);
-            setVerhältnis("2");
-            setVerhältnisNav("1:2");
+            setRatio("2");
+            setRatioNav("1:2");
 
         }
     };
     const handleClickOption13 = () => {
         if (!isActive13) {
             setIsActive13(true);
-            setVerhältnis("3");
-            setVerhältnisNav("1:3");
+            setRatio("3");
+            setRatioNav("1:3");
             setIsActive12(false);
             setIsActive11(false);
             setIsActive14(false);
@@ -68,8 +68,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
     const handleClickOption14 = () => {
         if (!isActive14) {
             setIsActive14(true);
-            setVerhältnis("4");
-            setVerhältnisNav("1:4");
+            setRatio("4");
+            setRatioNav("1:4");
             setIsActive12(false);
             setIsActive13(false);
             setIsActive11(false);
@@ -80,8 +80,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
     const handleClickOption110 = () => {
         if (!isActive110) {
             setIsActive110(true);
-            setVerhältnis("10");
-            setVerhältnisNav("1:10");
+            setRatio("10");
+            setRatioNav("1:10");
             setIsActive12(false);
             setIsActive13(false);
             setIsActive14(false);
@@ -92,7 +92,7 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
     const handleClickOption1Edit = () => {
         if (!isActive1Edit) {
             setIsActive1Edit(true);
-            setVerhältnisEdit("");
+            setRatioEdit("");
             setIsActive12(false);
             setIsActive14(false);
             setIsActive13(false);
@@ -104,52 +104,52 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
 
    /* let sendVariablesToBackend = () => {
         console.log("Log über Fertig-Button");
-        console.log(isVollständigeDatei);
-        console.log(isMatchingMethode);
-        console.log(isAllMatchingvariablen);
-        console.log(isMatchingtoleranz);
-        console.log(isFälleKontrollenGruppenindikator);
-        console.log(isVerhältnis);
+        console.log(isFullDataset);
+        console.log(isMatchingMethod);
+        console.log(isAllMatchingVariables);
+        console.log(isMatchingTolerances);
+        console.log(isVariableGroupIndicator);
+        console.log(isRatio);
 
         let selectedVariables = [];
-        selectedVariables.push(isVollständigeDatei);
-        selectedVariables.push(isMatchingMethode);
-        selectedVariables.push(isAllMatchingvariablen);
-        selectedVariables.push(isMatchingtoleranz);
-        selectedVariables.push(isFälleKontrollenGruppenindikator);
-        selectedVariables.push(isVerhältnis);
+        selectedVariables.push(isFullDataset);
+        selectedVariables.push(isMatchingMethod);
+        selectedVariables.push(isAllMatchingVariables);
+        selectedVariables.push(isMatchingTolerances);
+        selectedVariables.push(isVariableGroupIndicator);
+        selectedVariables.push(isRatio);
 
         console.log("selectedVariables to Backend:" +selectedVariables);
 
     }*/
 
     let toFunction = () => {
-        if(isMatchingMethode==="Exaktes Matching"){
+        if(isMatchingMethod==="Exaktes Matching"){
 
-            return "/Matching-Ergebnis";
+            return "/matching-results";
 
         }else{
-            return "/MethodeScoreBerechnung";
+            return "/score-method";
         }
     };
 
     let backFunction = () => {
-        if(isMatchingMethode==="Exaktes Matching"){
-            return "/FälleKontrollen";
+        if(isMatchingMethod==="Exaktes Matching"){
+            return "/variable-group-indicator";
         }else{
-            return "/Kontrollvariablen";
+            return "/covariates";
         }
     };
 
-    function löschen(){
+    function clearSelection(){
         setIsActive11(false);
         setIsActive12(false);
         setIsActive13(false);
         setIsActive14(false);
         setIsActive110(false);
         setIsActive1Edit(false);
-        setVerhältnis("");
-        setVerhältnisEdit("");
+        setRatio("");
+        setRatioEdit("");
     }
 
     return (
@@ -170,8 +170,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
 
                         <Box
                             style={{
-                                backgroundColor: isActive11 || isVerhältnisNav === "1:1" ? "#1d4189" : '#E8E9EB',
-                                color: isActive11 || isVerhältnisNav === "1:1" ? "white" : "#666666",
+                                backgroundColor: isActive11 || isRatioNav === "1:1" ? "#1d4189" : '#E8E9EB',
+                                color: isActive11 || isRatioNav === "1:1" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "4rem",
@@ -179,7 +179,7 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActive11 || isVerhältnisNav === "1:1" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isActive11 || isRatioNav === "1:1" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOption11}
                         > 1:1
@@ -187,8 +187,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
 
                         <Box
                             style={{
-                                backgroundColor: isActive12 || isVerhältnisNav === "1:2" ? "#1d4189" : '#E8E9EB',
-                                color: isActive12 || isVerhältnisNav === "1:2" ? "white" : "#666666",
+                                backgroundColor: isActive12 || isRatioNav === "1:2" ? "#1d4189" : '#E8E9EB',
+                                color: isActive12 || isRatioNav === "1:2" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "4rem",
@@ -196,7 +196,7 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActive12 || isVerhältnisNav === "1:2" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isActive12 || isRatioNav === "1:2" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOption12}
                         > 1:2
@@ -207,8 +207,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
 
                         <Box
                             style={{
-                                backgroundColor: isActive13 || isVerhältnisNav === "1:3" ? "#1d4189" : '#E8E9EB',
-                                color: isActive13 || isVerhältnisNav === "1:3" ? "white" : "#666666",
+                                backgroundColor: isActive13 || isRatioNav === "1:3" ? "#1d4189" : '#E8E9EB',
+                                color: isActive13 || isRatioNav === "1:3" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "4rem",
@@ -216,7 +216,7 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActive13 || isVerhältnisNav === "1:3" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isActive13 || isRatioNav === "1:3" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOption13}
                         > 1:3
@@ -224,8 +224,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
 
                         <Box
                             style={{
-                                backgroundColor: isActive14 || isVerhältnisNav === "1:4" ? "#1d4189" : '#E8E9EB',
-                                color: isActive14 || isVerhältnisNav === "1:4" ? "white" : "#666666",
+                                backgroundColor: isActive14 || isRatioNav === "1:4" ? "#1d4189" : '#E8E9EB',
+                                color: isActive14 || isRatioNav === "1:4" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "4rem",
@@ -233,7 +233,7 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActive14 || isVerhältnisNav === "1:4" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isActive14 || isRatioNav === "1:4" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOption14}
                         > 1:4
@@ -244,8 +244,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
 
                         <Box
                             style={{
-                                backgroundColor: isActive110 || isVerhältnisNav === "1:10" ? "#1d4189" : '#E8E9EB',
-                                color: isActive110 || isVerhältnisNav === "1:10" ? "white" : "#666666",
+                                backgroundColor: isActive110 || isRatioNav === "1:10" ? "#1d4189" : '#E8E9EB',
+                                color: isActive110 || isRatioNav === "1:10" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "4rem",
@@ -253,7 +253,7 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActive110 || isVerhältnisNav === "1:10" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isActive110 || isRatioNav === "1:10" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOption110}
                         > 1:10
@@ -262,8 +262,8 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                         <Box
                             style={{
                                 backgroundColor:
-                                    isActive1Edit || isVerhältnisNav === verhältnisEdit ? "#1d4189" : '#E8E9EB',
-                                color: isActive1Edit || isVerhältnisNav === verhältnisEdit ? "white" : "#666666",
+                                    isActive1Edit || isRatioNav === ratioEdit ? "#1d4189" : '#E8E9EB',
+                                color: isActive1Edit || isRatioNav === ratioEdit ? "white" : "#666666",
                                 fontSize: 'large',
                                 display: 'flex',
                                 width: '4rem',
@@ -272,7 +272,7 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                                 justifyContent: 'space-evenly',
                                 borderRadius: '15px',
                                 boxShadow:
-                                    isActive1Edit || isVerhältnisNav === verhältnisEdit ? '0px 1px 2px 0px rgba(29, 65, 137, 1), 0px 2px 6px 2px rgba(60, 64, 67, 0.15)' : '',
+                                    isActive1Edit || isRatioNav === ratioEdit ? '0px 1px 2px 0px rgba(29, 65, 137, 1), 0px 2px 6px 2px rgba(60, 64, 67, 0.15)' : '',
                             }}
                             onClick={handleClickOption1Edit}
                         >
@@ -280,11 +280,11 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                             {isActive1Edit ? (
                                 <input
                                     type="text"
-                                    value={verhältnisEdit}
+                                    value={ratioEdit}
                                     onChange={(e) => {
-                                        setVerhältnis(e.target.value);
-                                        setVerhältnisNav("1:" + e.target.value);
-                                        setVerhältnisEdit(e.target.value);
+                                        setRatio(e.target.value);
+                                        setRatioNav("1:" + e.target.value);
+                                        setRatioEdit(e.target.value);
                                     }}
                                     style={{
                                         fontSize: '18px',
@@ -293,12 +293,12 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                                         paddingTop: '4px',
                                         background: 'none',
                                         border: 'none',
-                                        color: isActive1Edit || verhältnisEdit != '' ? 'white' : '#666666',
+                                        color: isActive1Edit || ratioEdit != '' ? 'white' : '#666666',
                                     }}
                                     autoFocus
                                 />
                             ) : (
-                                verhältnisEdit
+                                ratioEdit
                             )}
                         </Box>
                     </div>
@@ -308,10 +308,10 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item> <Link style={{textDecoration: "none"}} onClick={() => {
-                    if (isMatchingMethode === "Exaktes Matching") {
-                        setWorkflow("VariableFälleKontrolle");
+                    if (isMatchingMethod === "Exaktes Matching") {
+                        setWorkflow("variableGroupIndicator");
                     } else {
-                        setWorkflow("Kontrollvariablen")
+                        setWorkflow("covariates")
                     }
                 }} to={backFunction()}><Button sx={{
                     height: "100%",
@@ -327,20 +327,20 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
-                    if (isMatchingMethode === "Exaktes Matching") {
-                        visitedSite("ergebnisse");
-                        setWorkflow("MatchingErgebnis");
-                        if(isToleranzBereichSet === "TRUE"){
-                            setToleranzBereichSetToResult("TRUE");
+                    if (isMatchingMethod === "Exaktes Matching") {
+                        visitedSite("matching-results");
+                        setWorkflow("matchingResults");
+                        if(isToleranceRangeSet === "TRUE"){
+                            setToleranceRangeSetToResult("TRUE");
 
                         }
                     } else {
-                        visitedSite("scoremethode");
-                        setWorkflow("ScoreBerechnung")
+                        visitedSite("score-method");
+                        setWorkflow("scoreMethod")
                     }
                 }}><Button sx={{
                     height: "100%",
@@ -356,4 +356,4 @@ function MatchingVerhältnis({verhältnisEdit, setVerhältnisEdit, setVerhältni
     );
 }
 
-export default MatchingVerhältnis;
+export default MatchingRatio;

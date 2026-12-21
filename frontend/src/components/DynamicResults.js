@@ -383,34 +383,34 @@ function calculateBalanceData(summaryData) {
     return { balanced, notBalanced };
 }
 
-function DynamicResults({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontrollvariablen, isScoreMethode, isMatchingMethode, isVollständigeDatei, isVerhältnis, isJsonPackage, isÜbereinstimmungswert, isToleranzBereichSetToResult, isToleranzBereichSet, isErsetzungToResult, isFälleKontrollenGruppenindikator }) {
-    const { isResultData, isSummaryData } = useContext(AppContext);
+function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCovariates, isScoreMethod, isMatchingMethod, isFullDataset, isRatio, isJsonPackage, isCaliper, isToleranceRangeSetToResult, isToleranceRangeSet, isReplacementToResult, isVariableGroupIndicator }) {
+    const { isResultDataset, isSummaryData } = useContext(AppContext);
     
     // Bestimme die Zielvariable für Achsenbeschriftung basierend auf Matching-Methode
     const getTargetVariableForLabels = () => {
-        if (isMatchingMethode === "Exaktes Matching") {
-            return isFälleKontrollenGruppenindikator || isZielvariable;
-        } else if (isMatchingMethode === "Propensity Score" && 
-                  (isAlgorithmus === "nearest" || isAlgorithmus === "Optimal Matching")) {
-            return isZielvariable;
+        if (isMatchingMethod === "Exaktes Matching") {
+            return isVariableGroupIndicator || isGroupIndicator;
+        } else if (isMatchingMethod === "Propensity Score" &&
+                  (isAlgorithm === "nearest" || isAlgorithm === "Optimal Matching")) {
+            return isGroupIndicator;
         }
-        return isZielvariable; // Fallback
+        return isGroupIndicator; // Fallback
     };
     
     const targetVariableForLabels = getTargetVariableForLabels();
     const targetValues = useMemo(() => {
-        if (!Array.isArray(isResultData) || !targetVariableForLabels) return [];
+        if (!Array.isArray(isResultDataset) || !targetVariableForLabels) return [];
 
         return [...new Set(
-            isResultData
+            isResultDataset
                 .map((row) => row[targetVariableForLabels])
                 .filter((value) => value !== null && value !== undefined && value !== '')
         )].sort((left, right) => String(left).localeCompare(String(right), undefined, { numeric: true }));
-    }, [isResultData, targetVariableForLabels]);
+    }, [isResultDataset, targetVariableForLabels]);
     
     // Memoize Variablenlisten um endlose Schleifen zu vermeiden
-    const categoricalVariables = useMemo(() => getBinaryVariables(isResultData, isSummaryData, targetVariableForLabels), [isResultData, isSummaryData, targetVariableForLabels]);
-    const numericVariables = useMemo(() => getNumericVariables(isResultData, isSummaryData, targetVariableForLabels), [isResultData, isSummaryData, targetVariableForLabels]);
+    const categoricalVariables = useMemo(() => getBinaryVariables(isResultDataset, isSummaryData, targetVariableForLabels), [isResultDataset, isSummaryData, targetVariableForLabels]);
+    const numericVariables = useMemo(() => getNumericVariables(isResultDataset, isSummaryData, targetVariableForLabels), [isResultDataset, isSummaryData, targetVariableForLabels]);
     
     // Chart selection states
     const [histogramVariable, setHistogramVariable] = useState('');
@@ -424,14 +424,14 @@ function DynamicResults({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontr
 
     // Data initialization from context - only run when data actually changes
     useEffect(() => {
-        if (isResultData && Array.isArray(isResultData) && isResultData.length > 0) {
-            console.log("Using result data from context:", isResultData);
+        if (isResultDataset && Array.isArray(isResultDataset) && isResultDataset.length > 0) {
+            console.log("Using result data from context:", isResultDataset);
             console.log("Kategoriale Variablen:", categoricalVariables);
             console.log("Numerische Variablen:", numericVariables);
-            console.log("Zielvariable:", isZielvariable);
+            console.log("Zielvariable:", isGroupIndicator);
             console.log("Zielvariable für Labels:", targetVariableForLabels);
-            console.log("Erste Zeile der Daten:", isResultData[0]);
-            console.log("Verfügbare Spalten:", Object.keys(isResultData[0]));
+            console.log("Erste Zeile der Daten:", isResultDataset[0]);
+            console.log("Verfügbare Spalten:", Object.keys(isResultDataset[0]));
             
             // Reset alte Variable-States wenn keine Variablen verfügbar
             if (categoricalVariables.length === 0) {
@@ -458,7 +458,7 @@ function DynamicResults({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontr
             // Diagramme benötigen genau zwei beobachtete Gruppenwerte.
             setDisableVarSelect(targetValues.length !== 2);
         }
-    }, [isResultData, isSummaryData, categoricalVariables, numericVariables, targetVariableForLabels, targetValues]);
+    }, [isResultDataset, isSummaryData, categoricalVariables, numericVariables, targetVariableForLabels, targetValues]);
 
     // Update variable selectors when data changes - use separate effect
     useEffect(() => {
@@ -514,12 +514,12 @@ function DynamicResults({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontr
         console.log(`Zielvariable: ${targetVariableForLabels}`);
         
         // Verwende immer Result-Daten für detaillierte Histogramme
-        if (!isResultData || !Array.isArray(isResultData) || isResultData.length === 0) {
+        if (!isResultDataset || !Array.isArray(isResultDataset) || isResultDataset.length === 0) {
             console.log("❌ Keine Result-Daten verfügbar für Histogramm-Generierung");
             return;
         }
         
-        console.log(`✅ Verwende Result-Daten (${isResultData.length} Datensätze)`);
+        console.log(`✅ Verwende Result-Daten (${isResultDataset.length} Datensätze)`);
 
         if (targetValues.length !== 2) {
             console.error('Der Gruppenindikator muss genau zwei Werte enthalten.');
@@ -529,18 +529,18 @@ function DynamicResults({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontr
         const [firstTargetValue, secondTargetValue] = targetValues;
         
         // ========== PRE-MATCHING DATEN (alle Datensätze) ==========
-        console.log(`📊 PRE-MATCHING: Verwende alle ${isResultData.length} Datensätze`);
+        console.log(`📊 PRE-MATCHING: Verwende alle ${isResultDataset.length} Datensätze`);
         
         // Teile Prä-Matching-Daten anhand der beobachteten Gruppenwerte auf.
-        const preDataGroup0 = isResultData.filter(row => row[targetVariableForLabels] == firstTargetValue);
-        const preDataGroup1 = isResultData.filter(row => row[targetVariableForLabels] == secondTargetValue);
+        const preDataGroup0 = isResultDataset.filter(row => row[targetVariableForLabels] == firstTargetValue);
+        const preDataGroup1 = isResultDataset.filter(row => row[targetVariableForLabels] == secondTargetValue);
         
         console.log(`📊 PRE-MATCHING Datenaufteilung:`);
         console.log(`   - Gruppe 1 (${targetVariableForLabels}=${firstTargetValue}): ${preDataGroup0.length} Datensätze`);
         console.log(`   - Gruppe 2 (${targetVariableForLabels}=${secondTargetValue}): ${preDataGroup1.length} Datensätze`);
         
         // ========== POST-MATCHING DATEN (nur Matching weight > 0) ==========
-        const postMatchingData = isResultData.filter(row => row['Matching weight'] > 0);
+        const postMatchingData = isResultDataset.filter(row => row['Matching weight'] > 0);
         console.log(`📊 POST-MATCHING: Verwende ${postMatchingData.length} Datensätze (Matching weight > 0)`);
         
         // Teile Post-Matching-Daten anhand der beobachteten Gruppenwerte auf.
@@ -700,12 +700,12 @@ function DynamicResults({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontr
         console.log(`Zielvariable: ${targetVariableForLabels}`);
         
         // Verwende immer Result-Daten für detaillierte Boxplots (wie bei Histogrammen)
-        if (!isResultData || !Array.isArray(isResultData) || isResultData.length === 0) {
+        if (!isResultDataset || !Array.isArray(isResultDataset) || isResultDataset.length === 0) {
             console.log("❌ Keine Result-Daten verfügbar für Boxplot-Generierung");
             return;
         }
         
-        console.log(`✅ Verwende Result-Daten (${isResultData.length} Datensätze)`);
+        console.log(`✅ Verwende Result-Daten (${isResultDataset.length} Datensätze)`);
 
         if (targetValues.length !== 2) {
             console.error('Der Gruppenindikator muss genau zwei Werte enthalten.');
@@ -713,7 +713,7 @@ function DynamicResults({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontr
         }
         
         // Berechne Boxplot-Daten mit korrekter Pre/Post-Matching Unterscheidung
-        const boxplotData = calculateBoxplotData(isResultData, selectedVariable, targetVariableForLabels, targetValues);
+        const boxplotData = calculateBoxplotData(isResultDataset, selectedVariable, targetVariableForLabels, targetValues);
         
         console.log("📊 Boxplot-Daten berechnet:", boxplotData);
         console.log("📊 Pre-matching boxplots:", boxplotData.pre_matching);

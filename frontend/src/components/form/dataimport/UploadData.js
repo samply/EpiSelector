@@ -24,9 +24,8 @@ import {AlertTitle} from "@mui/lab";
 
 
 export default function UploadData() {
-    const { setDatei, isBeobachtungen, setDateiSpaltenNamen, setVollständigeDatei, isVollständigeDatei, setBeobachtungen, setOnlyBinaryColumns, setWorkflow } = useContext(AppContext);
+    const { setFile, isObservations, setColumnNames, setFullDataset, isFullDataset, setObservations, setOnlyBinaryColumns, setWorkflow } = useContext(AppContext);
 
-    const [file, setFile] = useState('');
     const [array, setArray] = useState([]);
     const [csvImported, setCsvImported] = useState(false);
     const [importFailed, setImportFailed] = useState(false);
@@ -90,16 +89,16 @@ export default function UploadData() {
 
             // Setze hier die Daten in deinen State oder führe andere Aktionen aus
 
-            setDatei(file.name);
-            setDateiSpaltenNamen(headers);
+            setFile(file.name);
+            setColumnNames(headers);
             setOnlyBinaryColumns(headers);
-            setVollständigeDatei(jsonData);
-            setBeobachtungen(rows.length);
+            setFullDataset(jsonData);
+            setObservations(rows.length);
 
             console.log(rows.length);
             console.log("Dateiname:", file.name);
             console.log(headers);
-            console.log(isBeobachtungen);
+            console.log(isObservations);
         };
         reader.readAsText(file);
         setCsvImported(true);
@@ -119,11 +118,11 @@ export default function UploadData() {
     const [isPlaceholder, setPlaceholder] = React.useState(true);
 
     let toFunction = () => {
-        if(isVollständigeDatei==="defaultVollständigedatei"){
+        if(isFullDataset==="defaultFullDataset"){
             return "";
         }
         else{
-            return "/Matching-Methode";
+            return "/matching-method";
         }
 
 
@@ -216,8 +215,8 @@ export default function UploadData() {
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
 
                 <Grid item> <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("Datenquelle");
-                }} to='/Datenquelle'><Button sx={{
+                    setWorkflow("dataSource");
+                }} to='/data-source'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -232,16 +231,16 @@ export default function UploadData() {
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={()=>{setDatei('defaultDatei'); }}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={()=>{setFile('defaultFile'); }}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
 
-                <Link style={{textDecoration: "none"}} onClick={() => {  if (isVollständigeDatei === "defaultVollständigedatei") {
+                <Link style={{textDecoration: "none"}} onClick={() => {  if (isFullDataset === "defaultFullDataset") {
                     setOpen(true);
                     setPlaceholder(false);
                 }else{
-                    visitedSite("matchingmethode");
-                    setWorkflow("Matching-Methode");}
+                    visitedSite("matching-method");
+                    setWorkflow("matchingMethod");}
                 }} to={toFunction()}>
                     <Button sx={{
                         height: "100%",

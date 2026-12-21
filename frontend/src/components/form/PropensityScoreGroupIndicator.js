@@ -13,16 +13,16 @@ import Card from "@mui/material/Card";
 import {CardHeader} from "@mui/material";
 import Grid from '@mui/material/Grid';
 
-function Zielvariable({setZielvariable, isDateiSpaltenNamen, isZielvariable, isMatchingMethode, isOnlyBinaryColumns, setWorkflow}) {
+function PropensityScoreGroupIndicator({setGroupIndicator, isColumnNames, isGroupIndicator, isMatchingMethod, isOnlyBinaryColumns, setWorkflow}) {
 
-    console.log("Spalten: " +isDateiSpaltenNamen);
-    console.log("Spalten: " +isDateiSpaltenNamen.length);
+    console.log("Spalten: " +isColumnNames);
+    console.log("Spalten: " +isColumnNames.length);
     console.log("BinarySpalten: " +isOnlyBinaryColumns);
     console.log("BinarySpalten: " +isOnlyBinaryColumns.length);
-    console.log(isMatchingMethode)
+    console.log(isMatchingMethod)
 
-    function löschen(){
-        setZielvariable('defaultZielvariable');
+    function clearSelection(){
+        setGroupIndicator('defaultGroupIndicator');
     }
 
     return (
@@ -38,8 +38,8 @@ function Zielvariable({setZielvariable, isDateiSpaltenNamen, isZielvariable, isM
                 </Typography>
                 <br/>
                 <VariableRadioList variables={isOnlyBinaryColumns}
-                                   value={isZielvariable}
-                                   onChange={setZielvariable}
+                                   value={isGroupIndicator}
+                                   onChange={setGroupIndicator}
                                    height="100%"
                                    ariaLabel="Gruppenindikator"/>
                 <br/>
@@ -48,8 +48,8 @@ function Zielvariable({setZielvariable, isDateiSpaltenNamen, isZielvariable, isM
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item> <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("Matching-Methode")
-                }} to='/Matching-Methode'><Button sx={{
+                    setWorkflow("matchingMethod")
+                }} to='/matching-method'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -63,12 +63,12 @@ function Zielvariable({setZielvariable, isDateiSpaltenNamen, isZielvariable, isM
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
-                <Link style={{textDecoration: "none"}} to='/Kontrollvariablen' onClick={() => {
-                    visitedSite("kontrollvariablen");
-                    setWorkflow("Kontrollvariablen")
+                <Link style={{textDecoration: "none"}} to='/covariates' onClick={() => {
+                    visitedSite("covariates");
+                    setWorkflow("covariates")
                 }}><Button sx={{
                     height: "100%",
                     width: "auto",
@@ -83,4 +83,4 @@ function Zielvariable({setZielvariable, isDateiSpaltenNamen, isZielvariable, isM
     );
 }
 
-export default Zielvariable;
+export default PropensityScoreGroupIndicator;

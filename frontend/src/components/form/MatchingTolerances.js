@@ -17,22 +17,22 @@ import Grid from '@mui/material/Grid';
 
 
 
-function Matchingtoleranz({setToleranzBereichSet, setMatchingtoleranzChip, setMatchingtoleranz, isAllMatchingvariablen, isMatchingtoleranz, setWorkflow, setToleranzBereich }) {
+function MatchingTolerances({setToleranceRangeSet, setMatchingTolerancesChip, setMatchingTolerances, isAllMatchingVariables, isMatchingTolerances, setWorkflow, setToleranceRange }) {
 
-    console.log("setToleranzBereich", setToleranzBereich);
-    console.log("typeof setToleranzBereich", typeof setToleranzBereich);
+    console.log("setToleranceRange", setToleranceRange);
+    console.log("typeof setToleranceRange", typeof setToleranceRange);
 
 
     let tableArray = [];
     let placeholder=[];
 
-    const [toleranzwert, settoleranzwert] = useState(() => { if(isMatchingtoleranz===""){for( let i =0; i< isAllMatchingvariablen.length; i++){placeholder[i]="0.00 ";} setMatchingtoleranz(placeholder); return placeholder; }else{ return isMatchingtoleranz} });
+    const [toleranceValue, setToleranceValues] = useState(() => { if(isMatchingTolerances===""){for( let i =0; i< isAllMatchingVariables.length; i++){placeholder[i]="0.00 ";} setMatchingTolerances(placeholder); return placeholder; }else{ return isMatchingTolerances} });
 
-    for (let i = 0; i < isAllMatchingvariablen.length; i++) {
+    for (let i = 0; i < isAllMatchingVariables.length; i++) {
             const tempObj = {
                 id: i,
-                ausgewählteVariablen: isAllMatchingvariablen[i].var,
-                toleranzwert: toleranzwert[i],
+                selectedVariable: isAllMatchingVariables[i].var,
+                toleranceValue: toleranceValue[i],
             };
         tableArray.push(tempObj);
     }
@@ -40,8 +40,8 @@ function Matchingtoleranz({setToleranzBereichSet, setMatchingtoleranzChip, setMa
 
     const columns = [
         { field: 'id', headerName: 'ID', width: 0, hide: true},
-        { field: 'ausgewählteVariablen', headerName: 'Ausgewählte Variable', width: 295},
-        { field: 'toleranzwert', headerName: 'Toleranzwert', width: 290,  renderCell: (params) => (
+        { field: 'selectedVariable', headerName: 'Ausgewählte Variable', width: 295},
+        { field: 'toleranceValue', headerName: 'Toleranzwert', width: 290,  renderCell: (params) => (
                 <span>± {params.value}</span>
             ),
             editable: true,
@@ -56,39 +56,39 @@ function Matchingtoleranz({setToleranzBereichSet, setMatchingtoleranzChip, setMa
         let newValue = event.value;
         let newValueId = event.id;
 
-        tableArray[newValueId].toleranzwert=newValue;
-        console.log(tableArray[newValueId].toleranzwert);
+        tableArray[newValueId].toleranceValue=newValue;
+        console.log(tableArray[newValueId].toleranceValue);
 
 
         for (let i = 0; i < tableArray.length; i++) {
-            tmpArray.push(tableArray[i].toleranzwert);
+            tmpArray.push(tableArray[i].toleranceValue);
         }
         console.log(tmpArray);
-        setMatchingtoleranz(tmpArray);
-        setToleranzBereichSet('TRUE');
-        setToleranzBereich(tmpArray);
-        console.log("setToleranzBereich wird gesetzt mit:", tmpArray);
+        setMatchingTolerances(tmpArray);
+        setToleranceRangeSet('TRUE');
+        setToleranceRange(tmpArray);
+        console.log("setToleranceRange wird gesetzt mit:", tmpArray);
 
-        settoleranzwert(tmpArray);
+        setToleranceValues(tmpArray);
         console.log("Finale tmpArray:", tmpArray);
     }
     useEffect(() => {
-        const nonZeroToleranceCount = toleranzwert.filter((value) => {
+        const nonZeroToleranceCount = toleranceValue.filter((value) => {
             const numericValue = Number(typeof value === 'string' ? value.trim() : value );
             return Number.isFinite(numericValue) && numericValue !== 0;
             }).length;
 
-            setMatchingtoleranzChip(`${nonZeroToleranceCount} Toleranzwerte`);
-        }, [toleranzwert, setMatchingtoleranzChip]);
+            setMatchingTolerancesChip(`${nonZeroToleranceCount} Toleranzwerte`);
+        }, [toleranceValue, setMatchingTolerancesChip]);
 
     console.log(tableArray);
 
-    console.log("isMatchingtoleranz" + isMatchingtoleranz);
+    console.log("isMatchingTolerances" + isMatchingTolerances);
 
 
-    function löschen() {
-        setMatchingtoleranz("");
-        setMatchingtoleranzChip("");
+    function clearSelection() {
+        setMatchingTolerances("");
+        setMatchingTolerancesChip("");
     }
 
     return (
@@ -129,8 +129,8 @@ function Matchingtoleranz({setToleranzBereichSet, setMatchingtoleranzChip, setMa
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item>  <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("Matchingvariablen")
-                }} to='/Matchingvariablen'><Button sx={{
+                    setWorkflow("matchingVariables")
+                }} to='/matching-variables'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -144,12 +144,12 @@ function Matchingtoleranz({setToleranzBereichSet, setMatchingtoleranzChip, setMa
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
-                <Link style={{textDecoration: "none"}} to='/FälleKontrollen' onClick={() => {
-                    visitedSite("fällekontrollen");
-                    setWorkflow("VariableFälleKontrolle")
+                <Link style={{textDecoration: "none"}} to='/variable-group-indicator' onClick={() => {
+                    visitedSite("variable-group-indicator");
+                    setWorkflow("variableGroupIndicator")
                 }}><Button sx={{
                     height: "100%",
                     width: "auto",
@@ -164,4 +164,4 @@ function Matchingtoleranz({setToleranzBereichSet, setMatchingtoleranzChip, setMa
     );
 }
 
-export default Matchingtoleranz;
+export default MatchingTolerances;

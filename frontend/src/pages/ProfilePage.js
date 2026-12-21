@@ -476,7 +476,7 @@ function ProfilePage() {
                                                     : selectedProcess.matchingTolerance)
                                         }</Typography>
                                     )}
-                                    {(selectedProcess.ratio && selectedProcess.ratio !== "defaultVerhältnis") && (
+                                    {(selectedProcess.ratio && selectedProcess.ratio !== "defaultRatio") && (
                                         <Typography><strong>Matching-Verhältnis:</strong> 1:{selectedProcess.ratio}</Typography>
                                     )}
                                 </>

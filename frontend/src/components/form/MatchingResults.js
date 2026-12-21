@@ -14,7 +14,7 @@ import Card from "@mui/material/Card";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import Cancel from '@mui/icons-material/Cancel';
 import AppContext from '../../AppContext';
-import { datensatzUmfang } from '../../model/matchingVariableCounts';
+import { calculateMatchingVariableCounts } from '../../model/matchingVariableCounts';
 import Grid from '@mui/material/Grid';
 import IconButton from "@mui/material/IconButton";
 import Alert from "@mui/material/Alert";
@@ -28,40 +28,40 @@ const formatDisplayedResult = (value) =>
     typeof value === 'number' && Number.isFinite(value) ? value.toFixed(2) : value;
 
 
-function MatchingErgebnis() {
-    const { setErgebnisse, setSummaryData: setGlobalSummaryData, setResultData: setGlobalResultData, isDatei, isVollständigeDatei, isAllKontrollvariablen, isKontrollvariablen, isMatchingMethode, isDateiSpaltenNamen, isBeobachtungen, isFälleKontrollenGruppenindikator, isZielvariable, setWorkflow, isErsetzung, isToleranzBereichSet, isVerhältnis, isÜbereinstimmungswert, isToleranzBereich, isAlgorithmus, isScoreMethode, isMatchingtoleranz, isMatchingvariablen, isAllMatchingvariablen } = useContext(AppContext);
+function MatchingResults() {
+    const { setResults, setSummaryData: setGlobalSummaryData, setResultDataset: setGlobalResultData, isFile, isFullDataset, isAllCovariates, isCovariates, isMatchingMethod, isColumnNames, isObservations, isVariableGroupIndicator, isGroupIndicator, setWorkflow, isReplacement, isToleranceRangeSet, isRatio, isCaliper, isToleranceRange, isAlgorithm, isScoreMethod, isMatchingTolerances, isMatchingVariables, isAllMatchingVariables } = useContext(AppContext);
 
     // Transform arrays to comma-separated strings once
-    const allMatchingvariablenString = Array.isArray(isAllMatchingvariablen) ? isAllMatchingvariablen.map(item => {
+    const matchingVariableNamesCsv = Array.isArray(isAllMatchingVariables) ? isAllMatchingVariables.map(item => {
         if (typeof item === 'string') return item;
         return item?.var || item?.variable || item?.name || item?.value || String(item);
-    }).join(', ') : isAllMatchingvariablen;
+    }).join(', ') : isAllMatchingVariables;
 
-    const allKontrollvariablenString = Array.isArray(isAllKontrollvariablen) ? isAllKontrollvariablen.map(item => {
+    const covariateNamesCsv = Array.isArray(isAllCovariates) ? isAllCovariates.map(item => {
         if (typeof item === 'string') return item;
         return item?.var || item?.variable || item?.name || item?.value || String(item);
-    }).join(', ') : isAllKontrollvariablen;
+    }).join(', ') : isAllCovariates;
 
-    console.log("isAllMatchingvariablen:", allMatchingvariablenString);
+    console.log("isAllMatchingVariables:", matchingVariableNamesCsv);
     
     // Debug logging to understand the data structure
-    console.log("DEBUG - isAllMatchingvariablen type:", typeof isAllMatchingvariablen);
-    console.log("DEBUG - isAllMatchingvariablen isArray:", Array.isArray(isAllMatchingvariablen));
-    console.log("DEBUG - isAllMatchingvariablen raw:", isAllMatchingvariablen);
-    if (Array.isArray(isAllMatchingvariablen) && isAllMatchingvariablen.length > 0) {
-        console.log("DEBUG - First item keys:", Object.keys(isAllMatchingvariablen[0]));
-        console.log("DEBUG - First item:", isAllMatchingvariablen[0]);
+    console.log("DEBUG - isAllMatchingVariables type:", typeof isAllMatchingVariables);
+    console.log("DEBUG - isAllMatchingVariables isArray:", Array.isArray(isAllMatchingVariables));
+    console.log("DEBUG - isAllMatchingVariables raw:", isAllMatchingVariables);
+    if (Array.isArray(isAllMatchingVariables) && isAllMatchingVariables.length > 0) {
+        console.log("DEBUG - First item keys:", Object.keys(isAllMatchingVariables[0]));
+        console.log("DEBUG - First item:", isAllMatchingVariables[0]);
     }
-    console.log("DEBUG - isAllKontrollvariablen type:", typeof isAllKontrollvariablen);
-    console.log("DEBUG - isAllKontrollvariablen isArray:", Array.isArray(isAllKontrollvariablen));
-    console.log("DEBUG - isAllKontrollvariablen raw:", isAllKontrollvariablen);
-    if (Array.isArray(isAllKontrollvariablen) && isAllKontrollvariablen.length > 0) {
-        console.log("DEBUG - First Kontroll item keys:", Object.keys(isAllKontrollvariablen[0]));
-        console.log("DEBUG - First Kontroll item:", isAllKontrollvariablen[0]);
+    console.log("DEBUG - isAllCovariates type:", typeof isAllCovariates);
+    console.log("DEBUG - isAllCovariates isArray:", Array.isArray(isAllCovariates));
+    console.log("DEBUG - isAllCovariates raw:", isAllCovariates);
+    if (Array.isArray(isAllCovariates) && isAllCovariates.length > 0) {
+        console.log("DEBUG - First Kontroll item keys:", Object.keys(isAllCovariates[0]));
+        console.log("DEBUG - First Kontroll item:", isAllCovariates[0]);
     }
     
 
-    const [resultData, setResultData] = useState(null);
+    const [resultData, setLocalResultData] = useState(null);
     const [summaryData, setSummaryData] = useState(null);
 
 
@@ -69,48 +69,48 @@ function MatchingErgebnis() {
 
     // Datensatzbeschreibung vor und nach dem Matching, aus den hochgeladenen Daten berechnet (geteilter Helfer,
     // damit der Protokoll-Export dieselben Zahlen zeigt)
-    const { preVariablen, postVariablen } = datensatzUmfang(isDateiSpaltenNamen, isMatchingMethode);
+    const { preMatchingVariableCount, postMatchingVariableCount: postMatchingVariableCountTotal } = calculateMatchingVariableCounts(isColumnNames, isMatchingMethod);
 
     const preMatchingObservationCount = Array.isArray(resultData)
         ? resultData.length
-        : isBeobachtungen;
+        : isObservations;
 
-    const postBeobachtungen = () =>
+    const countMatchedObservations = () =>
         Array.isArray(resultData) ? resultData.filter((row) => row['Matching weight'] > 0).length : 0;
 
-    const postMatchingVariableCount = Array.isArray(resultData) ? postVariablen : 0;
+    const postMatchingVariableCount = Array.isArray(resultData) ? postMatchingVariableCountTotal : 0;
 
 
     useEffect(() => {
         try {
      
 
-            if (isMatchingMethode === "Propensity Score") {
-                console.log("Datei: " + isDatei);
-                console.log("VollständigeDatei:", isVollständigeDatei);
-                console.log("MatchingMethode: " + isMatchingMethode);            
-                console.log("Groupindicator: " + isZielvariable);
-                console.log("All Kontrollvariablen:", allKontrollvariablenString);
-                console.log("Kontrollvariablen:", isKontrollvariablen);
-                console.log("Matchingverhältnis: " + isVerhältnis);
-                console.log("Ersetzung: " + isErsetzung);
-                console.log("Methode für PS-Score: " + isScoreMethode);
-                console.log("Matching Algorithmus: " + isAlgorithmus);
-                console.log("Übereinstimmungswert: " + isÜbereinstimmungswert);
-                console.log("Toleranzwerte:", isMatchingtoleranz);
+            if (isMatchingMethod === "Propensity Score") {
+                console.log("Datei: " + isFile);
+                console.log("VollständigeDatei:", isFullDataset);
+                console.log("MatchingMethode: " + isMatchingMethod);
+                console.log("Groupindicator: " + isGroupIndicator);
+                console.log("All Kontrollvariablen:", covariateNamesCsv);
+                console.log("Kontrollvariablen:", isCovariates);
+                console.log("Matchingverhältnis: " + isRatio);
+                console.log("Ersetzung: " + isReplacement);
+                console.log("Methode für PS-Score: " + isScoreMethod);
+                console.log("Matching Algorithmus: " + isAlgorithm);
+                console.log("Übereinstimmungswert: " + isCaliper);
+                console.log("Toleranzwerte:", isMatchingTolerances);
 
             }
-            else if (isMatchingMethode === "Exaktes Matching") {
-                console.log("Datei: " + isDatei);
-                console.log("VollständigeDatei:", isVollständigeDatei);
-                console.log("MatchingMethode: " + isMatchingMethode);
-                console.log("Groupindicator: " + isFälleKontrollenGruppenindikator);
-                console.log("All Matchingvariablen:", allMatchingvariablenString);
-                console.log("Ersetzung: " + isErsetzung);
-                console.log("Toleranzwerte:", isMatchingtoleranz);
-                console.log("DEBUG - isToleranzBereich in useEffect:", isToleranzBereich);
-                console.log("DEBUG - isToleranzBereichSet in useEffect:", isToleranzBereichSet);
-                console.log("Matchingverhältnis: " + isVerhältnis);
+            else if (isMatchingMethod === "Exaktes Matching") {
+                console.log("Datei: " + isFile);
+                console.log("VollständigeDatei:", isFullDataset);
+                console.log("MatchingMethode: " + isMatchingMethod);
+                console.log("Groupindicator: " + isVariableGroupIndicator);
+                console.log("All Matchingvariablen:", matchingVariableNamesCsv);
+                console.log("Ersetzung: " + isReplacement);
+                console.log("Toleranzwerte:", isMatchingTolerances);
+                console.log("DEBUG - isToleranceRange in useEffect:", isToleranceRange);
+                console.log("DEBUG - isToleranceRangeSet in useEffect:", isToleranceRangeSet);
+                console.log("Matchingverhältnis: " + isRatio);
             }
 
         } catch (error) {
@@ -118,7 +118,7 @@ function MatchingErgebnis() {
             console.log("Fallback: Matching-Konfiguration konnte nicht protokolliert werden");
         }
 
-    }, [isMatchingMethode, isErsetzung, isToleranzBereichSet]);
+    }, [isMatchingMethod, isReplacement, isToleranceRangeSet]);
 
 
 
@@ -128,109 +128,109 @@ function MatchingErgebnis() {
         try {
             console.log("Hier startet receivedResults");
             setIsLoading(true);
-            setResultData(null); // Reset previous data
+            setLocalResultData(null); // Reset previous data
 
            
             var distance = "";
-            var realGroupIndicator = ""
-            var realControlVariables = ""
+            var rGroupIndicator = ""
+            var rControlVariables = ""
             var replace = ""
             var test = ""
-            var realMatchingMethode = ""
-            var realErsetzung = ""
+            var rMatchingMethod = ""
+            var rReplacement = ""
 
             console.log("Vorablog der Ersetzung:")
-            console.log("Algorithmus ist: " + isAlgorithmus)
+            console.log("Algorithmus ist: " + isAlgorithm)
       
             
             
 
 
-            if(isMatchingMethode == "Exaktes Matching") {
+            if(isMatchingMethod == "Exaktes Matching") {
                 distance = "mahalanobis"
-                realGroupIndicator = isFälleKontrollenGruppenindikator
-                realControlVariables = allMatchingvariablenString
-                console.log("isAllMatchingvariablen:", allMatchingvariablenString)
-                realMatchingMethode = "exact"
-                realErsetzung = "FALSE"
+                rGroupIndicator = isVariableGroupIndicator
+                rControlVariables = matchingVariableNamesCsv
+                console.log("isAllMatchingVariables:", matchingVariableNamesCsv)
+                rMatchingMethod = "exact"
+                rReplacement = "FALSE"
             }
-            if(isMatchingMethode == "Propensity Score" && isAlgorithmus == "nearest") {
-                console.log("Fall Propensity Score Matching Nearest Neighbour tritt ein mit Zielvariable: " + isZielvariable)
+            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "nearest") {
+                console.log("Fall Propensity Score Matching Nearest Neighbour tritt ein mit Zielvariable: " + isGroupIndicator)
                 distance = "glm"
-                realGroupIndicator = isZielvariable
-                realControlVariables = allKontrollvariablenString
-                realMatchingMethode = "nearest"
-                realErsetzung = isErsetzung
+                rGroupIndicator = isGroupIndicator
+                rControlVariables = covariateNamesCsv
+                rMatchingMethod = "nearest"
+                rReplacement = isReplacement
             }
-            if(isMatchingMethode == "Propensity Score" && isAlgorithmus == "Optimal Matching") {
+            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "Optimal Matching") {
                 console.log("Fall Optimal-Matching tritt ein")
                 distance = "glm"
-                realGroupIndicator = isZielvariable
-                realControlVariables = allKontrollvariablenString
-                realMatchingMethode = "optimal"
+                rGroupIndicator = isGroupIndicator
+                rControlVariables = covariateNamesCsv
+                rMatchingMethod = "optimal"
             }
       
 
 
 
-            console.log("receivedResults Groupindicator: " + realGroupIndicator)
-            console.log("receivedResults Kontrollvariablen: " + realControlVariables)
-            console.log("receivedResults Matching-Methode: " + isMatchingMethode)
+            console.log("receivedResults Groupindicator: " + rGroupIndicator)
+            console.log("receivedResults Kontrollvariablen: " + rControlVariables)
+            console.log("receivedResults Matching-Methode: " + isMatchingMethod)
             console.log("receivedResults Distanz: " + distance)        
             console.log("receivedResults Mreplace: " + replace)
-            console.log("receivedResults Mratio: " + isVerhältnis)
-            console.log("DEBUG - isToleranzBereich type:", typeof isToleranzBereich)
-            console.log("DEBUG - isToleranzBereich content:", isToleranzBereich)
-            console.log("DEBUG - isMatchingtoleranz type:", typeof isMatchingtoleranz)
-            console.log("DEBUG - isMatchingtoleranz content:", isMatchingtoleranz)
-            console.log("receivedResults Caliper-Variablen: " + isToleranzBereich)
-            console.log("receivedResults Toleranzwerte (alternative): " + isMatchingtoleranz)
+            console.log("receivedResults Mratio: " + isRatio)
+            console.log("DEBUG - isToleranceRange type:", typeof isToleranceRange)
+            console.log("DEBUG - isToleranceRange content:", isToleranceRange)
+            console.log("DEBUG - isMatchingTolerances type:", typeof isMatchingTolerances)
+            console.log("DEBUG - isMatchingTolerances content:", isMatchingTolerances)
+            console.log("receivedResults Caliper-Variablen: " + isToleranceRange)
+            console.log("receivedResults Toleranzwerte (alternative): " + isMatchingTolerances)
             
 
             // Bestimme welche Variablen und Werte tatsächlich Toleranzwerte haben (nicht 0 oder null)
             let caliperVariables = [];
             let caliperValues = [];
             console.log("DEBUG - Filtering Caliper Variables and Values:");
-            console.log("DEBUG - isMatchingtoleranz Array:", isMatchingtoleranz);
-            console.log("DEBUG - isAllMatchingvariablen Array:", isAllMatchingvariablen);
+            console.log("DEBUG - isMatchingTolerances Array:", isMatchingTolerances);
+            console.log("DEBUG - isAllMatchingVariables Array:", isAllMatchingVariables);
 
-            if (isMatchingMethode === "Propensity Score" && isAlgorithmus === "nearest") {
+            if (isMatchingMethod === "Propensity Score" && isAlgorithm === "nearest") {
                 const caliperValue = Number(
-                    typeof isÜbereinstimmungswert === 'string'
-                        ? isÜbereinstimmungswert.trim()
-                        : isÜbereinstimmungswert
+                    typeof isCaliper === 'string'
+                        ? isCaliper.trim()
+                        : isCaliper
                 );
 
                 if (Number.isFinite(caliperValue) && caliperValue > 0) {
                     caliperValues.push(String(caliperValue));
                 }
             } else if (
-                isMatchingMethode === "Exaktes Matching" &&
-                Array.isArray(isMatchingtoleranz) &&
-                Array.isArray(isAllMatchingvariablen)
+                isMatchingMethod === "Exaktes Matching" &&
+                Array.isArray(isMatchingTolerances) &&
+                Array.isArray(isAllMatchingVariables)
             ) {
-                console.log("DEBUG - Both arrays are valid, length:", isMatchingtoleranz.length, isAllMatchingvariablen.length);
+                console.log("DEBUG - Both arrays are valid, length:", isMatchingTolerances.length, isAllMatchingVariables.length);
 
-                for (let i = 0; i < isMatchingtoleranz.length; i++) {
-                    const toleranzwert = isMatchingtoleranz[i];
-                    console.log(`DEBUG - Index ${i}: Toleranzwert = "${toleranzwert}" (type: ${typeof toleranzwert})`);
+                for (let i = 0; i < isMatchingTolerances.length; i++) {
+                    const toleranceValue = isMatchingTolerances[i];
+                    console.log(`DEBUG - Index ${i}: Toleranzwert = "${toleranceValue}" (type: ${typeof toleranceValue})`);
 
                     // Prüfe ob der Toleranzwert gesetzt ist (nicht 0, nicht null, nicht leer)
-                    const isNonZero = toleranzwert &&
-                                     toleranzwert !== "0.00" &&
-                                     toleranzwert !== "0" &&
-                                     toleranzwert !== "" &&
-                                     toleranzwert !== null &&
-                                     parseFloat(toleranzwert) !== 0;
+                    const isNonZero = toleranceValue &&
+                                     toleranceValue !== "0.00" &&
+                                     toleranceValue !== "0" &&
+                                     toleranceValue !== "" &&
+                                     toleranceValue !== null &&
+                                     parseFloat(toleranceValue) !== 0;
 
                     console.log(`DEBUG - Index ${i}: isNonZero = ${isNonZero}`);
 
                     if (isNonZero) {
                         // Sammle sowohl die Variable als auch den Wert
-                        caliperValues.push(toleranzwert);
-                        if (isAllMatchingvariablen[i]) {
-                            const variableName = isAllMatchingvariablen[i].var || isAllMatchingvariablen[i].variable || isAllMatchingvariablen[i].name || String(isAllMatchingvariablen[i]);
-                            console.log(`DEBUG - Adding variable: ${variableName} with value: ${toleranzwert}`);
+                        caliperValues.push(toleranceValue);
+                        if (isAllMatchingVariables[i]) {
+                            const variableName = isAllMatchingVariables[i].var || isAllMatchingVariables[i].variable || isAllMatchingVariables[i].name || String(isAllMatchingVariables[i]);
+                            console.log(`DEBUG - Adding variable: ${variableName} with value: ${toleranceValue}`);
                             caliperVariables.push(variableName);
                         }
                     }
@@ -245,12 +245,12 @@ function MatchingErgebnis() {
             // Parameter als Variablen definieren
             const baseUrl = `${API_BASE_URL}/control_selection/result_data`;
             const params = {
-                groupindicator: realGroupIndicator,
-                controllvariables: realControlVariables,
-                mmethod: realMatchingMethode,
+                groupindicator: rGroupIndicator,
+                controllvariables: rControlVariables,
+                mmethod: rMatchingMethod,
                 mdistance: distance,
-                mreplace: realErsetzung,
-                mratio: isVerhältnis,
+                mreplace: rReplacement,
+                mratio: isRatio,
                 mcaliper: caliperValuesString,
                 mcalipervariables: caliperVariablesString
             };
@@ -272,7 +272,7 @@ function MatchingErgebnis() {
             const fullUrl = `${baseUrl}?${queryString}`;
 
             // Dataset für den Body - jetzt mit verbesserter Typ-Konvertierung
-            const bodyData = isVollständigeDatei
+            const bodyData = isFullDataset
             console.log("Sending dataset with improved type conversion:", bodyData);
 
             // POST-Request mit Fetch API
@@ -291,14 +291,14 @@ function MatchingErgebnis() {
                 })
                 .then(result => {
                     console.log("Antwort vom Server:", result);
-                    setResultData(result);
+                    setLocalResultData(result);
                     setGlobalResultData(result); // Speichere die Result-Daten auch im globalen Context
                     setIsLoading(false);
                 })
                 .catch(error => {
                     console.error("Fehler beim POST-Aufruf:", error);
                     setIsLoading(false);
-                    setResultData(null);
+                    setLocalResultData(null);
                 });
         } catch (error) {
             console.error("Error in receivedResults:", error);
@@ -317,105 +317,105 @@ function MatchingErgebnis() {
 
            
             var distance = "";
-            var realGroupIndicator = ""
-            var realControlVariables = ""
+            var rGroupIndicator = ""
+            var rControlVariables = ""
             var replace = ""
             var test = ""
-            var realMatchingMethode = ""
-            var realErsetzung = ""
+            var rMatchingMethod = ""
+            var rReplacement = ""
 
             console.log("Vorablog der Ersetzung:")
-            console.log("Algorithmus ist: " + isAlgorithmus)
+            console.log("Algorithmus ist: " + isAlgorithm)
       
             
             
 
 
-            if(isMatchingMethode == "Exaktes Matching") {
+            if(isMatchingMethod == "Exaktes Matching") {
                 distance = "mahalanobis"
-                realGroupIndicator = isFälleKontrollenGruppenindikator
-                realControlVariables = allMatchingvariablenString
-                console.log("isAllMatchingvariablen:", allMatchingvariablenString)
-                realMatchingMethode = "exact"
-                realErsetzung = "FALSE"
+                rGroupIndicator = isVariableGroupIndicator
+                rControlVariables = matchingVariableNamesCsv
+                console.log("isAllMatchingVariables:", matchingVariableNamesCsv)
+                rMatchingMethod = "exact"
+                rReplacement = "FALSE"
             }
-            if(isMatchingMethode == "Propensity Score" && isAlgorithmus == "nearest") {
-                console.log("Fall Propensity Score Matching Nearest Neighbour tritt ein mit Zielvariable: " + isZielvariable)
+            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "nearest") {
+                console.log("Fall Propensity Score Matching Nearest Neighbour tritt ein mit Zielvariable: " + isGroupIndicator)
                 distance = "glm"
-                realGroupIndicator = isZielvariable
-                realControlVariables = allKontrollvariablenString
-                realMatchingMethode = "nearest"
-                realErsetzung = isErsetzung
+                rGroupIndicator = isGroupIndicator
+                rControlVariables = covariateNamesCsv
+                rMatchingMethod = "nearest"
+                rReplacement = isReplacement
             }
-            if(isMatchingMethode == "Propensity Score" && isAlgorithmus == "Optimal Matching") {
+            if(isMatchingMethod == "Propensity Score" && isAlgorithm == "Optimal Matching") {
                 console.log("Fall Optimal-Matching tritt ein")
                 distance = "glm"
-                realGroupIndicator = isZielvariable
-                realControlVariables = allKontrollvariablenString
-                realMatchingMethode = "optimal"
+                rGroupIndicator = isGroupIndicator
+                rControlVariables = covariateNamesCsv
+                rMatchingMethod = "optimal"
             }
       
 
 
 
-            console.log("receivedResults Groupindicator: " + realGroupIndicator)
-            console.log("receivedResults Kontrollvariablen: " + realControlVariables)
-            console.log("receivedResults Matching-Methode: " + isMatchingMethode)
+            console.log("receivedResults Groupindicator: " + rGroupIndicator)
+            console.log("receivedResults Kontrollvariablen: " + rControlVariables)
+            console.log("receivedResults Matching-Methode: " + isMatchingMethod)
             console.log("receivedResults Distanz: " + distance)        
             console.log("receivedResults Mreplace: " + replace)
-            console.log("receivedResults Mratio: " + isVerhältnis)
-            console.log("DEBUG - isToleranzBereich type:", typeof isToleranzBereich)
-            console.log("DEBUG - isToleranzBereich content:", isToleranzBereich)
-            console.log("DEBUG - isMatchingtoleranz type:", typeof isMatchingtoleranz)
-            console.log("DEBUG - isMatchingtoleranz content:", isMatchingtoleranz)
-            console.log("receivedResults Caliper-Variablen: " + isToleranzBereich)
-            console.log("receivedResults Toleranzwerte (alternative): " + isMatchingtoleranz)
+            console.log("receivedResults Mratio: " + isRatio)
+            console.log("DEBUG - isToleranceRange type:", typeof isToleranceRange)
+            console.log("DEBUG - isToleranceRange content:", isToleranceRange)
+            console.log("DEBUG - isMatchingTolerances type:", typeof isMatchingTolerances)
+            console.log("DEBUG - isMatchingTolerances content:", isMatchingTolerances)
+            console.log("receivedResults Caliper-Variablen: " + isToleranceRange)
+            console.log("receivedResults Toleranzwerte (alternative): " + isMatchingTolerances)
             
 
             // Bestimme welche Variablen und Werte tatsächlich Toleranzwerte haben (nicht 0 oder null)
             let caliperVariables = [];
             let caliperValues = [];
             console.log("DEBUG - Filtering Caliper Variables and Values:");
-            console.log("DEBUG - isMatchingtoleranz Array:", isMatchingtoleranz);
-            console.log("DEBUG - isAllMatchingvariablen Array:", isAllMatchingvariablen);
+            console.log("DEBUG - isMatchingTolerances Array:", isMatchingTolerances);
+            console.log("DEBUG - isAllMatchingVariables Array:", isAllMatchingVariables);
 
-            if (isMatchingMethode === "Propensity Score" && isAlgorithmus === "nearest") {
+            if (isMatchingMethod === "Propensity Score" && isAlgorithm === "nearest") {
                 const caliperValue = Number(
-                    typeof isÜbereinstimmungswert === 'string'
-                        ? isÜbereinstimmungswert.trim()
-                        : isÜbereinstimmungswert
+                    typeof isCaliper === 'string'
+                        ? isCaliper.trim()
+                        : isCaliper
                 );
 
                 if (Number.isFinite(caliperValue) && caliperValue > 0) {
                     caliperValues.push(String(caliperValue));
                 }
             } else if (
-                isMatchingMethode === "Exaktes Matching" &&
-                Array.isArray(isMatchingtoleranz) &&
-                Array.isArray(isAllMatchingvariablen)
+                isMatchingMethod === "Exaktes Matching" &&
+                Array.isArray(isMatchingTolerances) &&
+                Array.isArray(isAllMatchingVariables)
             ) {
-                console.log("DEBUG - Both arrays are valid, length:", isMatchingtoleranz.length, isAllMatchingvariablen.length);
+                console.log("DEBUG - Both arrays are valid, length:", isMatchingTolerances.length, isAllMatchingVariables.length);
 
-                for (let i = 0; i < isMatchingtoleranz.length; i++) {
-                    const toleranzwert = isMatchingtoleranz[i];
-                    console.log(`DEBUG - Index ${i}: Toleranzwert = "${toleranzwert}" (type: ${typeof toleranzwert})`);
+                for (let i = 0; i < isMatchingTolerances.length; i++) {
+                    const toleranceValue = isMatchingTolerances[i];
+                    console.log(`DEBUG - Index ${i}: Toleranzwert = "${toleranceValue}" (type: ${typeof toleranceValue})`);
 
                     // Prüfe ob der Toleranzwert gesetzt ist (nicht 0, nicht null, nicht leer)
-                    const isNonZero = toleranzwert &&
-                                     toleranzwert !== "0.00" &&
-                                     toleranzwert !== "0" &&
-                                     toleranzwert !== "" &&
-                                     toleranzwert !== null &&
-                                     parseFloat(toleranzwert) !== 0;
+                    const isNonZero = toleranceValue &&
+                                     toleranceValue !== "0.00" &&
+                                     toleranceValue !== "0" &&
+                                     toleranceValue !== "" &&
+                                     toleranceValue !== null &&
+                                     parseFloat(toleranceValue) !== 0;
 
                     console.log(`DEBUG - Index ${i}: isNonZero = ${isNonZero}`);
 
                     if (isNonZero) {
                         // Sammle sowohl die Variable als auch den Wert
-                        caliperValues.push(toleranzwert);
-                        if (isAllMatchingvariablen[i]) {
-                            const variableName = isAllMatchingvariablen[i].var || isAllMatchingvariablen[i].variable || isAllMatchingvariablen[i].name || String(isAllMatchingvariablen[i]);
-                            console.log(`DEBUG - Adding variable: ${variableName} with value: ${toleranzwert}`);
+                        caliperValues.push(toleranceValue);
+                        if (isAllMatchingVariables[i]) {
+                            const variableName = isAllMatchingVariables[i].var || isAllMatchingVariables[i].variable || isAllMatchingVariables[i].name || String(isAllMatchingVariables[i]);
+                            console.log(`DEBUG - Adding variable: ${variableName} with value: ${toleranceValue}`);
                             caliperVariables.push(variableName);
                         }
                     }
@@ -430,12 +430,12 @@ function MatchingErgebnis() {
             // Parameter als Variablen definieren
             const baseUrl = `${API_BASE_URL}/control_selection/summary`;
             const params = {
-                groupindicator: realGroupIndicator,
-                controllvariables: realControlVariables,
-                mmethod: realMatchingMethode,
+                groupindicator: rGroupIndicator,
+                controllvariables: rControlVariables,
+                mmethod: rMatchingMethod,
                 mdistance: distance,
-                mreplace: realErsetzung,
-                mratio: isVerhältnis,
+                mreplace: rReplacement,
+                mratio: isRatio,
                 mcaliper: caliperValuesString,
                 mcalipervariables: caliperVariablesString,
                 balanceThreshold: BALANCE_THRESHOLD
@@ -459,7 +459,7 @@ function MatchingErgebnis() {
             const fullUrl = `${baseUrl}?${queryString}`;
 
             // Dataset für den Body - jetzt mit verbesserter Typ-Konvertierung
-            const bodyData = isVollständigeDatei
+            const bodyData = isFullDataset
             console.log("Sending dataset with improved type conversion:", bodyData);
 
             // POST-Request mit Fetch API
@@ -479,7 +479,7 @@ function MatchingErgebnis() {
                 .then(result => {
                     console.log("Antwort vom Server - Summary:", result);
                     setSummaryData(result);
-                    setErgebnisse(result); // Speichere auch die Summary-Daten im AppContext für Dataexport
+                    setResults(result); // Speichere auch die Summary-Daten im AppContext für DataExport
                     setGlobalSummaryData(result); // Speichere Summary-Daten auch im globalen Context
                     setIsLoading(false);
                 })
@@ -516,10 +516,10 @@ function MatchingErgebnis() {
     }, []); // Empty dependency array means this runs only once on mount
 
     let backFunction = () => {
-        if (isMatchingMethode === "Exaktes Matching") {
-            return "/Matching-Verhältnis";
+        if (isMatchingMethod === "Exaktes Matching") {
+            return "/matching-ratio";
         } else {
-            return "/ÜbereinstimmungPropensityScore";
+            return "/propensity-score-caliper";
         }
     };
 
@@ -527,7 +527,7 @@ function MatchingErgebnis() {
     const [isPlaceholder, setPlaceholder] = React.useState(true);
 
     const noMatches = () => {
-        if (isMatchingMethode === "Exaktes Matching" && isToleranzBereichSet === "FALSE") {
+        if (isMatchingMethod === "Exaktes Matching" && isToleranceRangeSet === "FALSE") {
             return <div>
                 <Alert style={{ maxWidth: "82%", marginLeft: "7%", backgroundColor: '#fdeded' }} action={
                     <IconButton
@@ -548,8 +548,8 @@ function MatchingErgebnis() {
         }
     }
 
-    const columnHeader0 = isZielvariable === 'defaultZielvariable' ? `${isFälleKontrollenGruppenindikator}=0` : `${isZielvariable}=0`;
-    const columnHeader1 = isZielvariable === 'defaultZielvariable' ? `${isFälleKontrollenGruppenindikator}=1` : `${isZielvariable}=1`;
+    const columnHeader0 = isGroupIndicator === 'defaultGroupIndicator' ? `${isVariableGroupIndicator}=0` : `${isGroupIndicator}=0`;
+    const columnHeader1 = isGroupIndicator === 'defaultGroupIndicator' ? `${isVariableGroupIndicator}=1` : `${isGroupIndicator}=1`;
     const resultTableNeedsScroll = Array.isArray(summaryData) && summaryData.length > 6;
 
 
@@ -568,8 +568,8 @@ function MatchingErgebnis() {
 
                     <Typography style={{ fontSize: "10px", fontWeight: "bold", float: "right" }}>
 
-                        Prä-Matching: {preVariablen} Variablen, {preMatchingObservationCount} Beobachtungen <br />
-                        Post-Matching: {postMatchingVariableCount} Variablen, {postBeobachtungen()} Beobachtungen
+                        Prä-Matching: {preMatchingVariableCount} Variablen, {preMatchingObservationCount} Beobachtungen <br />
+                        Post-Matching: {postMatchingVariableCount} Variablen, {countMatchedObservations()} Beobachtungen
                     </Typography>
                 </div>
 
@@ -718,10 +718,10 @@ function MatchingErgebnis() {
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float: 'right', bottom: 0, gap: '2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item> <Link style={{ textDecoration: "none" }} onClick={() => {
-                    if (isMatchingMethode === "Exaktes Matching") {
-                        setWorkflow("MatchingVerhältnis");
+                    if (isMatchingMethod === "Exaktes Matching") {
+                        setWorkflow("matchingRatio");
                     } else {
-                        setWorkflow("Kontrollvariablen")
+                        setWorkflow("covariates")
                     }
                 }} to={backFunction()}><Button sx={{
                     height: "100%",
@@ -740,9 +740,9 @@ function MatchingErgebnis() {
                 }} variant="outlined"><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
-                    <Link style={{ textDecoration: "none" }} to='/Dataexport' onClick={() => {
-                        visitedSite("datenexport");
-                        setWorkflow("Datenexport")
+                    <Link style={{ textDecoration: "none" }} to='/data-export' onClick={() => {
+                        visitedSite("data-export");
+                        setWorkflow("dataExport")
                     }}><Button sx={{
                         height: "100%",
                         width: "auto",
@@ -757,4 +757,4 @@ function MatchingErgebnis() {
     );
 }
 
-export default MatchingErgebnis;
+export default MatchingResults;

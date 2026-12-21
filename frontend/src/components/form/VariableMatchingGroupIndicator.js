@@ -15,7 +15,7 @@ import VariableRadioList from './VariableRadioList';
 import Grid from '@mui/material/Grid';
 
 
-function FälleKontrollen({ setFälleKontrollenGruppenIndikator, setFKChip, isAllMatchingvariablen, isFälleKontrollenGruppenindikator,setFälleKontrollenGruppenindikator, isDateiSpaltenNamen, setWorkflow }) {
+function VariableMatchingGroupIndicator({ setVariableGroupIndicator, setGroupIndicatorChip, isAllMatchingVariables, isVariableGroupIndicator, isColumnNames, setWorkflow }) {
 
     let tmpFallID = [];
     let gruppenindikatorToggle = true;
@@ -29,7 +29,7 @@ function FälleKontrollen({ setFälleKontrollenGruppenIndikator, setFKChip, isAl
           { field: 'variable', headerName: 'Variable', width: 255},
           { field: 'gruppenindikator', headerName: 'Gruppenindikator', width: 165,  renderCell: () => (
                   <div>
-                      <Checkbox id="checkboxgruppenindikator" onChange={selectGruppenindikator}/>
+                      <Checkbox id="checkboxgruppenindikator" onChange={selectGroupIndicator}/>
                   </div>
               ),},
           { field: 'fallID', headerName: 'Fall-ID',     headerClassName: 'super-app-theme--header', width: 165, renderCell: () => (
@@ -42,17 +42,17 @@ function FälleKontrollen({ setFälleKontrollenGruppenIndikator, setFKChip, isAl
 
     let filteredArray;
 
-    if (isAllMatchingvariablen && isAllMatchingvariablen.length > 0) {
-        // Wenn isAllMatchingvariablen befüllt ist, filtere die Elemente
-        filteredArray = isDateiSpaltenNamen.filter(value => !isAllMatchingvariablen.some(obj => obj.var === value));
+    if (isAllMatchingVariables && isAllMatchingVariables.length > 0) {
+        // Wenn isAllMatchingVariables befüllt ist, filtere die Elemente
+        filteredArray = isColumnNames.filter(value => !isAllMatchingVariables.some(obj => obj.var === value));
     } else {
-        // Wenn isAllMatchingvariablen nicht befüllt ist, zeige alle Elemente an
-        filteredArray = isDateiSpaltenNamen.slice();     }    console.log('filteredArray' + filteredArray);
+        // Wenn isAllMatchingVariables nicht befüllt ist, zeige alle Elemente an
+        filteredArray = isColumnNames.slice();     }    console.log('filteredArray' + filteredArray);
 
 
-    const selectGruppenindikator = (variable) => {
-        setFälleKontrollenGruppenIndikator(variable);
-        setFKChip("Gruppenindikator: " + variable);
+    const selectGroupIndicator = (variable) => {
+        setVariableGroupIndicator(variable);
+        setGroupIndicatorChip("Gruppenindikator: " + variable);
     };
 
 
@@ -74,8 +74,8 @@ function FälleKontrollen({ setFälleKontrollenGruppenIndikator, setFKChip, isAl
 
                 <br/>
                 <VariableRadioList variables={filteredArray}
-                                   value={isFälleKontrollenGruppenindikator}
-                                   onChange={selectGruppenindikator}
+                                   value={isVariableGroupIndicator}
+                                   onChange={selectGroupIndicator}
                                    height="86%"
                                    ariaLabel="Gruppenindikator"/>
 
@@ -85,8 +85,8 @@ function FälleKontrollen({ setFälleKontrollenGruppenIndikator, setFKChip, isAl
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item> <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("Matchingtoleranz")
-                }} to='/Matchingtoleranz'><Button sx={{
+                    setWorkflow("matchingTolerances")
+                }} to='/matching-tolerances'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -100,12 +100,12 @@ function FälleKontrollen({ setFälleKontrollenGruppenIndikator, setFKChip, isAl
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={()=>{ setFKChip(' ');}}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={()=>{ setGroupIndicatorChip(' ');}}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
-                <Link style={{textDecoration: "none"}} to='/Matching-Verhältnis' onClick={() => {
-                    visitedSite("matchingverhältnis");
-                    setWorkflow("MatchingVerhältnis")
+                <Link style={{textDecoration: "none"}} to='/matching-ratio' onClick={() => {
+                    visitedSite("matching-ratio");
+                    setWorkflow("matchingRatio")
                 }}><Button sx={{
                     height: "100%",
                     width: "auto",
@@ -121,4 +121,4 @@ function FälleKontrollen({ setFälleKontrollenGruppenIndikator, setFKChip, isAl
     );
 }
 
-export default FälleKontrollen;
+export default VariableMatchingGroupIndicator;

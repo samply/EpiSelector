@@ -17,17 +17,17 @@ import CardActions from "@mui/material/CardActions";
 import Grid from '@mui/material/Grid';
 
 
-function Datenquelle({setDatenquelle, isDatenquelle, setWorkflow}) {
+function DataSource({setDataSource, isDataSource, setWorkflow}) {
 
     const [isActiveDRE, setIsActiveDRE] = useState(false);
-    const [isActiveGeraet, setIsActiveGeraet] = useState(false);
+    const [isLocalSourceSelected, setIsLocalSourceSelected] = useState(false);
 
     const [isAuswahl, setAuswahl] = useState('');
 
-    function handleClickOptionGeraet(){
-        if(!isActiveGeraet ){
-            setIsActiveGeraet(true);
-            setDatenquelle("Local");
+    function selectLocalSource(){
+        if(!isLocalSourceSelected ){
+            setIsLocalSourceSelected(true);
+            setDataSource("Local");
             setIsActiveDRE(false);
         }
     }
@@ -35,14 +35,14 @@ function Datenquelle({setDatenquelle, isDatenquelle, setWorkflow}) {
     function handleClickOptionDRE () {
         if(!isActiveDRE){
         setIsActiveDRE(true);
-        setDatenquelle("DRE");}
-        setIsActiveGeraet(false);
+        setDataSource("DRE");}
+        setIsLocalSourceSelected(false);
     }
 
-    function löschen(){
-        setDatenquelle('defaultQuelle');
+    function clearSelection(){
+        setDataSource('defaultDataSource');
         setIsActiveDRE(false);
-        setIsActiveGeraet(false);
+        setIsLocalSourceSelected(false);
     }
 
     return (
@@ -66,11 +66,11 @@ function Datenquelle({setDatenquelle, isDatenquelle, setWorkflow}) {
                         paddingBottom:"14%"
                     }}>
                         <FormGroup style={{display:"flex", flexFlow:"row", justifyContent:"space-evenly", gap:"100px"}}>
-                        <Box onClick={handleClickOptionGeraet}
+                        <Box onClick={selectLocalSource}
                              title="Laden Sie Ihre Daten von Ihrem lokalen Rechner hoch."
                              style={{
-                                backgroundColor: isActiveGeraet || isDatenquelle==="Local" ? "#1d4189":'#E8E9EB',
-                                color: isActiveGeraet || isDatenquelle==="Local" ? "white":"#666666",
+                                backgroundColor: isLocalSourceSelected || isDataSource==="Local" ? "#1d4189":'#E8E9EB',
+                                color: isLocalSourceSelected || isDataSource==="Local" ? "white":"#666666",
                                 fontSize:"large",
                                 display: "flex",
                                 width: "15rem",
@@ -78,13 +78,13 @@ function Datenquelle({setDatenquelle, isDatenquelle, setWorkflow}) {
                                 alignItems:"center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActiveGeraet || isDatenquelle==="Local" ?"#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isLocalSourceSelected || isDataSource==="Local" ?"#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                         > Lokal
                         </Box>
                             <Box style={{
-                                backgroundColor: isActiveDRE || isDatenquelle === "DRE" ? "#1d4189" : '#E8E9EB',
-                                color: isActiveDRE || isDatenquelle === "DRE" ? "white" : "#666666",
+                                backgroundColor: isActiveDRE || isDataSource === "DRE" ? "#1d4189" : '#E8E9EB',
+                                color: isActiveDRE || isDataSource === "DRE" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "15rem",
@@ -92,9 +92,9 @@ function Datenquelle({setDatenquelle, isDatenquelle, setWorkflow}) {
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActiveDRE || isDatenquelle === "DRE" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
-                                pointerEvents: isActiveDRE || isDatenquelle === "DRE" ? "auto" : "none",
-                                opacity: isActiveDRE || isDatenquelle === "DRE" ? 1 : 0.5,
+                                boxShadow: isActiveDRE || isDataSource === "DRE" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                pointerEvents: isActiveDRE || isDataSource === "DRE" ? "auto" : "none",
+                                opacity: isActiveDRE || isDataSource === "DRE" ? 1 : 0.5,
                             }}
                         >
                             Externe Quelle
@@ -106,13 +106,13 @@ function Datenquelle({setDatenquelle, isDatenquelle, setWorkflow}) {
 
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item>
-                    <Link style={{textDecoration: "none"}} to='/Startseite' onClick={()=>{setWorkflow("Startseite");}}><Button sx={{height:"100%", width:"auto", borderColor:"#1d4189","&:hover": { backgroundColor: "white", borderColor:"#1d4189" }, color:"#1d4189"}} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
+                    <Link style={{textDecoration: "none"}} to='/home' onClick={()=>{setWorkflow("home");}}><Button sx={{height:"100%", width:"auto", borderColor:"#1d4189","&:hover": { backgroundColor: "white", borderColor:"#1d4189" }, color:"#1d4189"}} variant="outlined"><ArrowBackIcon/>Zurück</Button></Link>
                 </Grid>
                 {/*<Grid item>
-                    <Button sx={{width:"auto", borderColor:"#B11B18", color:"#B11B18","&:hover": {backgroundColor: "white", borderColor:"#B11B18" }}} variant="outlined"onClick={löschen}> <DeleteIcon/>Löschen</Button>
+                    <Button sx={{width:"auto", borderColor:"#B11B18", color:"#B11B18","&:hover": {backgroundColor: "white", borderColor:"#B11B18" }}} variant="outlined"onClick={clearSelection}> <DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
-                    <Link style={{textDecoration: "none"}} to='/Datei-hochladen' onClick={()=>{visitedSite("dateihochladen"); setWorkflow("Datei-hochladen");}}><Button sx={{height:"100%", width:"auto", color:"white", border:"none",backgroundColor:"#1d4189", "&:hover": { backgroundColor: "#1d4189" }}} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
+                    <Link style={{textDecoration: "none"}} to='/upload-data' onClick={()=>{visitedSite("upload-data"); setWorkflow("uploadData");}}><Button sx={{height:"100%", width:"auto", color:"white", border:"none",backgroundColor:"#1d4189", "&:hover": { backgroundColor: "#1d4189" }}} variant="filled">Weiter <ArrowForwardIcon/></Button></Link>
                 </Grid>
             </Grid>
         </Card>
@@ -120,4 +120,4 @@ function Datenquelle({setDatenquelle, isDatenquelle, setWorkflow}) {
 
 }
 
-export default Datenquelle;
+export default DataSource;

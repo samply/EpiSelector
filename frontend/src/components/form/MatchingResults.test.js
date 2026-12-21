@@ -1,45 +1,45 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AppContext from '../../AppContext';
-import MatchingErgebnis from './MatchingResults';
+import MatchingResults from './MatchingResults';
 
 const noop = jest.fn();
 
 function renderMatchingResult(overrides = {}) {
     const context = {
-        setErgebnisse: noop,
+        setResults: noop,
         setSummaryData: noop,
-        setResultData: noop,
-        isDatei: 'data.csv',
-        isVollständigeDatei: {
+        setResultDataset: noop,
+        isFile: 'data.csv',
+        isFullDataset: {
             BPMeds: [0, 1],
             age: [40, 50]
         },
-        isAllKontrollvariablen: [{ var: 'age' }],
-        isKontrollvariablen: 'age',
-        isMatchingMethode: 'Propensity Score',
-        isDateiSpaltenNamen: ['BPMeds', 'age'],
-        isBeobachtungen: 2,
-        isFälleKontrollenGruppenindikator: '',
-        isZielvariable: 'BPMeds',
+        isAllCovariates: [{ var: 'age' }],
+        isCovariates: 'age',
+        isMatchingMethod: 'Propensity Score',
+        isColumnNames: ['BPMeds', 'age'],
+        isObservations: 2,
+        isVariableGroupIndicator: '',
+        isGroupIndicator: 'BPMeds',
         setWorkflow: noop,
-        isErsetzung: 'FALSE',
-        isToleranzBereichSet: 'FALSE',
-        isVerhältnis: '1',
-        isÜbereinstimmungswert: '0.2',
-        isToleranzBereich: '',
-        isAlgorithmus: 'nearest',
-        isScoreMethode: 'glm',
-        isMatchingtoleranz: [],
-        isMatchingvariablen: [],
-        isAllMatchingvariablen: [],
+        isReplacement: 'FALSE',
+        isToleranceRangeSet: 'FALSE',
+        isRatio: '1',
+        isCaliper: '0.2',
+        isToleranceRange: '',
+        isAlgorithm: 'nearest',
+        isScoreMethod: 'glm',
+        isMatchingTolerances: [],
+        isMatchingVariables: [],
+        isAllMatchingVariables: [],
         ...overrides
     };
 
     return render(
         <MemoryRouter>
             <AppContext.Provider value={context}>
-                <MatchingErgebnis />
+                <MatchingResults />
             </AppContext.Provider>
         </MemoryRouter>
     );
@@ -77,10 +77,10 @@ describe('matching caliper requests', () => {
 
     test('keeps named per-variable tolerances for exact matching', () => {
         renderMatchingResult({
-            isMatchingMethode: 'Exaktes Matching',
-            isFälleKontrollenGruppenindikator: 'BPMeds',
-            isAllMatchingvariablen: [{ var: 'age' }, { var: 'BMI' }],
-            isMatchingtoleranz: ['0', '0.5']
+            isMatchingMethod: 'Exaktes Matching',
+            isVariableGroupIndicator: 'BPMeds',
+            isAllMatchingVariables: [{ var: 'age' }, { var: 'BMI' }],
+            isMatchingTolerances: ['0', '0.5']
         });
 
         const requests = global.fetch.mock.calls.map(([url]) => new URL(url, 'http://localhost'));
@@ -92,7 +92,7 @@ describe('matching caliper requests', () => {
     });
 
     test('does not send a caliper for optimal matching', () => {
-        renderMatchingResult({ isAlgorithmus: 'Optimal Matching' });
+        renderMatchingResult({ isAlgorithm: 'Optimal Matching' });
 
         const requests = global.fetch.mock.calls.map(([url]) => new URL(url, 'http://localhost'));
         for (const request of requests) {

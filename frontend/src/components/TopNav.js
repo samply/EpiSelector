@@ -9,7 +9,7 @@ import AppContext from '../AppContext';
 import LoginDialog from './auth/LoginDialog';
 
 
-function TopNav({setWorkflow, setDatenquelle, setDatei, setMatchingMethode, setZielvariable, setKontrollvariablen, setVerhältnis, setScoreMethode, setAlgorithmus,setErsetzung, setÜbereinstimmungswert}) {
+function TopNav({setWorkflow, setDataSource, setFile, setMatchingMethod, setGroupIndicator, setCovariates, setRatio, setScoreMethod, setAlgorithm,setReplacement, setCaliper}) {
     const [loginDialogOpen, setLoginDialogOpen] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
     const { currentUser, logout, isAuthenticated } = useAuth();
@@ -26,31 +26,31 @@ function TopNav({setWorkflow, setDatenquelle, setDatei, setMatchingMethode, setZ
     const deleteAllData = () => {
         // Verwende Props falls verfügbar, ansonsten AppContext
         const setters = {
-            setDatenquelle: setDatenquelle || appContext?.setDatenquelle,
-            setDatei: setDatei || appContext?.setDatei,
-            setMatchingMethode: setMatchingMethode || appContext?.setMatchingMethode,
-            setZielvariable: setZielvariable || appContext?.setZielvariable,
-            setKontrollvariablen: setKontrollvariablen || appContext?.setKontrollvariablen,
-            setVerhältnis: setVerhältnis || appContext?.setVerhältnis,
-            setScoreMethode: setScoreMethode || appContext?.setScoreMethode,
-            setAlgorithmus: setAlgorithmus || appContext?.setAlgorithmus,
-            setErsetzung: setErsetzung || appContext?.setErsetzung,
-            setÜbereinstimmungswert: setÜbereinstimmungswert || appContext?.setÜbereinstimmungswert,
+            setDataSource: setDataSource || appContext?.setDataSource,
+            setFile: setFile || appContext?.setFile,
+            setMatchingMethod: setMatchingMethod || appContext?.setMatchingMethod,
+            setGroupIndicator: setGroupIndicator || appContext?.setGroupIndicator,
+            setCovariates: setCovariates || appContext?.setCovariates,
+            setRatio: setRatio || appContext?.setRatio,
+            setScoreMethod: setScoreMethod || appContext?.setScoreMethod,
+            setAlgorithm: setAlgorithm || appContext?.setAlgorithm,
+            setReplacement: setReplacement || appContext?.setReplacement,
+            setCaliper: setCaliper || appContext?.setCaliper,
             setWorkflow: setWorkflow || appContext?.setWorkflow
         };
 
         // Nur aufrufen wenn verfügbar
-        if (setters.setDatenquelle) setters.setDatenquelle("defaultQuelle");
-        if (setters.setDatei) setters.setDatei("defaultDatei");
-        if (setters.setMatchingMethode) setters.setMatchingMethode("defaultMethode");
-        if (setters.setZielvariable) setters.setZielvariable("defaultZielvariable");
-        if (setters.setKontrollvariablen) setters.setKontrollvariablen("defaultKontrollvariablen");
-        if (setters.setVerhältnis) setters.setVerhältnis("defaultVerhältnis");
-        if (setters.setScoreMethode) setters.setScoreMethode("defaultScoreMethode");
-        if (setters.setAlgorithmus) setters.setAlgorithmus("defaultAlgo");
-        if (setters.setErsetzung) setters.setErsetzung("defaultErsetz");
-        if (setters.setÜbereinstimmungswert) setters.setÜbereinstimmungswert("defaultÜbereinstimmungswert");
-        if (setters.setWorkflow) setters.setWorkflow("Startseite");
+        if (setters.setDataSource) setters.setDataSource("defaultDataSource");
+        if (setters.setFile) setters.setFile("defaultFile");
+        if (setters.setMatchingMethod) setters.setMatchingMethod("defaultMatchingMethod");
+        if (setters.setGroupIndicator) setters.setGroupIndicator("defaultGroupIndicator");
+        if (setters.setCovariates) setters.setCovariates("defaultCovariates");
+        if (setters.setRatio) setters.setRatio("defaultRatio");
+        if (setters.setScoreMethod) setters.setScoreMethod("defaultScoreMethod");
+        if (setters.setAlgorithm) setters.setAlgorithm("defaultAlgorithm");
+        if (setters.setReplacement) setters.setReplacement("defaultReplacement");
+        if (setters.setCaliper) setters.setCaliper("defaultCaliper");
+        if (setters.setWorkflow) setters.setWorkflow("home");
     };
 
     const handleMenuOpen = (event) => {
@@ -75,7 +75,7 @@ function TopNav({setWorkflow, setDatenquelle, setDatei, setMatchingMethode, setZ
     return (
         <div className="TopNav" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="h5" sx={{ paddingTop:"1%", paddingBottom:"0.5%", paddingLeft:"2%"}}>
-                <Link to='/Startseite' onClick={deleteAllData} style={linkStyle}>EpiSelector</Link>
+                <Link to='/home' onClick={deleteAllData} style={linkStyle}>EpiSelector</Link>
             </Typography>
             
             <Box sx={{ paddingRight: "2%", display: 'flex', alignItems: 'center', gap: 1 }}>

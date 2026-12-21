@@ -17,50 +17,50 @@ import Grid from '@mui/material/Grid';
 // let ip_django = "127.0.0.1:8000";
 
 
-function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvariable, isAllKontrollvariablen, isScoreMethode, isMatchingMethode, isVollständigeDatei, isVerhältnis, setÜbereinstimmungswert, isÜbereinstimmungswert, setWorkflow, setErsetzungToResult }) {
+function PropensityScoreCaliper({ isAlgorithm, isReplacement, isGroupIndicator, isAllCovariates, isScoreMethod, isMatchingMethod, isFullDataset, isRatio, setCaliper, isCaliper, setWorkflow, setReplacementToResult }) {
 
-    const [isWert, setWert] = useState(0);
-    const [value, setValue] = useState(() => { if (isÜbereinstimmungswert !== "defaultÜbereinstimmungswert") { return isÜbereinstimmungswert } else { return '' } });
+    const [caliperInput, setCaliperInput] = useState(0);
+    const [value, setValue] = useState(() => { if (isCaliper !== "defaultCaliper") { return isCaliper } else { return '' } });
 
    /* let sendVariablesToBackend = () => {
         console.log("Log über Fertig-Button");
-        console.log(isAlgorithmus);
-        console.log(isErsetzung);
-        console.log(isZielvariable);
-        console.log(isAllKontrollvariablen);
-        console.log(isScoreMethode);
-        console.log(isMatchingMethode);
-        console.log(isVollständigeDatei);
-        console.log(isVerhältnis);
+        console.log(isAlgorithm);
+        console.log(isReplacement);
+        console.log(isGroupIndicator);
+        console.log(isAllCovariates);
+        console.log(isScoreMethod);
+        console.log(isMatchingMethod);
+        console.log(isFullDataset);
+        console.log(isRatio);
 
         let selectedVariables = [];
-        selectedVariables.push(isVollständigeDatei);
-        selectedVariables.push(isMatchingMethode);
-        selectedVariables.push(isAlgorithmus);
-        selectedVariables.push(isErsetzung);
-        selectedVariables.push(isAllKontrollvariablen);
-        selectedVariables.push(isScoreMethode);
-        selectedVariables.push(isZielvariable);
-        selectedVariables.push(isÜbereinstimmungswert);
-        selectedVariables.push(isVerhältnis);
+        selectedVariables.push(isFullDataset);
+        selectedVariables.push(isMatchingMethod);
+        selectedVariables.push(isAlgorithm);
+        selectedVariables.push(isReplacement);
+        selectedVariables.push(isAllCovariates);
+        selectedVariables.push(isScoreMethod);
+        selectedVariables.push(isGroupIndicator);
+        selectedVariables.push(isCaliper);
+        selectedVariables.push(isRatio);
 
         var temp_string = "["
-        for (var i = 0; i <= isAllKontrollvariablen.length - 2; i++) {
-            console.log(isAllKontrollvariablen[i])
-            console.log(isAllKontrollvariablen[i].var)
-            temp_string += isAllKontrollvariablen[i].var + ","
+        for (var i = 0; i <= isAllCovariates.length - 2; i++) {
+            console.log(isAllCovariates[i])
+            console.log(isAllCovariates[i].var)
+            temp_string += isAllCovariates[i].var + ","
         }
-        temp_string += isAllKontrollvariablen[isAllKontrollvariablen.length - 1].var
+        temp_string += isAllCovariates[isAllCovariates.length - 1].var
         temp_string += "]"
 
         var param = {
-            groupindicator: isZielvariable,
+            groupindicator: isGroupIndicator,
             controllvariables: temp_string,
-            mmethod: isAlgorithmus,
+            mmethod: isAlgorithm,
             mdistance: "glm",
-            mreplace: isErsetzung,
-            mratio: isVerhältnis,
-            mcaliper: isÜbereinstimmungswert,
+            mreplace: isReplacement,
+            mratio: isRatio,
+            mcaliper: isCaliper,
         };
 
         console.log("selectedVariables to Backend:" +selectedVariables);
@@ -77,7 +77,7 @@ function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvar
                   'Accept': 'application/json',
                   'Content-Type': 'application/json'
               },
-              body: JSON.stringify(isVollständigeDatei)
+              body: JSON.stringify(isFullDataset)
           })
               .then((response) => response.json())
               .then((data) => {
@@ -88,23 +88,23 @@ function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvar
               });
     }*/
 
-    function löschen() {
-        setÜbereinstimmungswert('defaultÜbereinstimmungswert');
-        setWert(0);
+    function clearSelection() {
+        setCaliper('defaultCaliper');
+        setCaliperInput(0);
         setValue('');
     }
 
     // global.aktuellerStatus = 'übereinstimmungswert';
     let toFunction = () => {
-            if(isErsetzung === "TRUE"){
-                setErsetzungToResult("TRUE");
-                console.log("setErsetzungToResult GERADE AUF TRUE GESETZT");
-                return "/Matching-Ergebnis";
+            if(isReplacement === "TRUE"){
+                setReplacementToResult("TRUE");
+                console.log("setReplacementToResult GERADE AUF TRUE GESETZT");
+                return "/matching-results";
 
             }  else{
-            setErsetzungToResult("FALSE");
-                console.log("setErsetzungToResult GERADE AUF FALSE GESETZT");
-                return "/Matching-Ergebnis";
+            setReplacementToResult("FALSE");
+                console.log("setReplacementToResult GERADE AUF FALSE GESETZT");
+                return "/matching-results";
 
 
             }
@@ -143,11 +143,11 @@ function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvar
                                onChange={(newValue) => {
                                    setValue(newValue.target.value);
                                    if (newValue.target.value <= 1 && newValue.target.value >= 0) {
-                                       setÜbereinstimmungswert(newValue.target.value);
+                                       setCaliper(newValue.target.value);
                                    }
-                                   setWert(newValue.target.value);
+                                   setCaliperInput(newValue.target.value);
                                }}
-                               error={isWert > 1 || isWert < 0}
+                               error={caliperInput > 1 || caliperInput < 0}
                                required="true"
                     />
                 </div>
@@ -156,8 +156,8 @@ function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvar
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item> <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("Matching-Algorithmus")
-                }} to='/MatchingAlgorithmus'><Button sx={{
+                    setWorkflow("matchingAlgorithm")
+                }} to='/matching-algorithm'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -171,13 +171,13 @@ function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvar
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
-                    visitedSite("ergebnisse");
-                    setWorkflow("MatchingErgebnis");
-                    setErsetzungToResult('TRUE');
+                    visitedSite("matching-results");
+                    setWorkflow("matchingResults");
+                    setReplacementToResult('TRUE');
                 }}><Button sx={{
                     height: "100%",
                     width: "auto",
@@ -185,11 +185,11 @@ function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvar
                     border: "none",
                     backgroundColor: "#1d4189",
                     "&:hover": {backgroundColor: "#1d4189"}
-                }} variant="filled" onClick={() =>{ setErsetzungToResult('TRUE');}}>Fertig <ArrowForwardIcon/></Button></Link>
+                }} variant="filled" onClick={() =>{ setReplacementToResult('TRUE');}}>Fertig <ArrowForwardIcon/></Button></Link>
                 </Grid>
             </Grid>
         </Card>
     );
 }
 
-export default ÜbereinstimmungPropensityScore;
+export default PropensityScoreCaliper;

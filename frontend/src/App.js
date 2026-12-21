@@ -1,24 +1,24 @@
 import './App.css';
 import TopNav from "./components/TopNav";
 import NavB from './components/NavB'
-import Mainpage from './components/form/Mainpage';
+import MainPage from './components/form/Mainpage';
 import UploadData from './components/form/dataimport/UploadData';
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import InfoBox from "./components/InfoBox";
-import MatchingVerhältnis from "./components/form/MatchingRatio";
-import MatchingMethode from "./components/form/MatchingMethod";
-import MethodeScoreBerechnung from "./components/form/ScoreMethod";
-import MatchingAlgorithmus from "./components/form/MatchingAlgorithm";
-import Zielvariable from "./components/form/PropensityScoreGroupIndicator";
-import Kontrollvariablen from "./components/form/Covariates";
-import Matchingvariablen from "./components/form/MatchingVariables";
-import Matchingtoleranz from "./components/form/MatchingTolerances";
-import FälleKontrollen from "./components/form/VariableMatchingGroupIndicator";
-import Datenquelle from "./components/form/dataimport/DataSource";
-import ÜbereinstimmungPropensityScore from "./components/form/PropensityScoreCaliper";
-import Dataexport from "./components/form/Dataexport";
-import MatchingErgebnis from "./components/form/MatchingResults";
-import DynamicResult from "./components/DynamicResults";
+import MatchingRatio from "./components/form/MatchingRatio";
+import MatchingMethod from "./components/form/MatchingMethod";
+import ScoreMethod from "./components/form/ScoreMethod";
+import MatchingAlgorithm from "./components/form/MatchingAlgorithm";
+import PropensityScoreGroupIndicator from "./components/form/PropensityScoreGroupIndicator";
+import Covariates from "./components/form/Covariates";
+import MatchingVariables from "./components/form/MatchingVariables";
+import MatchingTolerances from "./components/form/MatchingTolerances";
+import VariableMatchingGroupIndicator from "./components/form/VariableMatchingGroupIndicator";
+import DataSource from "./components/form/dataimport/DataSource";
+import PropensityScoreCaliper from "./components/form/PropensityScoreCaliper";
+import DataExport from "./components/form/Dataexport";
+import MatchingResults from "./components/form/MatchingResults";
+import DynamicResults from "./components/DynamicResults";
 import * as React from 'react';
 import { useState } from "react";
 import Foot from "./components/Foot";
@@ -29,47 +29,47 @@ import DemoInfo from "./components/DemoInfo";
 
 function App() {
 
-    const [isDatenquelle, setDatenquelle] = useState('defaultQuelle');
-    const [isDatei, setDatei] = useState('defaultDatei');
-    const [isMatchingMethode, setMatchingMethode] = useState('defaultMethode');
-    const [isVerhältnis, setVerhältnis] = useState('defaultVerhältnis');
-    const [isVerhältnisNav, setVerhältnisNav] = useState('defaultVerhältnis');
-    const [isScoreMethode, setScoreMethode] = useState('defaultScoreMethode');
-    const [isScoreMehodeNav, setScoreMethodeNav] = useState('defaultScoreMethode');
-    const [isAlgorithmus, setAlgorithmus] = useState('defaultAlgo');
-    const [isAlgorithmusNav, setAlgorithmusNav] = useState('defaultAlgo');
-    const [isÜbereinstimmungswert, setÜbereinstimmungswert] = useState('defaultÜbereinstimmungswert');
-    const [isZielvariable, setZielvariable] = useState('defaultZielvariable');
-    const [isKontrollvariablen, setKontrollvariablen] = useState('defaultKontrollvariablen');
-    const [isMatchingvariablen, setMatchingvariablen] = useState('defaultMatchingvariablen');
-    const [isAllMatchingvariablen, setAllMatchingvariablen] = useState('');
-    const [isMatchingtoleranz, setMatchingtoleranz] = useState("");
-    const [isMatchingtoleranzChip, setMatchingtoleranzChip] = useState("");
-    const [isFälleKontrollenGruppenindikator, setFälleKontrollenGruppenindikator] = useState('defaultFälleKontrollenGruppenindikator');
-    const [isErsetzung, setErsetzung] = useState('');
-    const [isErsetzungToResult, setErsetzungToResult] = useState('');
-    const [isErsetzungNav, setErsetzungNav] = useState('Ohne Ersetzung');
-    const [isDateiSpaltenNamen, setDateiSpaltenNamen] = useState('');
-    const [isVollständigeDatei, setVollständigeDatei] = useState('defaultVollständigedatei');
-    const [isAllKontrollvariablen, setAllKontrollvariablen] = useState('');
-    const [isBeobachtungen, setBeobachtungen] = useState('');
+    const [isDataSource, setDataSource] = useState('defaultDataSource');
+    const [isFile, setFile] = useState('defaultFile');
+    const [isMatchingMethod, setMatchingMethod] = useState('defaultMatchingMethod');
+    const [isRatio, setRatio] = useState('defaultRatio');
+    const [isRatioNav, setRatioNav] = useState('defaultRatio');
+    const [isScoreMethod, setScoreMethod] = useState('defaultScoreMethod');
+    const [isScoreMethodNav, setScoreMethodNav] = useState('defaultScoreMethod');
+    const [isAlgorithm, setAlgorithm] = useState('defaultAlgorithm');
+    const [isAlgorithmNav, setAlgorithmNav] = useState('defaultAlgorithm');
+    const [isCaliper, setCaliper] = useState('defaultCaliper');
+    const [isGroupIndicator, setGroupIndicator] = useState('defaultGroupIndicator');
+    const [isCovariates, setCovariates] = useState('defaultCovariates');
+    const [isMatchingVariables, setMatchingVariables] = useState('defaultMatchingVariables');
+    const [isAllMatchingVariables, setAllMatchingVariables] = useState('');
+    const [isMatchingTolerances, setMatchingTolerances] = useState("");
+    const [isMatchingTolerancesChip, setMatchingTolerancesChip] = useState("");
+    const [isVariableGroupIndicator, setVariableGroupIndicator] = useState('defaultVariableGroupIndicator');
+    const [isReplacement, setReplacement] = useState('');
+    const [isReplacementToResult, setReplacementToResult] = useState('');
+    const [isReplacementNav, setReplacementNav] = useState('Ohne Ersetzung');
+    const [isColumnNames, setColumnNames] = useState('');
+    const [isFullDataset, setFullDataset] = useState('defaultFullDataset');
+    const [isAllCovariates, setAllCovariates] = useState('');
+    const [isObservations, setObservations] = useState('');
     const [isDisclaimer, setDisclaimer] = useState(true);
-    const [isFKChip, setFKChip] = useState(" ");
-    const [isClickedKV, setClickedKV] = useState(false);
-    const [isClickedMV, setClickedMV] = useState(false);
-    const [isWorkflow, setWorkflow] = useState("Startseite");
+    const [isGroupIndicatorChip, setGroupIndicatorChip] = useState(" ");
+    const [isClickedCovariates, setClickedCovariates] = useState(false);
+    const [isClickedMatchingVariables, setClickedMatchingVariables] = useState(false);
+    const [isWorkflow, setWorkflow] = useState("home");
     const [isOnlyBinaryColumns, setOnlyBinaryColumns] = useState('default');
-    const [isToleranzBereichSet, setToleranzBereichSet] = useState('FALSE');
-    const [isToleranzBereichSetToResult, setToleranzBereichSetToResult] = useState('');
-    const [isToleranzBereich, setToleranzBereich] = useState('FALSE');
-    const [isErgebnisse, setErgebnisse] = useState({});
+    const [isToleranceRangeSet, setToleranceRangeSet] = useState('FALSE');
+    const [isToleranceRangeSetToResult, setToleranceRangeSetToResult] = useState('');
+    const [isToleranceRange, setToleranceRange] = useState('FALSE');
+    const [isResults, setResults] = useState({});
     const [isSummaryData, setSummaryData] = useState(null);
-    const [isResultData, setResultData] = useState(null);
+    const [isResultDataset, setResultDataset] = useState(null);
 
 
     return (
         <AuthProvider>
-            <AppContext.Provider value={{setErgebnisse, isErgebnisse, setSummaryData, isSummaryData, setResultData, isResultData, setMatchingMethode, isMatchingMethode, isVollständigeDatei, setVollständigeDatei, setWorkflow, setDateiSpaltenNamen, setDatei, isDatei, setBeobachtungen, setOnlyBinaryColumns, setDatenquelle, setZielvariable, setKontrollvariablen, isKontrollvariablen, setVerhältnis, isVerhältnis, setScoreMethode, isScoreMethode, setAlgorithmus, isAlgorithmus, setErsetzung, setÜbereinstimmungswert, isÜbereinstimmungswert, setDisclaimer, isAllKontrollvariablen, isDateiSpaltenNamen, isBeobachtungen, isFälleKontrollenGruppenindikator, isZielvariable, isErsetzung, isToleranzBereichSet, setToleranzBereich, isToleranzBereich, isMatchingtoleranz, isAllMatchingvariablen, isMatchingvariablen}}>
+            <AppContext.Provider value={{setResults, isResults, setSummaryData, isSummaryData, setResultDataset, isResultDataset, setMatchingMethod, isMatchingMethod, isFullDataset, setFullDataset, setWorkflow, setColumnNames, setFile, isFile, setObservations, setOnlyBinaryColumns, setDataSource, setGroupIndicator, setCovariates, isCovariates, setRatio, isRatio, setScoreMethod, isScoreMethod, setAlgorithm, isAlgorithm, setReplacement, setCaliper, isCaliper, setDisclaimer, isAllCovariates, isColumnNames, isObservations, isVariableGroupIndicator, isGroupIndicator, isReplacement, isToleranceRangeSet, setToleranceRange, isToleranceRange, isMatchingTolerances, isAllMatchingVariables, isMatchingVariables}}>
             <div className="App">
                 <Router>
                     {/*Kopfzeile*/}
@@ -78,32 +78,32 @@ function App() {
                     <div className="Main">
                         {/*Navigations-Container*/}
                         <div className="LeftContainer">
-                            <NavB isClickedMV={isClickedMV}
-                                setClickedMV={setClickedMV}
-                                isClickedKV={isClickedKV}
-                                setClickedKV={setClickedKV}
+                            <NavB isClickedMatchingVariables={isClickedMatchingVariables}
+                                setClickedMatchingVariables={setClickedMatchingVariables}
+                                isClickedCovariates={isClickedCovariates}
+                                setClickedCovariates={setClickedCovariates}
                                 setWorkflow={setWorkflow}
-                                isDatenquelle={isDatenquelle}
-                                isDatei={isDatei}
-                                isMatchingMethode={isMatchingMethode}
-                                isZielvariable={isZielvariable}
-                                isKontrollvariablen={isKontrollvariablen}
-                                isMatchingvariablen={isMatchingvariablen}
-                                isMatchingtoleranz={isMatchingtoleranz}
-                                isFälleKontrollenGruppenindikator={isFälleKontrollenGruppenindikator}
-                                isVerhältnis={isVerhältnis}
-                                isVerhältnisNav={isVerhältnisNav}
-                                isScoreMethode={isScoreMethode}
-                                isScoreMethodeNav={isScoreMehodeNav}
-                                isAlgorithmus={isAlgorithmus}
-                                isAlgorithmusNav={isAlgorithmusNav}
-                                isErsetzung={isErsetzung}
-                                isErsetzungNav={isErsetzungNav}
-                                isÜbereinstimmungswert={isÜbereinstimmungswert}
-                                isMatchingtoleranzChip={isMatchingtoleranzChip}
-                                isFKChip={isFKChip}
-                                isAllKontrollvariablen={isAllKontrollvariablen}
-                                isAllMatchingvariablen={isAllMatchingvariablen}
+                                isDataSource={isDataSource}
+                                isFile={isFile}
+                                isMatchingMethod={isMatchingMethod}
+                                isGroupIndicator={isGroupIndicator}
+                                isCovariates={isCovariates}
+                                isMatchingVariables={isMatchingVariables}
+                                isMatchingTolerances={isMatchingTolerances}
+                                isVariableGroupIndicator={isVariableGroupIndicator}
+                                isRatio={isRatio}
+                                isRatioNav={isRatioNav}
+                                isScoreMethod={isScoreMethod}
+                                isScoreMethodNav={isScoreMethodNav}
+                                isAlgorithm={isAlgorithm}
+                                isAlgorithmNav={isAlgorithmNav}
+                                isReplacement={isReplacement}
+                                isReplacementNav={isReplacementNav}
+                                isCaliper={isCaliper}
+                                isMatchingTolerancesChip={isMatchingTolerancesChip}
+                                isGroupIndicatorChip={isGroupIndicatorChip}
+                                isAllCovariates={isAllCovariates}
+                                isAllMatchingVariables={isAllMatchingVariables}
                             />
                         </div>
                         {/*Fragebogen und Graphische-Ergebnisse*/}
@@ -111,169 +111,169 @@ function App() {
 
                             <div className="FormContainer">
                                 <Routes sx={{ borderRadius: '10px 10px 10px 10px' }}>
-                                    <Route path='/' exact element={<Mainpage isDisclaimer={isDisclaimer} setWorkflow={setWorkflow} />} />
-                                    <Route path="/Startseite" element={<Mainpage isDisclaimer={isDisclaimer} setWorkflow={setWorkflow} />} />
+                                    <Route path='/' exact element={<MainPage isDisclaimer={isDisclaimer} setWorkflow={setWorkflow} />} />
+                                    <Route path="/home" element={<MainPage isDisclaimer={isDisclaimer} setWorkflow={setWorkflow} />} />
                                     <Route path="/profile" element={<ProfilePage />} />
-                                    <Route path="/Datenquelle"
-                                        element={<Datenquelle setDatenquelle={setDatenquelle}
-                                            isDatenquelle={isDatenquelle} setWorkflow={setWorkflow}/>}
+                                    <Route path="/data-source"
+                                        element={<DataSource setDataSource={setDataSource}
+                                            isDataSource={isDataSource} setWorkflow={setWorkflow}/>}
                                     />
-                                <Route path="/Datei-hochladen"
-                                    element={<UploadData isBeobachtungen={isBeobachtungen}
-                                                         setDatei={setDatei}
-                                        setDateiSpaltenNamen={setDateiSpaltenNamen}
-                                        setVollständigeDatei={setVollständigeDatei}
-                                        isVollständigeDatei={isVollständigeDatei}
-                                        isDatei={isDatei}
-                                        setBeobachtungen={setBeobachtungen}
+                                <Route path="/upload-data"
+                                    element={<UploadData isObservations={isObservations}
+                                                         setFile={setFile}
+                                        setColumnNames={setColumnNames}
+                                        setFullDataset={setFullDataset}
+                                        isFullDataset={isFullDataset}
+                                        isFile={isFile}
+                                        setObservations={setObservations}
                                         setOnlyBinaryColumns={setOnlyBinaryColumns}/>}
                                 />
-                                <Route path="/Matching-Methode"
-                                    element={<MatchingMethode setMatchingMethode={setMatchingMethode}
-                                                isMatchingMethode={isMatchingMethode}
-                                                isVollständigeDatei={isVollständigeDatei}
+                                <Route path="/matching-method"
+                                    element={<MatchingMethod setMatchingMethod={setMatchingMethod}
+                                                isMatchingMethod={isMatchingMethod}
+                                                isFullDataset={isFullDataset}
                                                 setWorkflow={setWorkflow}/>}
                                 />
-                                <Route path="/Zielvariable"
-                                    element={<Zielvariable setZielvariable={setZielvariable}
-                                        isDateiSpaltenNamen={isDateiSpaltenNamen}
-                                        isZielvariable={isZielvariable}
-                                        isMatchingMethode={isMatchingMethode}
+                                <Route path="/group-indicator"
+                                    element={<PropensityScoreGroupIndicator setGroupIndicator={setGroupIndicator}
+                                        isColumnNames={isColumnNames}
+                                        isGroupIndicator={isGroupIndicator}
+                                        isMatchingMethod={isMatchingMethod}
                                         isOnlyBinaryColumns={isOnlyBinaryColumns}
                                     setWorkflow={setWorkflow}/>}
                                 />
-                                <Route path="/Kontrollvariablen"
-                                    element={<Kontrollvariablen setKontrollvariablen={setKontrollvariablen}
-                                        setAllKontrollvariablen={setAllKontrollvariablen}
-                                        isDateiSpaltenNamen={isDateiSpaltenNamen}
-                                        isAllKontrollvariablen={isAllKontrollvariablen}
-                                        isZielvariable={isZielvariable}
+                                <Route path="/covariates"
+                                    element={<Covariates setCovariates={setCovariates}
+                                        setAllCovariates={setAllCovariates}
+                                        isColumnNames={isColumnNames}
+                                        isAllCovariates={isAllCovariates}
+                                        isGroupIndicator={isGroupIndicator}
                                         setWorkflow={setWorkflow}/>}
                                 />
-                                <Route path="/Matchingvariablen"
-                                    element={<Matchingvariablen setMatchingvariablen={setMatchingvariablen}
-                                        setAllMatchingvariablen={setAllMatchingvariablen}
-                                        isDateiSpaltenNamen={isDateiSpaltenNamen}
-                                        isAllMatchingvariablen={isAllMatchingvariablen}
-                                        setWorklfow={setWorkflow}/>}
+                                <Route path="/matching-variables"
+                                    element={<MatchingVariables setMatchingVariables={setMatchingVariables}
+                                        setAllMatchingVariables={setAllMatchingVariables}
+                                        isColumnNames={isColumnNames}
+                                        isAllMatchingVariables={isAllMatchingVariables}
+                                        setWorkflow={setWorkflow}/>}
                                 />
-                                <Route path="/Matchingtoleranz"
-                                    element={<Matchingtoleranz isMatchingtoleranz={isMatchingtoleranz}
-                                        setMatchingtoleranz={setMatchingtoleranz}
-                                        isAllMatchingvariablen={isAllMatchingvariablen}
-                                        setMatchingtoleranzChip={setMatchingtoleranzChip}
+                                <Route path="/matching-tolerances"
+                                    element={<MatchingTolerances isMatchingTolerances={isMatchingTolerances}
+                                        setMatchingTolerances={setMatchingTolerances}
+                                        isAllMatchingVariables={isAllMatchingVariables}
+                                        setMatchingTolerancesChip={setMatchingTolerancesChip}
                                         setWorkflow={setWorkflow}
-                                        setToleranzBereichSet={setToleranzBereichSet}
-                                        setToleranzBereich={setToleranzBereich}
+                                        setToleranceRangeSet={setToleranceRangeSet}
+                                        setToleranceRange={setToleranceRange}
                                     />}
                                 />
-                                <Route path="/FälleKontrollen"
-                                    element={<FälleKontrollen setFälleKontrollenGruppenIndikator={setFälleKontrollenGruppenindikator}
-                                        isAllMatchingvariablen={isAllMatchingvariablen}
-                                        isFälleKontrollenGruppenindikator={isFälleKontrollenGruppenindikator}
-                                        setFKChip={setFKChip}
-                                        isDateiSpaltenNamen={isDateiSpaltenNamen}
-                                        isMatchingvariablen={isMatchingvariablen}
+                                <Route path="/variable-group-indicator"
+                                    element={<VariableMatchingGroupIndicator setVariableGroupIndicator={setVariableGroupIndicator}
+                                        isAllMatchingVariables={isAllMatchingVariables}
+                                        isVariableGroupIndicator={isVariableGroupIndicator}
+                                        setGroupIndicatorChip={setGroupIndicatorChip}
+                                        isColumnNames={isColumnNames}
+                                        isMatchingVariables={isMatchingVariables}
                                         setWorkflow={setWorkflow}
                                     />}
                                 />
-                                <Route path="/Matching-Verhältnis"
-                                    element={<MatchingVerhältnis setVerhältnis={setVerhältnis}
-                                                                 setVerhältnisNav={setVerhältnisNav}
-                                                                 isVerhältnis={isVerhältnis}
-                                                                 isVerhältnisNav={isVerhältnisNav}
-                                                                 isMatchingMethode={isMatchingMethode}
-                                                                 isFälleKontrollenGruppenindikator={isFälleKontrollenGruppenindikator}
-                                                                 isMatchingtoleranz={isMatchingtoleranz}
-                                                                 isAllMatchingvariablen={isAllMatchingvariablen}
-                                                                 isVollständigeDatei={isVollständigeDatei}
+                                <Route path="/matching-ratio"
+                                    element={<MatchingRatio setRatio={setRatio}
+                                                                 setRatioNav={setRatioNav}
+                                                                 isRatio={isRatio}
+                                                                 isRatioNav={isRatioNav}
+                                                                 isMatchingMethod={isMatchingMethod}
+                                                                 isVariableGroupIndicator={isVariableGroupIndicator}
+                                                                 isMatchingTolerances={isMatchingTolerances}
+                                                                 isAllMatchingVariables={isAllMatchingVariables}
+                                                                 isFullDataset={isFullDataset}
                                                                  setWorkflow={setWorkflow}
-                                                                 isToleranzBereichSet={isToleranzBereichSet}
-                                                                 setToleranzBereichSetToResult={setToleranzBereichSetToResult}
+                                                                 isToleranceRangeSet={isToleranceRangeSet}
+                                                                 setToleranceRangeSetToResult={setToleranceRangeSetToResult}
                                                                 />}
                                 />
-                                <Route path="/MethodeScoreBerechnung"
-                                    element={<MethodeScoreBerechnung setScoreMethode={setScoreMethode}
-                                                                     isScoreMethode={isScoreMethode}
-                                                                     isScoreMethodeNav={isScoreMehodeNav}
-                                                                     setScoreMethodeNav={setScoreMethodeNav}
+                                <Route path="/score-method"
+                                    element={<ScoreMethod setScoreMethod={setScoreMethod}
+                                                                     isScoreMethod={isScoreMethod}
+                                                                     isScoreMethodNav={isScoreMethodNav}
+                                                                     setScoreMethodNav={setScoreMethodNav}
                                                                      setWorkflow={setWorkflow}
-                                                                     isErsetzung={isErsetzung}
+                                                                     isReplacement={isReplacement}
                                                                      />}
                                 />
-                                <Route path="/MatchingAlgorithmus"
-                                    element={<MatchingAlgorithmus setAlgorithmus={setAlgorithmus}
-                                                                  isAlgorithmus={isAlgorithmus}
-                                                                  isAlgorithmusNav={isAlgorithmusNav}
-                                                                  setAlgorithmusNav={setAlgorithmusNav}
-                                                                  setErsetzung={setErsetzung}
-                                                                  isErsetzung={isErsetzung}
-                                                                  isErsetzungNav={isErsetzungNav}
-                                                                  setErsetzungNav={setErsetzungNav}
+                                <Route path="/matching-algorithm"
+                                    element={<MatchingAlgorithm setAlgorithm={setAlgorithm}
+                                                                  isAlgorithm={isAlgorithm}
+                                                                  isAlgorithmNav={isAlgorithmNav}
+                                                                  setAlgorithmNav={setAlgorithmNav}
+                                                                  setReplacement={setReplacement}
+                                                                  isReplacement={isReplacement}
+                                                                  isReplacementNav={isReplacementNav}
+                                                                  setReplacementNav={setReplacementNav}
                                                                   setWorkflow={setWorkflow}
-                                                                  setÜbereinstimmungswert={setÜbereinstimmungswert}
+                                                                  setCaliper={setCaliper}
                                                                  />}
                                 />
-                                <Route path="/ÜbereinstimmungPropensityScore"
-                                    element={<ÜbereinstimmungPropensityScore isAlgorithmus={isAlgorithmus}
-                                        isAllKontrollvariablen={isAllKontrollvariablen}
-                                        isVerhältnis={isVerhältnis}
-                                        isErsetzung={isErsetzung}
-                                        setErsetzungToResult={setErsetzungToResult}
-                                        isZielvariable={isZielvariable}
-                                        isMatchingMethode={isMatchingMethode}
-                                        isVollständigeDatei={isVollständigeDatei}
-                                        isScoreMethode={isScoreMethode}
-                                        setÜbereinstimmungswert={setÜbereinstimmungswert}
-                                        isÜbereinstimmungswert={isÜbereinstimmungswert}
+                                <Route path="/propensity-score-caliper"
+                                    element={<PropensityScoreCaliper isAlgorithm={isAlgorithm}
+                                        isAllCovariates={isAllCovariates}
+                                        isRatio={isRatio}
+                                        isReplacement={isReplacement}
+                                        setReplacementToResult={setReplacementToResult}
+                                        isGroupIndicator={isGroupIndicator}
+                                        isMatchingMethod={isMatchingMethod}
+                                        isFullDataset={isFullDataset}
+                                        isScoreMethod={isScoreMethod}
+                                        setCaliper={setCaliper}
+                                        isCaliper={isCaliper}
                                     setWorkflow={setWorkflow}/>}
                                 />
-                                <Route path="/Matching-Ergebnis"
-                                    element={<MatchingErgebnis isMatchingMethode={isMatchingMethode}
-                                                               isErsetzung={isErsetzung}
-                                                               isToleranzBereichSet={isToleranzBereichSet}
-                                                                setErgebnisse={setErgebnisse}
-                                                               isBeobachtungen={isBeobachtungen}
-                                                               isAllKontrollvariablen={isAllKontrollvariablen}
-                                                               isDateiSpaltenNamen={isDateiSpaltenNamen}
-                                                               isZielvariable={isZielvariable}
-                                                               isVerhältnis={isVerhältnis}
-                                                               isÜbereinstimmungswert={isÜbereinstimmungswert}
-                                                               isToleranzBereich={isToleranzBereich}
-                                                               isAlgorithmus={isAlgorithmus}
-                                                               isFälleKontrollenGruppenindikator={isFälleKontrollenGruppenindikator}
+                                <Route path="/matching-results"
+                                    element={<MatchingResults isMatchingMethod={isMatchingMethod}
+                                                               isReplacement={isReplacement}
+                                                               isToleranceRangeSet={isToleranceRangeSet}
+                                                                setResults={setResults}
+                                                               isObservations={isObservations}
+                                                               isAllCovariates={isAllCovariates}
+                                                               isColumnNames={isColumnNames}
+                                                               isGroupIndicator={isGroupIndicator}
+                                                               isRatio={isRatio}
+                                                               isCaliper={isCaliper}
+                                                               isToleranceRange={isToleranceRange}
+                                                               isAlgorithm={isAlgorithm}
+                                                               isVariableGroupIndicator={isVariableGroupIndicator}
                                                                setWorkflow={setWorkflow}/>}
-                                  isBeobachtungen={isBeobachtungen}
-                                    isAllKontrollvariablen={isAllKontrollvariablen}
-                                    isMatchingMethode={isMatchingMethode}
-                                    isDateiSpaltenNamen={isDateiSpaltenNamen}
-                                    isAlgorithmus={isAlgorithmus}
-                                    isVerhältnis={isVerhältnis} isErsetzung={isErsetzung}
-                                    isZielvariable={isZielvariable}
-                                    isVollständigeDatei={isVollständigeDatei}
-                                    isScoreMethode={isScoreMethode}
-                                    isToleranzBereichSet={isToleranzBereichSet}
-                                    isMatchingvariablen={isMatchingvariablen}
-                                    isAllMatchingvariablen={isAllMatchingvariablen}
-                                    isÜbereinstimmungswert={isÜbereinstimmungswert}
+                                  isObservations={isObservations}
+                                    isAllCovariates={isAllCovariates}
+                                    isMatchingMethod={isMatchingMethod}
+                                    isColumnNames={isColumnNames}
+                                    isAlgorithm={isAlgorithm}
+                                    isRatio={isRatio} isReplacement={isReplacement}
+                                    isGroupIndicator={isGroupIndicator}
+                                    isFullDataset={isFullDataset}
+                                    isScoreMethod={isScoreMethod}
+                                    isToleranceRangeSet={isToleranceRangeSet}
+                                    isMatchingVariables={isMatchingVariables}
+                                    isAllMatchingVariables={isAllMatchingVariables}
+                                    isCaliper={isCaliper}
                                 />
-                                <Route path="/Dataexport" element={<Dataexport setDisclaimer={setDisclaimer} setWorkflow={setWorkflow} isErgebnisse={isErgebnisse} isFälleKontrollenGruppenindikator={isFälleKontrollenGruppenindikator} isZielvariable={isZielvariable}/>} />
+                                <Route path="/data-export" element={<DataExport setDisclaimer={setDisclaimer} setWorkflow={setWorkflow} isResults={isResults} isVariableGroupIndicator={isVariableGroupIndicator} isGroupIndicator={isGroupIndicator}/>} />
                             </Routes>
                         </div>
                         <div className="dynamicResults">
-                                <DynamicResult isAlgorithmus={isAlgorithmus}
-                                               isAllKontrollvariablen={isAllKontrollvariablen}
-                                               isVerhältnis={isVerhältnis} 
-                                               isErsetzung={isErsetzung}
-                                               isZielvariable={isZielvariable}
-                                               isMatchingMethode={isMatchingMethode}
-                                               isVollständigeDatei={isVollständigeDatei}
-                                               isScoreMethode={isScoreMethode}
-                                               isÜbereinstimmungswert={isÜbereinstimmungswert}
-                                               isToleranzBereichSet={isToleranzBereichSet}
-                                               isToleranzBereichSetToResult={isToleranzBereichSetToResult}
-                                               isErsetzungToResult={isErsetzungToResult}
-                                               isFälleKontrollenGruppenindikator={isFälleKontrollenGruppenindikator}/>
+                                <DynamicResults isAlgorithm={isAlgorithm}
+                                               isAllCovariates={isAllCovariates}
+                                               isRatio={isRatio}
+                                               isReplacement={isReplacement}
+                                               isGroupIndicator={isGroupIndicator}
+                                               isMatchingMethod={isMatchingMethod}
+                                               isFullDataset={isFullDataset}
+                                               isScoreMethod={isScoreMethod}
+                                               isCaliper={isCaliper}
+                                               isToleranceRangeSet={isToleranceRangeSet}
+                                               isToleranceRangeSetToResult={isToleranceRangeSetToResult}
+                                               isReplacementToResult={isReplacementToResult}
+                                               isVariableGroupIndicator={isVariableGroupIndicator}/>
                         </div>
                     </div>
                     {/*Infobox in einem Container*/}

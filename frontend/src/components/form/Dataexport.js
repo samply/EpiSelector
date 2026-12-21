@@ -22,31 +22,31 @@ import { useAuth } from '../../context/AuthContext';
 import { TextField, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import {matchingMethodLabel} from "../../model/matchingMethodLabel";
 import {buildMatchingParameterRows} from "../../model/matchingParameters";
-import {datensatzUmfang} from "../../model/matchingVariableCounts";
+import {calculateMatchingVariableCounts} from "../../model/matchingVariableCounts";
 import {buildMatchingProtokollMarkdown} from "../../model/protocolMarkdown";
 import ArticleIcon from '@mui/icons-material/Article';
 
 // EpiSelector color scheme (mirrors App.css and component color values)
-const PDF_FARBEN = {
-    primaer: [29, 65, 137],        // #1d4189 – primary blue (top nav, buttons)
-    akzent: [177, 27, 24],         // #b11b18 – accent red (delete actions)
-    primaerHell: [233, 240, 255],  // #e9f0ff – light blue (card heads)
-    linien: [203, 214, 235],       // light blue for table grid
+const PDF_COLORS = {
+    primary: [29, 65, 137],        // #1d4189 – primary blue (top nav, buttons)
+    accent: [177, 27, 24],         // #b11b18 – accent red (delete actions)
+    lightPrimary: [233, 240, 255],  // #e9f0ff – light blue (card heads)
+    gridLines: [203, 214, 235],       // light blue for table grid
     textMuted: [102, 102, 102],    // #666666 – secondary text
 };
 
-function Dataexport() {
-    const { isSummaryData, isResultData, isMatchingMethode, isErsetzung, setDatenquelle, setDatei, setMatchingMethode, setZielvariable, setKontrollvariablen, setVerhältnis, setVerhältnisNav, setScoreMethode, setAlgorithmus, setErsetzung, setÜbereinstimmungswert, setDisclaimer, setWorkflow, setVollständigedatei, isZielvariable, isFälleKontrollenGruppenindikator, isErgebnisse, isKontrollvariablen, isVerhältnis, isScoreMethode, isAlgorithmus, isÜbereinstimmungswert, isToleranzBereich, isMatchingvariablen, isAllMatchingvariablen, isMatchingtoleranz, isAllKontrollvariablen, isDateiSpaltenNamen } = useContext(AppContext);
+function DataExport() {
+    const { isSummaryData, isResultDataset, isMatchingMethod, isReplacement, setDataSource, setFile, setMatchingMethod, setGroupIndicator, setCovariates, setRatio, setRatioNav, setScoreMethod, setAlgorithm, setReplacement, setCaliper, setDisclaimer, setWorkflow, setFullDataset, isGroupIndicator, isVariableGroupIndicator, isResults, isCovariates, isRatio, isScoreMethod, isAlgorithm, isCaliper, isToleranceRange, isMatchingVariables, isAllMatchingVariables, isMatchingTolerances, isAllCovariates, isColumnNames } = useContext(AppContext);
     const { user, isAuthenticated, saveMatchingProcess } = useAuth();
     const [saveDialogOpen, setSaveDialogOpen] = useState(false);
     const [processName, setProcessName] = useState('');
     const [saving, setSaving] = useState(false);
 
-    const columnHeader0 = isZielvariable === 'defaultZielvariable'? `${isFälleKontrollenGruppenindikator}=0` : `${isZielvariable}=0`;
-    const columnHeader1 = isZielvariable === 'defaultZielvariable' ? `${isFälleKontrollenGruppenindikator}=1` : `${isZielvariable}=1`;
+    const columnHeader0 = isGroupIndicator === 'defaultGroupIndicator'? `${isVariableGroupIndicator}=0` : `${isGroupIndicator}=0`;
+    const columnHeader1 = isGroupIndicator === 'defaultGroupIndicator' ? `${isVariableGroupIndicator}=1` : `${isGroupIndicator}=1`;
 
     // Shared data preparation for the PDF and Markdown exports of the matching protocol
-    const protokollDaten = () => {
+    const buildProtocolData = () => {
         const tableColumn = [
             "Variable",
             columnHeader0,
@@ -60,26 +60,26 @@ function Dataexport() {
         const tableRows = [];
 
         // Fixed 4 decimals so the decimal points line up; non-numbers (e.g. "Balanced") pass through
-        const formatiereZahl = (wert) => {
-            if (wert === null || wert === undefined || wert === '') return '';
-            const zahl = typeof wert === 'number' ? wert : Number(String(wert).trim());
-            return Number.isFinite(zahl) ? zahl.toFixed(4) : String(wert);
+        const formatProtocolNumber = (parsedValue) => {
+            if (parsedValue === null || parsedValue === undefined || parsedValue === '') return '';
+            const number = typeof parsedValue === 'number' ? parsedValue : Number(String(parsedValue).trim());
+            return Number.isFinite(number) ? number.toFixed(4) : String(parsedValue);
         };
 
         // No || here: a legitimate 0 would be skipped as falsy
-        const ersterWert = (...werte) => werte.find(w => w !== null && w !== undefined) ?? '';
+        const firstNonNullishValue = (...values) => values.find(w => w !== null && w !== undefined) ?? '';
 
         isSummaryData.forEach((variable, index) => {
             console.log(`Protokoll Export - Variable ${index}:`, variable);
             
             const ticketData = [
                 variable.row_names || variable.Variable || "",
-                formatiereZahl(ersterWert(variable.unadjusted_means_treated, variable.preMatchingIcu_mort0, variable.prematch_mean_treated)),
-                formatiereZahl(ersterWert(variable.unadjusted_means_control, variable.preMatchingIcu_mort1, variable.prematch_mean_control)),
-                formatiereZahl(ersterWert(variable.unadjusted_mean_diff, variable.preMatchingDif, variable.prematch_mean_diff)),
-                formatiereZahl(ersterWert(variable.adjusted_means_treated, variable.postMatchingIcu_mort0, variable.postmatch_mean_treated)),
-                formatiereZahl(ersterWert(variable.adjusted_means_control, variable.postMatchingIcu_mort1, variable.postmatch_mean_control)),
-                formatiereZahl(ersterWert(variable.adjusted_mean_diff, variable.postMatchingDif, variable.postmatch_mean_diff)),
+                formatProtocolNumber(firstNonNullishValue(variable.unadjusted_means_treated, variable.preMatchingIcu_mort0, variable.prematch_mean_treated)),
+                formatProtocolNumber(firstNonNullishValue(variable.unadjusted_means_control, variable.preMatchingIcu_mort1, variable.prematch_mean_control)),
+                formatProtocolNumber(firstNonNullishValue(variable.unadjusted_mean_diff, variable.preMatchingDif, variable.prematch_mean_diff)),
+                formatProtocolNumber(firstNonNullishValue(variable.adjusted_means_treated, variable.postMatchingIcu_mort0, variable.postmatch_mean_treated)),
+                formatProtocolNumber(firstNonNullishValue(variable.adjusted_means_control, variable.postMatchingIcu_mort1, variable.postmatch_mean_control)),
+                formatProtocolNumber(firstNonNullishValue(variable.adjusted_mean_diff, variable.postMatchingDif, variable.postmatch_mean_diff)),
                 variable.balance_covariats_post_matching || variable.balancePostMat || variable.balance_post_matching || "Balanced",
             ];
             
@@ -88,32 +88,32 @@ function Dataexport() {
         });
 
         const parameterRows = buildMatchingParameterRows({
-            isMatchingMethode,
-            isZielvariable,
-            isFälleKontrollenGruppenindikator,
-            isAllKontrollvariablen,
-            isAllMatchingvariablen,
-            isVerhältnis,
-            isScoreMethode,
-            isAlgorithmus,
-            isErsetzung,
-            isÜbereinstimmungswert,
-            isMatchingtoleranz,
+            isMatchingMethod,
+            isGroupIndicator,
+            isVariableGroupIndicator,
+            isAllCovariates,
+            isAllMatchingVariables,
+            isRatio,
+            isScoreMethod,
+            isAlgorithm,
+            isReplacement,
+            isCaliper,
+            isMatchingTolerances,
         });
 
-        // Same source as the results screen (datensatzUmfang) so the export cannot diverge; the result-key union
+        // Same source as the results screen (calculateMatchingVariableCounts) so the export cannot diverge; the result-key union
         // would undercount because jsonlite drops keys that are NA in every row
-        const umfang = datensatzUmfang(isDateiSpaltenNamen, isMatchingMethode);
-        const ersteZeile = isSummaryData[0] || {};
-        const vorFall = Number(ersteZeile.prematch_cases);
-        const vorKontrolle = Number(ersteZeile.prematch_controls);
-        const nachFall = Number(ersteZeile.postmatch_cases);
-        const nachKontrolle = Number(ersteZeile.postmatch_controls);
-        const counts = umfang.preVariablen > 0 && [vorFall, vorKontrolle, nachFall, nachKontrolle].every(Number.isFinite)
+        const variableCounts = calculateMatchingVariableCounts(isColumnNames, isMatchingMethod);
+        const firstSummaryRow = isSummaryData[0] || {};
+        const preCases = Number(firstSummaryRow.prematch_cases);
+        const preControls = Number(firstSummaryRow.prematch_controls);
+        const postCases = Number(firstSummaryRow.postmatch_cases);
+        const postControls = Number(firstSummaryRow.postmatch_controls);
+        const counts = variableCounts.preMatchingVariableCount > 0 && [preCases, preControls, postCases, postControls].every(Number.isFinite)
             ? {
-                variablenPre: umfang.preVariablen,
-                variablenPost: umfang.postVariablen,
-                vorFall, vorKontrolle, nachFall, nachKontrolle,
+                preMatchingVariableCount: variableCounts.preMatchingVariableCount,
+                postMatchingVariableCount: variableCounts.postMatchingVariableCount,
+                preCases, preControls, postCases, postControls,
             }
             : null;
 
@@ -126,7 +126,7 @@ function Dataexport() {
             return;
         }
         
-        const { tableColumn, tableRows, parameterRows, counts } = protokollDaten();
+        const { tableColumn, tableRows, parameterRows, counts } = buildProtocolData();
 
         const date = new Date().toString().split(" ");
         const dateStr = date[0] + date[1] + date[2] + date[3] + date[4];
@@ -134,7 +134,7 @@ function Dataexport() {
         const newDoc = new jsPDF();
         
         newDoc.setFontSize(20);
-        newDoc.setTextColor(...PDF_FARBEN.primaer);
+        newDoc.setTextColor(...PDF_COLORS.primary);
         newDoc.setFont('helvetica', 'bold');
         newDoc.text("Matching Protokoll", 14, 15);
         newDoc.setFont('helvetica', 'normal');
@@ -146,10 +146,10 @@ function Dataexport() {
                 body: parameterRows,
                 startY: startY,
                 theme: 'grid',
-                styles: { lineColor: PDF_FARBEN.linien },
+                styles: { lineColor: PDF_COLORS.gridLines },
                 columnStyles: { 0: { cellWidth: 55, fontStyle: 'bold' } },
-                headStyles: { fillColor: PDF_FARBEN.primaer, textColor: 255 },
-                alternateRowStyles: { fillColor: PDF_FARBEN.primaerHell }
+                headStyles: { fillColor: PDF_COLORS.primary, textColor: 255 },
+                alternateRowStyles: { fillColor: PDF_COLORS.lightPrimary }
             });
             startY = newDoc.lastAutoTable.finalY + 10;
         }
@@ -161,53 +161,53 @@ function Dataexport() {
         }
         // "Matching Ergebnisse" as a level-1 heading, same style as the document title
         newDoc.setFontSize(20);
-        newDoc.setTextColor(...PDF_FARBEN.primaer);
+        newDoc.setTextColor(...PDF_COLORS.primary);
         newDoc.setFont('helvetica', 'bold');
         newDoc.text("Matching Ergebnisse", 14, startY);
         newDoc.setFont('helvetica', 'normal');
         startY += 10;
         
         if (counts) {
-            const { variablenPre, variablenPost, vorFall, vorKontrolle, nachFall, nachKontrolle } = counts;
+            const { preMatchingVariableCount, postMatchingVariableCount, preCases, preControls, postCases, postControls } = counts;
             newDoc.setFontSize(9);
-            newDoc.setTextColor(...PDF_FARBEN.akzent);
-            newDoc.text(`Pre-Matching: ${variablenPre} Variablen, ${vorFall + vorKontrolle} Beobachtungen`, 14, startY);
-            newDoc.setTextColor(...PDF_FARBEN.primaer);
-            newDoc.text(`Post-Matching: ${variablenPost} Variablen, ${nachFall + nachKontrolle} Beobachtungen`, 14, startY + 5);
+            newDoc.setTextColor(...PDF_COLORS.accent);
+            newDoc.text(`Pre-Matching: ${preMatchingVariableCount} Variablen, ${preCases + preControls} Beobachtungen`, 14, startY);
+            newDoc.setTextColor(...PDF_COLORS.primary);
+            newDoc.text(`Post-Matching: ${postMatchingVariableCount} Variablen, ${postCases + postControls} Beobachtungen`, 14, startY + 5);
             startY += 5 + 4;
         }
         
         // Columns 1-6 (means/differences) right-aligned so the decimal points line up exactly
-        const spaltenAusrichtung = ['left', 'right', 'right', 'right', 'right', 'right', 'right', 'center'];
-        const kopfZellen = tableColumn.map((titel, index) => ({
-            content: titel,
-            styles: { halign: spaltenAusrichtung[index] },
+        const columnAlignments = ['left', 'right', 'right', 'right', 'right', 'right', 'right', 'center'];
+        const headerCells = tableColumn.map((title, index) => ({
+            content: title,
+            styles: { halign: columnAlignments[index] },
         }));
         
         // Pre/Post band spans the column groups via colSpan (instead of a separate 9-column table)
-        const vorkopfZellen = [
-            { content: "", styles: { fillColor: PDF_FARBEN.primaerHell } },
+        const groupHeaderCells = [
+            { content: "", styles: { fillColor: PDF_COLORS.lightPrimary } },
             {
                 content: "Pre-Matching",
                 colSpan: 3,
-                styles: { fillColor: PDF_FARBEN.akzent, textColor: 255, halign: 'center', fontStyle: 'bold' },
+                styles: { fillColor: PDF_COLORS.accent, textColor: 255, halign: 'center', fontStyle: 'bold' },
             },
             {
                 content: "Post-Matching",
                 colSpan: 3,
-                styles: { fillColor: PDF_FARBEN.primaer, textColor: 255, halign: 'center', fontStyle: 'bold' },
+                styles: { fillColor: PDF_COLORS.primary, textColor: 255, halign: 'center', fontStyle: 'bold' },
             },
-            { content: "", styles: { fillColor: PDF_FARBEN.primaerHell } },
+            { content: "", styles: { fillColor: PDF_COLORS.lightPrimary } },
         ];
         
         newDoc.autoTable({
-            head: [vorkopfZellen, kopfZellen],
+            head: [groupHeaderCells, headerCells],
             body: tableRows,
             startY: startY,
             theme: 'striped',
-            styles: { lineColor: PDF_FARBEN.linien },
-            headStyles: { fillColor: PDF_FARBEN.primaer, textColor: 255 },
-            alternateRowStyles: { fillColor: PDF_FARBEN.primaerHell },
+            styles: { lineColor: PDF_COLORS.gridLines },
+            headStyles: { fillColor: PDF_COLORS.primary, textColor: 255 },
+            alternateRowStyles: { fillColor: PDF_COLORS.lightPrimary },
             columnStyles: {
                 0: { halign: 'left' },
                 1: { halign: 'right' },
@@ -221,39 +221,39 @@ function Dataexport() {
         });
         
         // Break legend to a new page when space runs out
-        let legendenY = newDoc.lastAutoTable.finalY + 6;
-        if (legendenY > 270) {
+        let legendY = newDoc.lastAutoTable.finalY + 6;
+        if (legendY > 270) {
             newDoc.addPage();
-            legendenY = 15;
+            legendY = 15;
         }
         newDoc.setFontSize(8);
-        newDoc.setTextColor(...PDF_FARBEN.textMuted);
-        newDoc.text("PS: Propensity Score", 14, legendenY);
-        newDoc.text("stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)", 14, legendenY + 4);
-        newDoc.text("kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen", 14, legendenY + 8);
+        newDoc.setTextColor(...PDF_COLORS.textMuted);
+        newDoc.text("PS: Propensity Score", 14, legendY);
+        newDoc.text("stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)", 14, legendY + 4);
+        newDoc.text("kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen", 14, legendY + 8);
         
         newDoc.save(`matchingprotokoll${dateStr}.pdf`);
     };
 
     const downloadCSV = () => {
-        if (!isResultData || !Array.isArray(isResultData) || isResultData.length === 0) {
+        if (!isResultDataset || !Array.isArray(isResultDataset) || isResultDataset.length === 0) {
             alert("Fehler: Keine Result-Daten verfügbar. Bitte führen Sie zuerst das Matching durch.");
             return;
         }
         
-        console.log("CSV Export - isResultData:", isResultData);
+        console.log("CSV Export - isResultDataset:", isResultDataset);
         
         // Header: named dataset columns first (all-NA columns survive jsonlite's omission of NA keys), leftover result keys appended
-        const datensatzSpalten = (Array.isArray(isDateiSpaltenNamen) ? isDateiSpaltenNamen : [])
+        const datasetColumns = (Array.isArray(isColumnNames) ? isColumnNames : [])
             .filter(name => typeof name === 'string' && name.trim() !== '');
-        const allKeys = [...new Set(isResultData.flatMap(row => Object.keys(row)))];
-        const firstRowKeys = Object.keys(isResultData[0]);
-        const headers = datensatzSpalten.length > 0
-            ? datensatzSpalten.concat(allKeys.filter(key => !datensatzSpalten.includes(key)))
+        const allKeys = [...new Set(isResultDataset.flatMap(row => Object.keys(row)))];
+        const firstRowKeys = Object.keys(isResultDataset[0]);
+        const headers = datasetColumns.length > 0
+            ? datasetColumns.concat(allKeys.filter(key => !datasetColumns.includes(key)))
             : firstRowKeys.concat(allKeys.filter(key => !firstRowKeys.includes(key)));
         
         // With replacement, MatchIt assigns no pair IDs (one control can serve several pairs) and match.data() drops the MatchingID column entirely
-        const hasMatchingID = isResultData.some(
+        const hasMatchingID = isResultDataset.some(
             row => Object.prototype.hasOwnProperty.call(row, 'MatchingID')
         );
         if (!hasMatchingID) {
@@ -267,7 +267,7 @@ function Dataexport() {
         
         let csvContent = headers.join(',') + '\n';
         
-        isResultData.forEach(row => {
+        isResultDataset.forEach(row => {
             const values = headers.map(header => {
                 let value = row[header];
                 // Rows without this key (e.g. MatchingID of unmatched units) export as empty cells
@@ -307,7 +307,7 @@ function Dataexport() {
             return;
         }
 
-        const markdown = buildMatchingProtokollMarkdown(protokollDaten());
+        const markdown = buildMatchingProtokollMarkdown(buildProtocolData());
 
         const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8;' });
         const link = document.createElement('a');
@@ -347,7 +347,7 @@ function Dataexport() {
             const backendData = {
                 groupindicator: null,
                 controllvariables: [],
-                mmethod: isMatchingMethode || null,
+                mmethod: isMatchingMethod || null,
                 mdistance: null,
                 mscoremethod: null,
                 mreplace: false,
@@ -357,37 +357,37 @@ function Dataexport() {
                 dataset_json: '',
             };
 
-            if (isMatchingMethode === "Propensity Score") {
+            if (isMatchingMethod === "Propensity Score") {
                 // Effective group indicator: target variable if set, otherwise the chosen group indicator (mirrors the protocol column heads)
-                backendData.groupindicator = isZielvariable !== "defaultZielvariable"
-                    ? isZielvariable
-                    : (isFälleKontrollenGruppenindikator && isFälleKontrollenGruppenindikator !== 'defaultFälleKontrollenGruppenindikator'
-                        ? isFälleKontrollenGruppenindikator
+                backendData.groupindicator = isGroupIndicator !== "defaultGroupIndicator"
+                    ? isGroupIndicator
+                    : (isVariableGroupIndicator && isVariableGroupIndicator !== 'defaultVariableGroupIndicator'
+                        ? isVariableGroupIndicator
                         : null);
                 
-                if (isAllKontrollvariablen && Array.isArray(isAllKontrollvariablen)) {
-                    backendData.controllvariables = isAllKontrollvariablen.map(variable => 
+                if (isAllCovariates && Array.isArray(isAllCovariates)) {
+                    backendData.controllvariables = isAllCovariates.map(variable =>
                         typeof variable === 'object' && variable !== null 
                             ? variable.var || variable.name || variable.label || variable.text || variable
                             : variable
                     ).filter(name => name);
                 }
                 
-                backendData.mdistance = isAlgorithmus !== "defaultAlgo" ? isAlgorithmus : 'nearest';
+                backendData.mdistance = isAlgorithm !== "defaultAlgorithm" ? isAlgorithm : 'nearest';
                 
-                backendData.mscoremethod = isScoreMethode && isScoreMethode !== "defaultScoreMethode" ? isScoreMethode : null;
+                backendData.mscoremethod = isScoreMethod && isScoreMethod !== "defaultScoreMethod" ? isScoreMethod : null;
                 
-                backendData.mreplace = isErsetzung === "TRUE" || isErsetzung === true;
-                backendData.mratio = isVerhältnis !== "defaultVerhältnis" ? parseInt(isVerhältnis) : 1;
+                backendData.mreplace = isReplacement === "TRUE" || isReplacement === true;
+                backendData.mratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
                 
-                if (isÜbereinstimmungswert && isÜbereinstimmungswert !== "defaultÜbereinstimmungswert") {
-                    backendData.mcaliper = parseFloat(isÜbereinstimmungswert);
+                if (isCaliper && isCaliper !== "defaultCaliper") {
+                    backendData.mcaliper = parseFloat(isCaliper);
                 }
                 
-            } else if (isMatchingMethode === "Exaktes Matching") {
-                backendData.groupindicator = isFälleKontrollenGruppenindikator || null;
+            } else if (isMatchingMethod === "Exaktes Matching") {
+                backendData.groupindicator = isVariableGroupIndicator || null;
                 
-                if (isAllMatchingvariablen) {
+                if (isAllMatchingVariables) {
                     const extractVariableNames = (variables) => {
                         if (Array.isArray(variables)) {
                             return variables.map(variable => {
@@ -402,30 +402,30 @@ function Dataexport() {
                         }
                         return [variables];
                     };
-                    backendData.controllvariables = extractVariableNames(isAllMatchingvariablen);
+                    backendData.controllvariables = extractVariableNames(isAllMatchingVariables);
                 }
                 
                 backendData.mdistance = 'exact';
-                backendData.mratio = isVerhältnis !== "defaultVerhältnis" ? parseInt(isVerhältnis) : 1;
+                backendData.mratio = isRatio !== "defaultRatio" ? parseInt(isRatio) : 1;
                 
                 // Tolerances stored per-variable so each entry maps to mcalipervariables (parseFloat on the whole array would only take the first value)
-                if (isMatchingtoleranz && isMatchingtoleranz !== '') {
-                    backendData.mcaliper = Array.isArray(isMatchingtoleranz)
-                        ? isMatchingtoleranz.map(toleranz => {
-                            if (typeof toleranz === 'number') return Number.isFinite(toleranz) ? toleranz : null;
-                            if (typeof toleranz === 'string' && toleranz.trim() !== '') {
-                                const wert = parseFloat(toleranz.trim());
-                                return Number.isFinite(wert) ? wert : null;
+                if (isMatchingTolerances && isMatchingTolerances !== '') {
+                    backendData.mcaliper = Array.isArray(isMatchingTolerances)
+                        ? isMatchingTolerances.map(toleranceValue => {
+                            if (typeof toleranceValue === 'number') return Number.isFinite(toleranceValue) ? toleranceValue : null;
+                            if (typeof toleranceValue === 'string' && toleranceValue.trim() !== '') {
+                                const parsedValue = parseFloat(toleranceValue.trim());
+                                return Number.isFinite(parsedValue) ? parsedValue : null;
                             }
                             return null;
                         })
-                        : parseFloat(isMatchingtoleranz);
+                        : parseFloat(isMatchingTolerances);
                     backendData.mcalipervariables = backendData.controllvariables;
                 }
             }
 
-            if (isResultData && Array.isArray(isResultData)) {
-                backendData.dataset_json = JSON.stringify(isResultData);
+            if (isResultDataset && Array.isArray(isResultDataset)) {
+                backendData.dataset_json = JSON.stringify(isResultDataset);
             } else {
                 backendData.dataset_json = JSON.stringify([]);
             }
@@ -455,18 +455,18 @@ function Dataexport() {
     }, [setDisclaimer]);
 
     function deleteAllData() {
-        setDatenquelle("defaultQuelle");
-        setDatei("defaultDatei");
-        setMatchingMethode("defaultMethode");
-        setZielvariable("defaultZielvariable");
-        setKontrollvariablen("defaultKontrollvariablen");
-        setVerhältnis("defaultVerhältnis");
-        setVerhältnisNav("defaultVerhältnis");
-        setScoreMethode("defaultScoreMethode");
-        setAlgorithmus("defaultAlgo");
-        setErsetzung("defaultErsetz");
-        setÜbereinstimmungswert("defaultÜbereinstimmungswert");
-        setVollständigedatei("defaultVollständigedatei");
+        setDataSource("defaultDataSource");
+        setFile("defaultFile");
+        setMatchingMethod("defaultMatchingMethod");
+        setGroupIndicator("defaultGroupIndicator");
+        setCovariates("defaultCovariates");
+        setRatio("defaultRatio");
+        setRatioNav("defaultRatio");
+        setScoreMethod("defaultScoreMethod");
+        setAlgorithm("defaultAlgorithm");
+        setReplacement("defaultReplacement");
+        setCaliper("defaultCaliper");
+        setFullDataset("defaultFullDataset");
     };
 
     return (
@@ -517,7 +517,7 @@ function Dataexport() {
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float: 'right', bottom: 0, gap: '2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item>
-                    <Link style={{ textDecoration: "none" }} to='/Matching-Ergebnis'><Button sx={{
+                    <Link style={{ textDecoration: "none" }} to='/matching-results'><Button sx={{
                         height: "100%",
                         width: "auto",
                         borderColor: "#1d4189",
@@ -528,8 +528,8 @@ function Dataexport() {
                 <Grid item>
                     <Link style={{ textDecoration: "none" }} onClick={() => {
                         deleteAllData();
-                        setWorkflow("Startseite")
-                    }} to='/Startseite'><Button sx={{
+                        setWorkflow("home")
+                    }} to='/home'><Button sx={{
                         height: "100%",
                         width: "auto",
                         color: "white",
@@ -559,17 +559,17 @@ function Dataexport() {
                     Die folgenden Einstellungen werden gespeichert:
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 1, pl: 2 }}>
-                    • Matching-Methode: {matchingMethodLabel(isMatchingMethode)}<br/>
-                    {isMatchingMethode === "Propensity Score" ? (
+                    • Matching-Methode: {matchingMethodLabel(isMatchingMethod)}<br/>
+                    {isMatchingMethod === "Propensity Score" ? (
                         <>
-                            {isZielvariable && isZielvariable !== "defaultZielvariable" && (
-                                <>• Zielvariable: {isZielvariable}<br/></>
+                            {isGroupIndicator && isGroupIndicator !== "defaultGroupIndicator" && (
+                                <>• Zielvariable: {isGroupIndicator}<br/></>
                             )}
-                            {isKontrollvariablen && isKontrollvariablen !== "defaultKontrollvariablen" && isKontrollvariablen.length > 0 && (
+                            {isCovariates && isCovariates !== "defaultCovariates" && isCovariates.length > 0 && (
                                 <>• Kontrollvariablen: {
                                     (() => {
-                                        // isAllKontrollvariablen holds the actual variable names; isKontrollvariablen may hold a display string
-                                        const variables = isAllKontrollvariablen || isKontrollvariablen;
+                                        // isAllCovariates holds the actual variable names; isCovariates may hold a display string
+                                        const variables = isAllCovariates || isCovariates;
                                         console.log('DEBUG variables:', variables, 'Type:', typeof variables, 'IsArray:', Array.isArray(variables));
                                         
                                         if (Array.isArray(variables)) {
@@ -588,55 +588,55 @@ function Dataexport() {
                                     })()
                                 }<br/></>
                             )}
-                            {isVerhältnis && isVerhältnis !== "defaultVerhältnis" && (
-                                <>• Verhältnis: 1:{isVerhältnis}<br/></>
+                            {isRatio && isRatio !== "defaultRatio" && (
+                                <>• Verhältnis: 1:{isRatio}<br/></>
                             )}
-                            {isScoreMethode && isScoreMethode !== "defaultScoreMethode" && (
-                                <>• Score-Methode: {isScoreMethode}<br/></>
+                            {isScoreMethod && isScoreMethod !== "defaultScoreMethod" && (
+                                <>• Score-Methode: {isScoreMethod}<br/></>
                             )}
-                            {isAlgorithmus && isAlgorithmus !== "defaultAlgo" && (
-                                <>• Algorithmus: {isAlgorithmus}<br/></>
+                            {isAlgorithm && isAlgorithm !== "defaultAlgorithm" && (
+                                <>• Algorithmus: {isAlgorithm}<br/></>
                             )}
-                            {isÜbereinstimmungswert && isÜbereinstimmungswert !== "defaultÜbereinstimmungswert" && (
-                                <>• Übereinstimmungswert: ±{isÜbereinstimmungswert}<br/></>
+                            {isCaliper && isCaliper !== "defaultCaliper" && (
+                                <>• Übereinstimmungswert: ±{isCaliper}<br/></>
                             )}
-                            {isErsetzung !== undefined && (
-                                <>• Ersetzung: {isErsetzung === "TRUE" || isErsetzung === true ? 'Ja' : 'Nein'}<br/></>
+                            {isReplacement !== undefined && (
+                                <>• Ersetzung: {isReplacement === "TRUE" || isReplacement === true ? 'Ja' : 'Nein'}<br/></>
                             )}
                         </>
-                    ) : isMatchingMethode === "Exaktes Matching" ? (
+                    ) : isMatchingMethod === "Exaktes Matching" ? (
                         <>
-                            {isFälleKontrollenGruppenindikator && (
-                                <>• Vergleichsgruppen: {isFälleKontrollenGruppenindikator}<br/></>
+                            {isVariableGroupIndicator && (
+                                <>• Vergleichsgruppen: {isVariableGroupIndicator}<br/></>
                             )}
-                            {isAllMatchingvariablen && isAllMatchingvariablen !== '' && (
+                            {isAllMatchingVariables && isAllMatchingVariables !== '' && (
                                 <>• Matching-Variablen: {
-                                    Array.isArray(isAllMatchingvariablen) 
-                                        ? isAllMatchingvariablen.map(variable => 
+                                    Array.isArray(isAllMatchingVariables)
+                                        ? isAllMatchingVariables.map(variable =>
                                             typeof variable === 'object' && variable !== null 
                                                 ? variable.var || variable.name || variable.label || variable.text || ''
                                                 : variable
                                           ).filter(name => name).join(', ')
-                                        : (typeof isAllMatchingvariablen === 'object' && isAllMatchingvariablen !== null
-                                            ? isAllMatchingvariablen.var || isAllMatchingvariablen.name || isAllMatchingvariablen.label || isAllMatchingvariablen.text || ''
-                                            : isAllMatchingvariablen)
+                                        : (typeof isAllMatchingVariables === 'object' && isAllMatchingVariables !== null
+                                            ? isAllMatchingVariables.var || isAllMatchingVariables.name || isAllMatchingVariables.label || isAllMatchingVariables.text || ''
+                                            : isAllMatchingVariables)
                                 }<br/></>
                             )}
-                            {isMatchingtoleranz && isMatchingtoleranz !== '' && (
+                            {isMatchingTolerances && isMatchingTolerances !== '' && (
                                 <>• Matching-Toleranz: {
-                                    Array.isArray(isMatchingtoleranz) 
-                                        ? isMatchingtoleranz.map(tol => typeof tol === 'string' ? tol.trim() : tol).join(', ')
-                                        : (typeof isMatchingtoleranz === 'object' 
-                                            ? JSON.stringify(isMatchingtoleranz) 
-                                            : isMatchingtoleranz)
+                                    Array.isArray(isMatchingTolerances)
+                                        ? isMatchingTolerances.map(tol => typeof tol === 'string' ? tol.trim() : tol).join(', ')
+                                        : (typeof isMatchingTolerances === 'object'
+                                            ? JSON.stringify(isMatchingTolerances)
+                                            : isMatchingTolerances)
                                 }<br/></>
                             )}
-                            {isVerhältnis && isVerhältnis !== "defaultVerhältnis" && (
-                                <>• Matching-Verhältnis: 1:{isVerhältnis}<br/></>
+                            {isRatio && isRatio !== "defaultRatio" && (
+                                <>• Matching-Verhältnis: 1:{isRatio}<br/></>
                             )}
                         </>
                     ) : (
-                        <>• Algorithmus: {isAlgorithmus}<br/></>
+                        <>• Algorithmus: {isAlgorithm}<br/></>
                     )}
                 </Typography>
             </DialogContent>
@@ -661,4 +661,4 @@ function Dataexport() {
     );
 }
 
-export default Dataexport;
+export default DataExport;

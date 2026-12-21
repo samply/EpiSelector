@@ -22,18 +22,18 @@ import AppContext from '../../AppContext';
 import Grid from '@mui/material/Grid';
 
 
-function MatchingMethode() {
+function MatchingMethod() {
 
-    const { setMatchingMethode, isMatchingMethode, isVollständigeDatei, setWorkflow } = useContext(AppContext);
-    const [isActiveAusgVar, setIsActiveAusgVar] = useState(false);
+    const { setMatchingMethod, isMatchingMethod, isFullDataset, setWorkflow } = useContext(AppContext);
+    const [isVariableMatchingSelected, setIsVariableMatchingSelected] = useState(false);
     const [isActivePropS, setIsActivePropS] = useState(false);
-    const [isgewählteMethode, setgewählteMethode] = useState(false);
+    const [isSelectedMethod, setSelectedMethod] = useState(false);
 
     const handleClickOptionAusgVar = () => {
-        if (!isActiveAusgVar) {
-            setIsActiveAusgVar(true);
-            setMatchingMethode('Exaktes Matching');
-            setgewählteMethode('Exaktes Matching');
+        if (!isVariableMatchingSelected) {
+            setIsVariableMatchingSelected(true);
+            setMatchingMethod('Exaktes Matching');
+            setSelectedMethod('Exaktes Matching');
             setIsActivePropS(false);
         }
     };
@@ -41,24 +41,24 @@ function MatchingMethode() {
     const handleClickOptionPropS = () => {
         if (!isActivePropS) {
             setIsActivePropS(true);
-            setMatchingMethode('Propensity Score');
-            setgewählteMethode('Propensity Score');
-            setIsActiveAusgVar(false);
+            setMatchingMethod('Propensity Score');
+            setSelectedMethod('Propensity Score');
+            setIsVariableMatchingSelected(false);
         }
     };
 
     let toFunction = () => {
-        if(isgewählteMethode==="Exaktes Matching"){
-            return "/Matchingvariablen";
+        if(isSelectedMethod==="Exaktes Matching"){
+            return "/matching-variables";
         }
-        if(isgewählteMethode==="Propensity Score"){
-            return "/Zielvariable";
+        if(isSelectedMethod==="Propensity Score"){
+            return "/group-indicator";
         }
     };
 
-    function löschen(){
-        setMatchingMethode('defaultMethode');
-        setIsActiveAusgVar(false);
+    function clearSelection(){
+        setMatchingMethod('defaultMatchingMethod');
+        setIsVariableMatchingSelected(false);
         setIsActivePropS(false);
     }
 
@@ -112,8 +112,8 @@ function MatchingMethode() {
                     <FormGroup style={{display: "flex", flexFlow: "row", justifyContent: "space-evenly", gap: "25px"}}>
                         <Box
                             style={{
-                                backgroundColor: isActiveAusgVar || isMatchingMethode === "Exaktes Matching" ? "#1d4189" : '#E8E9EB',
-                                color: isActiveAusgVar || isMatchingMethode === "Exaktes Matching" ? "white" : "#666666",
+                                backgroundColor: isVariableMatchingSelected || isMatchingMethod === "Exaktes Matching" ? "#1d4189" : '#E8E9EB',
+                                color: isVariableMatchingSelected || isMatchingMethod === "Exaktes Matching" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "15rem",
@@ -121,7 +121,7 @@ function MatchingMethode() {
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActiveAusgVar || isMatchingMethode === "Exaktes Matching" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isVariableMatchingSelected || isMatchingMethod === "Exaktes Matching" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOptionAusgVar}
                         > Variablen <br/> Matching
@@ -129,8 +129,8 @@ function MatchingMethode() {
 
                         <Box
                             style={{
-                                backgroundColor: isActivePropS || isMatchingMethode === "Propensity Score" ? "#1d4189" : '#E8E9EB',
-                                color: isActivePropS || isMatchingMethode === "Propensity Score" ? "white" : "#666666",
+                                backgroundColor: isActivePropS || isMatchingMethod === "Propensity Score" ? "#1d4189" : '#E8E9EB',
+                                color: isActivePropS || isMatchingMethod === "Propensity Score" ? "white" : "#666666",
                                 fontSize: "large",
                                 display: "flex",
                                 width: "15rem",
@@ -138,7 +138,7 @@ function MatchingMethode() {
                                 alignItems: "center",
                                 justifyContent: "space-evenly",
                                 borderRadius: "15px",
-                                boxShadow: isActivePropS || isMatchingMethode === "Propensity Score" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                boxShadow: isActivePropS || isMatchingMethod === "Propensity Score" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                             }}
                             onClick={handleClickOptionPropS}
                         > Propensity Score Matching
@@ -151,8 +151,8 @@ function MatchingMethode() {
 
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item> <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("Datei-hochladen")
-                }} to='/Datei-hochladen'><Button sx={{
+                    setWorkflow("uploadData")
+                }} to='/upload-data'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -166,19 +166,19 @@ function MatchingMethode() {
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
                 <Link style={{textDecoration: "none"}} to={toFunction()} onClick={() => {
-                    if (isMatchingMethode === "Exaktes Matching") {
-                        visitedSite("matchingvariablen");
-                        setWorkflow("Matchingvariablen");
+                    if (isMatchingMethod === "Exaktes Matching") {
+                        visitedSite("matching-variables");
+                        setWorkflow("matchingVariables");
                     }
-                    if (isMatchingMethode === "Propensity Score") {
-                        visitedSite("zielvariable");
-                        setWorkflow("Zielvariable")
+                    if (isMatchingMethod === "Propensity Score") {
+                        visitedSite("group-indicator");
+                        setWorkflow("groupIndicator")
                     }
-                    if (isMatchingMethode === "defaultMethode") {
+                    if (isMatchingMethod === "defaultMatchingMethod") {
                         setOpen(true);
                         setPlaceholder(false);
                     }
@@ -196,4 +196,4 @@ function MatchingMethode() {
     );
 }
 
-export default MatchingMethode;
+export default MatchingMethod;

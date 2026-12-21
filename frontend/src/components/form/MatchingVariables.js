@@ -15,19 +15,19 @@ import Card from "@mui/material/Card";
 import Grid from '@mui/material/Grid';
 
 
-function Matchingvariablen({ setMatchingvariablen, setAllMatchingvariablen, isDateiSpaltenNamen, isAllMatchingvariablen, setWorklfow}) {
+function MatchingVariables({ setMatchingVariables, setAllMatchingVariables, isColumnNames, isAllMatchingVariables, setWorkflow}) {
 
-    console.log(isDateiSpaltenNamen);
-    console.log(isDateiSpaltenNamen.length);
+    console.log(isColumnNames);
+    console.log(isColumnNames.length);
 
     let resultArray = [];
 
-    for (let i = 0; i < isDateiSpaltenNamen.length; i++) {
+    for (let i = 0; i < isColumnNames.length; i++) {
         // Skip unnamed columns (e.g. the row number column that R's write.csv adds); ids stay the column index
-        if (isDateiSpaltenNamen[i].trim() === "") { continue; }
+        if (isColumnNames[i].trim() === "") { continue; }
         const tempObj = {
             id: i,
-            var: isDateiSpaltenNamen[i]
+            var: isColumnNames[i]
         };
         resultArray.push(tempObj);
     }
@@ -40,22 +40,22 @@ function Matchingvariablen({ setMatchingvariablen, setAllMatchingvariablen, isDa
         selectedRowsData.forEach((row) => { console.log(row.var); kVarray.push(row); });
         console.log("kVarray:" + kVarray);
 
-        setAllMatchingvariablen(kVarray);
+        setAllMatchingVariables(kVarray);
 
-        if (selectedRowsData.length != []) { setMatchingvariablen(selectedRowsData.length + " Matchingvariablen"); }
+        if (selectedRowsData.length != []) { setMatchingVariables(selectedRowsData.length + " Matchingvariablen"); }
     };
 
-    console.log(isAllMatchingvariablen);
+    console.log(isAllMatchingVariables);
 
-    const [selectionModel, setSelectionModel] = useState(()=> {let tmpArray=[]; for(let i =0; i<isAllMatchingvariablen.length; i++){ tmpArray.push(isAllMatchingvariablen[i].id); } return tmpArray});
+    const [selectionModel, setSelectionModel] = useState(()=> {let tmpArray=[]; for(let i =0; i<isAllMatchingVariables.length; i++){ tmpArray.push(isAllMatchingVariables[i].id); } return tmpArray});
 
     const columns = [
         { field: 'id', headerName: 'ID', width: 0, hide: true },
         { field: 'var', headerName: 'Variable', width: 510 },
     ];
 
-    function löschen() {
-        setMatchingvariablen('defaultMatchingvariablen');
+    function clearSelection() {
+        setMatchingVariables('defaultMatchingVariables');
         onRowsSelectionHandler([]);
         setSelectionModel('');
     }
@@ -101,8 +101,8 @@ function Matchingvariablen({ setMatchingvariablen, setAllMatchingvariablen, isDa
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item> <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorklfow("Matching-Methode")
-                }} to='/Matching-Methode'><Button sx={{
+                    setWorkflow("matchingMethod")
+                }} to='/matching-method'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -116,12 +116,12 @@ function Matchingvariablen({ setMatchingvariablen, setAllMatchingvariablen, isDa
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
-                <Link style={{textDecoration: "none"}} to='/Matchingtoleranz' onClick={() => {
-                    visitedSite("matchingtoleranz");
-                    setWorklfow("Matchingtoleranz")
+                <Link style={{textDecoration: "none"}} to='/matching-tolerances' onClick={() => {
+                    visitedSite("matching-tolerances");
+                    setWorkflow("matchingTolerances")
                 }}><Button sx={{
                     height: "100%",
                     width: "auto",
@@ -137,4 +137,4 @@ function Matchingvariablen({ setMatchingvariablen, setAllMatchingvariablen, isDa
     );
 }
 
-export default Matchingvariablen;
+export default MatchingVariables;

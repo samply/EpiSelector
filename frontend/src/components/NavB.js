@@ -39,12 +39,12 @@ export function visitedSite(icon){
 
 
 
-function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflow, isDatenquelle, isDatei, isMatchingMethode, isZielvariable, isKontrollvariablen, isAllMatchingvariablen, isAllKontrollvariablen, isMatchingvariablen, isMatchingtoleranz, isMatchingtoleranzChip, isFälleKontrollenGruppenindikator,isFKChip, isVerhältnis,isVerhältnisNav, isScoreMethode, isScoreMethodeNav, isAlgorithmus, isAlgorithmusNav, isErsetzung, isErsetzungNav, isÜbereinstimmungswert}) {
+function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClickedCovariates, setClickedCovariates, setWorkflow, isDataSource, isFile, isMatchingMethod, isGroupIndicator, isCovariates, isAllMatchingVariables, isAllCovariates, isMatchingVariables, isMatchingTolerances, isMatchingTolerancesChip, isVariableGroupIndicator,isGroupIndicatorChip, isRatio,isRatioNav, isScoreMethod, isScoreMethodNav, isAlgorithm, isAlgorithmNav, isReplacement, isReplacementNav, isCaliper}) {
     const [expanded, setExpanded] = React.useState(false);
     const [expanded1, setExpanded1] = React.useState(false);
 
-    const[isKVarray, setKVarray] = useState(isAllKontrollvariablen);
-    const[isMVarray, setMVarray] = useState(isAllMatchingvariablen);
+    const[isCovariatesArray, setCovariatesArray] = useState(isAllCovariates);
+    const[isMatchingVariablesArray, setMatchingVariablesArray] = useState(isAllMatchingVariables);
 
 
     const handleExpandClick = () => {
@@ -61,24 +61,24 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
     };
 
     let openNavigation;
-    if(isMatchingMethode === "defaultMethode"){
+    if(isMatchingMethod === "defaultMatchingMethod"){
         openNavigation = false;
     }else{
         openNavigation=true;
     }
 
-    let isDefaultMethode = false;
-    if(isMatchingMethode==="Exaktes Matching"){
-        isDefaultMethode = false;
+    let isPropensityScoreMethod = false;
+    if(isMatchingMethod==="Exaktes Matching"){
+        isPropensityScoreMethod = false;
     }else{
-        if(isMatchingMethode==="Propensity Score"){
-            isDefaultMethode = true;
+        if(isMatchingMethod==="Propensity Score"){
+            isPropensityScoreMethod = true;
         }
     }
 
 
-    function dropKV() {
-        isAllKontrollvariablen.map(fruit => <div key={fruit}>{fruit.var}</div>)
+    function dropCovariates() {
+        isAllCovariates.map(fruit => <div key={fruit}>{fruit.var}</div>)
     }
 
     return (
@@ -95,13 +95,13 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                 <TimelineOppositeContent sx={{flex: 0}} color="textSecondary">
                                 </TimelineOppositeContent>
                                 <TimelineSeparator>
-                                    <TimelineDot id="datenquelle"><BlurCircularOutlinedIcon/></TimelineDot>
+                                    <TimelineDot id="data-source"><BlurCircularOutlinedIcon/></TimelineDot>
                                     <TimelineConnector/>
                                 </TimelineSeparator>
                                 <TimelineContent>
-                                    <Link to='/Datenquelle' style={linkStyle} onClick={() => {
-                                        visitedSite("datenquelle");
-                                        setWorkflow("Datenquelle");
+                                    <Link to='/data-source' style={linkStyle} onClick={() => {
+                                        visitedSite("data-source");
+                                        setWorkflow("dataSource");
                                     }}>Datenquelle wählen
                                         <br/>
                                         <div style={{
@@ -116,8 +116,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                             color: "white",
                                             justifyContent: "baseline",
                                             paddingTop: "1%",
-                                            visibility: isDatenquelle === "defaultQuelle" ? "hidden" : "visible",
-                                        }}>{isDatenquelle}</div>
+                                            visibility: isDataSource === "defaultDataSource" ? "hidden" : "visible",
+                                        }}>{isDataSource}</div>
                                     </Link>
                                 </TimelineContent>
                             </TimelineItem>
@@ -126,11 +126,11 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                 <TimelineOppositeContent sx={{flex: 0}} color="textSecondary">
                                 </TimelineOppositeContent>
                                 <TimelineSeparator>
-                                <TimelineDot id="dateihochladen"><UploadFileIcon/></TimelineDot>
+                                <TimelineDot id="upload-data"><UploadFileIcon/></TimelineDot>
                                 <TimelineConnector/>
                                 </TimelineSeparator>
                                 <TimelineContent>
-                                <Link to='/Datei-hochladen' onClick={()=>{visitedSite("dateihochladen");  setWorkflow("Datei-hochladen");}} style={linkStyle}>
+                                <Link to='/upload-data' onClick={()=>{visitedSite("upload-data");  setWorkflow("uploadData");}} style={linkStyle}>
                                 Datei hochladen<br/>
                                     <div
                                         style={{display: "flex",
@@ -144,8 +144,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                         color: "white",
                                         justifyContent: "baseline",
                                         paddingTop:"1%",
-                                        visibility: isDatei === "defaultDatei" ? "hidden" : "visible" ,
-                                    }}> {isDatei}</div>
+                                        visibility: isFile === "defaultFile" ? "hidden" : "visible" ,
+                                    }}> {isFile}</div>
                                 </Link>
                                 </TimelineContent>
                                 </TimelineItem>
@@ -154,10 +154,10 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                 <TimelineOppositeContent sx={{ flex: 0 }} color="textSecondary">
                                 </TimelineOppositeContent>
                                 <TimelineSeparator>
-                                    <TimelineDot id="matchingmethode"><JoinLeftIcon/></TimelineDot>
+                                    <TimelineDot id="matching-method"><JoinLeftIcon/></TimelineDot>
                                     <TimelineConnector/>
                                 </TimelineSeparator>
-                                <TimelineContent><Link to='/Matching-Methode' onClick={()=>{visitedSite("matchingmethode"); setWorkflow("Matching-Methode")}}
+                                <TimelineContent><Link to='/matching-method' onClick={()=>{visitedSite("matching-method"); setWorkflow("matchingMethod")}}
                                                        style={linkStyle}>Matching-Methode <br/><div style={{  display: "flex",
                                     paddingLeft: "10%",
                                     paddingRight: "10%",
@@ -169,26 +169,26 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                     color: "white",
                                     justifyContent: "baseline",
                                     paddingTop:"1%",
-                                    visibility: isMatchingMethode === "defaultMethode" ? "hidden" : "visible" ,
-                                }}> {matchingMethodLabel(isMatchingMethode)}</div></Link></TimelineContent>
+                                    visibility: isMatchingMethod === "defaultMatchingMethod" ? "hidden" : "visible" ,
+                                }}> {matchingMethodLabel(isMatchingMethod)}</div></Link></TimelineContent>
                             </TimelineItem>
 
                              {
                                  openNavigation ? (
 
-                                 isDefaultMethode ? (
+                                 isPropensityScoreMethod ? (
                                      <div>
                                          <TimelineItem>
                                              <TimelineOppositeContent sx={{ flex: 0 }} color="textSecondary">
 
                                              </TimelineOppositeContent>
                                              <TimelineSeparator>
-                                                 <TimelineDot id="zielvariable"><TollIcon/></TimelineDot>
+                                                 <TimelineDot id="group-indicator"><TollIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent> <Link to='/Zielvariable' onClick={()=> {
-                                                 visitedSite("zielvariable");
-                                                 setWorkflow("Zielvariable");
+                                             <TimelineContent> <Link to='/group-indicator' onClick={()=> {
+                                                 visitedSite("group-indicator");
+                                                 setWorkflow("groupIndicator");
                                              }}
                                                  style={linkStyle}>Zielvariable <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -201,21 +201,21 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  color: "white",
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
-                                                 visibility: isZielvariable === "defaultZielvariable" ? "hidden" : "visible" ,
-                                             }}> {isZielvariable}</div></Link></TimelineContent>
+                                                 visibility: isGroupIndicator === "defaultGroupIndicator" ? "hidden" : "visible" ,
+                                             }}> {isGroupIndicator}</div></Link></TimelineContent>
                                          </TimelineItem>
 
                                      <TimelineItem>
                                          <TimelineOppositeContent sx={{ flex: 0 }} color="textSecondary">
                                          </TimelineOppositeContent>
                                          <TimelineSeparator>
-                                             <TimelineDot id="kontrollvariablen"><ListAltIcon/></TimelineDot>
+                                             <TimelineDot id="covariates"><ListAltIcon/></TimelineDot>
                                              <TimelineConnector/>
                                          </TimelineSeparator>
                                          <TimelineContent>
-                                             <Link to='/Kontrollvariablen' onClick={()=> {
-                                             visitedSite("kontrollvariablen");
-                                             setWorkflow("Kontrollvariablen");
+                                             <Link to='/covariates' onClick={()=> {
+                                             visitedSite("covariates");
+                                             setWorkflow("covariates");
                                              setExpanded(!expanded);
                                          }}
                                              style={linkStyle}>Kontrollvariablen <br/>
@@ -232,13 +232,13 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                              justifyContent: "baseline",
                                              paddingTop:"1%",
                                              marginBottom:"4px",
-                                             visibility: isKontrollvariablen === "defaultKontrollvariablen" ? "hidden" : "visible"}}>
-                                             {isKontrollvariablen}
+                                             visibility: isCovariates === "defaultCovariates" ? "hidden" : "visible"}}>
+                                             {isCovariates}
                                          </div>
                                              <Collapse in={expanded}  >
                                                  {() => {
-                                                     if(isAllKontrollvariablen.length > 0){
-                                                         isAllKontrollvariablen.map(fruit => <div key={fruit}>{fruit.var}</div>)}
+                                                     if(isAllCovariates.length > 0){
+                                                         isAllCovariates.map(fruit => <div key={fruit}>{fruit.var}</div>)}
                                                  }}
                                              </Collapse>
                                          </TimelineContent>
@@ -250,12 +250,12 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                              </TimelineOppositeContent>
                                              <TimelineSeparator>
-                                                 <TimelineDot id="matchingverhältnis"><AnalyticsIcon/></TimelineDot>
+                                                 <TimelineDot id="matching-ratio"><AnalyticsIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent><Link to='/Matching-Verhältnis' onClick={()=> {
-                                                 visitedSite("matchingverhältnis");
-                                                 setWorkflow("MatchingVerhältnis")
+                                             <TimelineContent><Link to='/matching-ratio' onClick={()=> {
+                                                 visitedSite("matching-ratio");
+                                                 setWorkflow("matchingRatio")
                                              }} style={linkStyle}>
                                                  Matching-Verhältnis  <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -268,8 +268,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  color: "white",
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
-                                                 visibility: isVerhältnisNav === "defaultVerhältnis" ? "hidden" : "visible" ,
-                                             }}> {isVerhältnisNav}</div></Link></TimelineContent>
+                                                 visibility: isRatioNav === "defaultRatio" ? "hidden" : "visible" ,
+                                             }}> {isRatioNav}</div></Link></TimelineContent>
                                          </TimelineItem>
 
                                          <TimelineItem>
@@ -277,12 +277,12 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                              </TimelineOppositeContent>
                                              <TimelineSeparator>
-                                                 <TimelineDot id="scoremethode" size="small"><CalculateIcon/></TimelineDot>
+                                                 <TimelineDot id="score-method" size="small"><CalculateIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent size="small"> <Link to='/MethodeScoreBerechnung' onClick={()=> {
-                                                 visitedSite("scoremethode");
-                                                 setWorkflow("ScoreBerechnung");
+                                             <TimelineContent size="small"> <Link to='/score-method' onClick={()=> {
+                                                 visitedSite("score-method");
+                                                 setWorkflow("scoreMethod");
                                              }}
                                                  style={linkStyle}>Methode der Score-Berechnung<br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -295,8 +295,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  color: "white",
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
-                                                 visibility: isScoreMethodeNav === "defaultScoreMethode" ? "hidden" : "visible" ,
-                                             }}> {isScoreMethodeNav}</div></Link></TimelineContent>
+                                                 visibility: isScoreMethodNav === "defaultScoreMethod" ? "hidden" : "visible" ,
+                                             }}> {isScoreMethodNav}</div></Link></TimelineContent>
                                          </TimelineItem>
 
                                          <TimelineItem>
@@ -304,12 +304,12 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                              </TimelineOppositeContent>
                                              <TimelineSeparator>
-                                                 <TimelineDot id="algorithmus" size="small"><BlurOnIcon/></TimelineDot>
+                                                 <TimelineDot id="matching-algorithm" size="small"><BlurOnIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent size="small"> <Link to='/MatchingAlgorithmus' onClick={()=> {
-                                                 visitedSite("algorithmus");
-                                                 setWorkflow("Matching-Algorithmus");
+                                             <TimelineContent size="small"> <Link to='/matching-algorithm' onClick={()=> {
+                                                 visitedSite("matching-algorithm");
+                                                 setWorkflow("matchingAlgorithm");
                                              }}
                                                  style={linkStyle}>Matching-Algorithmus<br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -322,21 +322,21 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  color: "white",
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
-                                                 visibility: isAlgorithmusNav === "defaultAlgo" ? "hidden" : "visible" ,
-                                             }}>{isAlgorithmusNav} </div></Link></TimelineContent> 
+                                                 visibility: isAlgorithmNav === "defaultAlgorithm" ? "hidden" : "visible" ,
+                                             }}>{isAlgorithmNav} </div></Link></TimelineContent>
                                          </TimelineItem>
 
-                                         <TimelineItem sx={{display: isAlgorithmus === "Optimal Matching" ? "none" : undefined}}>
+                                         <TimelineItem sx={{display: isAlgorithm === "Optimal Matching" ? "none" : undefined}}>
                                              <TimelineOppositeContent sx={{ flex: 0 }} color="textSecondary">
 
                                              </TimelineOppositeContent>
                                              <TimelineSeparator>
-                                                 <TimelineDot id="übereinstimmung" size="small"><SquareFootIcon/></TimelineDot>
+                                                 <TimelineDot id="caliper" size="small"><SquareFootIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent size="small"> <Link to='/ÜbereinstimmungPropensityScore' onClick={()=> {
-                                                 visitedSite("übereinstimmung");
-                                                 setWorkflow("Übereinstimmung");
+                                             <TimelineContent size="small"> <Link to='/propensity-score-caliper' onClick={()=> {
+                                                 visitedSite("caliper");
+                                                 setWorkflow("caliper");
                                              }}
                                                  style={linkStyle}>Übereinstimmung des Prop.-Scores <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -349,8 +349,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  color: "white",
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
-                                                 visibility: isÜbereinstimmungswert === "defaultÜbereinstimmungswert" ? "hidden" : "visible" ,
-                                             }}> ±{isÜbereinstimmungswert}</div></Link></TimelineContent>
+                                                 visibility: isCaliper === "defaultCaliper" ? "hidden" : "visible" ,
+                                             }}> ±{isCaliper}</div></Link></TimelineContent>
                                          </TimelineItem>
                                      </div>
 
@@ -360,13 +360,13 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                          </TimelineOppositeContent>
                                          <TimelineSeparator>
-                                             <TimelineDot id="matchingvariablen"><ListAltIcon/></TimelineDot>
+                                             <TimelineDot id="matching-variables"><ListAltIcon/></TimelineDot>
                                              <TimelineConnector/>
                                          </TimelineSeparator>
                                          <TimelineContent>
-                                             <Link to='/Matchingvariablen' onClick={()=> {
-                                                 visitedSite("matchingvaraiblen");
-                                                 setWorkflow("Matchingvaraiblen");
+                                             <Link to='/matching-variables' onClick={()=> {
+                                                 visitedSite("matching-variables");
+                                                 setWorkflow("matchingVariables");
                                                  setExpanded1(!expanded1);
                                              }}
                                                    style={linkStyle}>Matching-Variablen <br/>
@@ -383,8 +383,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                              justifyContent: "baseline",
                                              paddingTop:"1%",
                                              marginBottom:"4px",
-                                             visibility: isMatchingvariablen === "defaultMatchingvariablen" ? "hidden" : "visible"}}>
-                                             {isMatchingvariablen}
+                                             visibility: isMatchingVariables === "defaultMatchingVariables" ? "hidden" : "visible"}}>
+                                             {isMatchingVariables}
                                          </div>
                                              {/* <div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -398,9 +398,9 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
                                                  marginBottom:"4px",
-                                                 visibility: isKontrollvariablen === "defaultKontrollvariablen" ? "hideen" : "visible",
+                                                 visibility: isCovariates === "defaultCovariates" ? "hideen" : "visible",
 
-                                             }}>{isKontrollvariablen}</div>*/}
+                                             }}>{isCovariates}</div>*/}
                                              <Collapse in={expanded1} style={{  display: "flex",
                                                  paddingLeft: "10%",
                                                  paddingRight: "10%",
@@ -414,8 +414,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  paddingTop:"1%",
                                                  marginBottom:"4px",}} >
                                                  {() => {
-                                                     if(isAllMatchingvariablen.length > 0){
-                                                         isAllMatchingvariablen.map(fruit => <div key={fruit}>{fruit.var}</div>)}
+                                                     if(isAllMatchingVariables.length > 0){
+                                                         isAllMatchingVariables.map(fruit => <div key={fruit}>{fruit.var}</div>)}
                                                  }}
                                              </Collapse>
                                          </TimelineContent>
@@ -426,12 +426,12 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                              </TimelineOppositeContent>
                                              <TimelineSeparator>
-                                                 <TimelineDot id="matchingtoleranz"><PhotoSizeSelectSmallIcon/></TimelineDot>
+                                                 <TimelineDot id="matching-tolerances"><PhotoSizeSelectSmallIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent> <Link to='/Matchingtoleranz' onClick={()=> {
-                                                 visitedSite("matchingtoleranz");
-                                                 setWorkflow("Matchingtoleranz");
+                                             <TimelineContent> <Link to='/matching-tolerances' onClick={()=> {
+                                                 visitedSite("matching-tolerances");
+                                                 setWorkflow("matchingTolerances");
                                              }}
                                                  style={linkStyle}>Matching-Toleranz <br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -444,8 +444,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  color: "white",
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
-                                                 visibility: isMatchingtoleranzChip === "" ? "hidden" : "visible" ,
-                                             }}>{isMatchingtoleranzChip} </div></Link></TimelineContent>
+                                                 visibility: isMatchingTolerancesChip === "" ? "hidden" : "visible" ,
+                                             }}>{isMatchingTolerancesChip} </div></Link></TimelineContent>
                                          </TimelineItem>
 
                                          <TimelineItem>
@@ -453,12 +453,12 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                              </TimelineOppositeContent>
                                              <TimelineSeparator>
-                                                 <TimelineDot id="fällekontrollen"><DonutSmallIcon/></TimelineDot>
+                                                 <TimelineDot id="variable-group-indicator"><DonutSmallIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent> <Link to='/FälleKontrollen' onClick={()=> {
-                                                 visitedSite("fällekontrollen");
-                                                 setWorkflow("VariableFälleKontrolle");
+                                             <TimelineContent> <Link to='/variable-group-indicator' onClick={()=> {
+                                                 visitedSite("variable-group-indicator");
+                                                 setWorkflow("variableGroupIndicator");
                                              }}
                                                  style={linkStyle}>Definition der Vergleichsgruppen<br/><div style={{  display: "flex",
                                                  paddingLeft: "10%",
@@ -471,8 +471,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                                  color: "white",
                                                  justifyContent: "baseline",
                                                  paddingTop:"1%",
-                                                 visibility: isFälleKontrollenGruppenindikator === "defaultFälleKontrollenGruppenindikator" ? "hidden" : "visible" ,
-                                             }}>{isFKChip}</div></Link></TimelineContent>
+                                                 visibility: isVariableGroupIndicator === "defaultVariableGroupIndicator" ? "hidden" : "visible" ,
+                                             }}>{isGroupIndicatorChip}</div></Link></TimelineContent>
                                          </TimelineItem>
 
 
@@ -480,12 +480,12 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                  <TimelineOppositeContent sx={{ flex: 0 }} color="textSecondary">
                                  </TimelineOppositeContent>
                                  <TimelineSeparator>
-                                 <TimelineDot id="matchingverhältnis"><AnalyticsIcon/></TimelineDot>
+                                 <TimelineDot id="matching-ratio"><AnalyticsIcon/></TimelineDot>
                                  <TimelineConnector/>
                                  </TimelineSeparator>
-                                 <TimelineContent><Link to='/Matching-Verhältnis' onClick={()=> {
-                                     visitedSite("matchingverhältnis");
-                                     setWorkflow("MatchingVerhältnis");
+                                 <TimelineContent><Link to='/matching-ratio' onClick={()=> {
+                                     visitedSite("matching-ratio");
+                                     setWorkflow("matchingRatio");
                                  }} style={linkStyle}>
                                  Matching-Verhältnis  <br/><div style={{  display: "flex",
                                  paddingLeft: "10%",
@@ -498,8 +498,8 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
                                  color: "white",
                                  justifyContent: "baseline",
                                  paddingTop:"1%",
-                                 visibility: isVerhältnisNav === "defaultVerhältnis" ? "hidden" : "visible" ,
-                             }}> {isVerhältnisNav}</div></Link></TimelineContent>
+                                 visibility: isRatioNav === "defaultRatio" ? "hidden" : "visible" ,
+                             }}> {isRatioNav}</div></Link></TimelineContent>
                                  </TimelineItem>
 
                                      </div>
@@ -524,12 +524,12 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                 </TimelineOppositeContent>
                                 <TimelineSeparator>
-                                    <TimelineDot id="ergebnisse"><FactCheckOutlinedIcon/></TimelineDot>
+                                    <TimelineDot id="matching-results"><FactCheckOutlinedIcon/></TimelineDot>
                                     <TimelineConnector/>
                                 </TimelineSeparator>
-                                <TimelineContent><Link to='/Matching-Ergebnis' onClick={()=> {
-                                    visitedSite("ergebnisse");
-                                    setWorkflow("MatchingErgebnis");
+                                <TimelineContent><Link to='/matching-results' onClick={()=> {
+                                    visitedSite("matching-results");
+                                    setWorkflow("matchingResults");
                                 }} style={linkStyle}>Matching-Ergebnis </Link></TimelineContent>
                             </TimelineItem>
 
@@ -539,11 +539,11 @@ function NavB({ isClickedMV, setClickedMV, isClickedKV, setClickedKV, setWorkflo
 
                                 </TimelineOppositeContent>
                                 <TimelineSeparator>
-                                    <TimelineDot id="datenexport"><SimCardDownloadOutlinedIcon/></TimelineDot>
+                                    <TimelineDot id="data-export"><SimCardDownloadOutlinedIcon/></TimelineDot>
                                 </TimelineSeparator>
-                                <TimelineContent> <Link to='/Dataexport' onClick={()=> {
-                                    visitedSite("datenexport");
-                                    setWorkflow("Datenexport");
+                                <TimelineContent> <Link to='/data-export' onClick={()=> {
+                                    visitedSite("data-export");
+                                    setWorkflow("dataExport");
                                 }}
                                 style={linkStyle}>Datenexport </Link></TimelineContent>
                             </TimelineItem>

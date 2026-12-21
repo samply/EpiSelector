@@ -60,7 +60,7 @@ BootstrapDialogTitle.propTypes = {
     onClose: PropTypes.func.isRequired,
 };
 
-function Mainpage({setMatchingStart, isDisclaimer, setWorkflow}) {
+function MainPage({setMatchingStart, isDisclaimer, setWorkflow}) {
 
     const [maske, setMaske] = React.useState('');
 
@@ -192,9 +192,9 @@ function Mainpage({setMatchingStart, isDisclaimer, setWorkflow}) {
 
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
-                <Grid item> <Link style={{textDecoration: "none"}} to='/Datenquelle' onClick={() => {
-                    setWorkflow("Datenquelle");
-                    visitedSite("datenquelle");
+                <Grid item> <Link style={{textDecoration: "none"}} to='/data-source' onClick={() => {
+                    setWorkflow("dataSource");
+                    visitedSite("data-source");
                 }}>
                     <Button sx={{
                         height: "100%",
@@ -213,4 +213,4 @@ function Mainpage({setMatchingStart, isDisclaimer, setWorkflow}) {
     );
 }
 
-export default Mainpage;
+export default MainPage;

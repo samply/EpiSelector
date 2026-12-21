@@ -62,7 +62,7 @@ function InfoBox({isWorkflow}) {
     };
 
     const content1 = () =>{
-        if(isWorkflow === "Startseite"){
+        if(isWorkflow === "home"){
             return (<div>Der <strong>Beobachtungsstudienassistent "EpiSelector" </strong> unterstützt Forschende unabhängig von ihrer
                 Erfahrung und Expertise bei der Auswahl und Bildung von geeigneten Vergleichsgruppen. Die
                 Vergleichsgruppen bestehen dabei in der Regel aus Gruppen von einzelnen Patienten. Der besondere
@@ -84,13 +84,13 @@ function InfoBox({isWorkflow}) {
 
             </div>);
         }
-        if(isWorkflow === "Datenquelle"){
+        if(isWorkflow === "dataSource"){
             return (<div>Es ist möglich, Daten, die lokal auf Ihrem Rechner abgespeichert sind, oder Daten, die im DRE (Digital Research Environment) abrufbar sind, hochzuladen und mit dem EpiSelector zu bearbeiten. </div>);
         }
-        if(isWorkflow === "Datei-hochladen"){
+        if(isWorkflow === "uploadData"){
             return (<div>In diesem Schritt wird die csv-Datei hochgeladen, mit deren Daten Vergleichsgruppen gebildet werden sollen, also ein Matching durchgeführt werden soll.</div>);
         }
-        if(isWorkflow === "Matching-Methode"){
+        if(isWorkflow === "matchingMethod"){
             return (<div><strong>Variablen Matching:</strong><br/>
                 Sollen die Vergleichsgruppen exakt hinsichtlich einer Messgröße, z. B. des Alters, übereinstimmen, und Paare mit jeweils einem Patienten aus beiden Vergleichsgruppen gebildet werden, wird ein exaktes Matching nach Alter mit einem Matching-Verhältnis von 1:1 durchgeführt. Bei diesem Matching wird dann beispielsweise eine 75-jährige Person aus der einen Vergleichsgruppe mit einer 75-jährigen Person aus der anderen Gruppe gematcht, also Paare mit jeweils zwei Personen gebildet, die exakt gleich alt sind.
                 Die Angabe eines Toleranzbereiches, z.B. +- 3 Jahre, ermöglicht ein Matching von einer 75-jährigen Person mit einer Person im Alter von 72 bis 78 Jahren. In der Regel dient ein Toleranzbereich dazu, die Bildung von Paaren mit ausreichender Ähnlichkeit zu ermöglichen, wenn ein exaktes Matching zu wenige Paare ergibt. Dies könnte schon dadurch erforderlich werden, dass das Alter nicht in Jahren, sondern auch auf Monat und Tag genau bekannt ist, weil beim exakten Matching nach Alter in diesem Fall nur Paare mit Patienten, die auf den Tag genau gleich alt sind, gebildet werden.
@@ -103,69 +103,69 @@ function InfoBox({isWorkflow}) {
             </div>);
         }
         /* EXAKTES MATCHING */
-        if(isWorkflow === "Matchingvariablen"){
+        if(isWorkflow === "matchingVariables"){
             return (<div>Anhand der Matching-Variablen sollen Unterschiede in den Vergleichsgruppen so gut wie möglich ausgeglichen werden, um mögliche Verzerrungen in den Analysen zu reduzieren. Typische Matching-Variablen können beispielsweise Alter, Geschlecht und der allgemeine Gesundheitszustand, bzw. Vorerkrankungen sein.</div>);
         }
-        if(isWorkflow === "Matchingtoleranz"){
+        if(isWorkflow === "matchingTolerances"){
             return (<div>Die Matchingtoleranz erlaubt es, dass z.B. das Matching nach Alter auch dann durchgeführt werden kann, wenn keine bzw. nicht immer exakte Übereinstimmungen hinsichtlich des Alters vorliegen. Z.B. kann bei Angabe einer Matchingtoleranz von +- 5 Jahren eine 70-jährige Person mit einer 75-jährigen Person gematcht werden.  </div>);
         }
-        if(isWorkflow === "VariableFälleKontrolle"){
+        if(isWorkflow === "variableGroupIndicator"){
             return (<div>Zum Durchführen des Matchings müssen die Gruppen, aus denen Personen gematcht werden sollen, definiert werden. Die Variable, anhand derer die beiden Gruppen definiert werden, muss binär sein und wird hier "Gruppenindikator" genannt.</div>);
         }
         /* PROPENSITY SCORE MATCHING */
-        if(isWorkflow === "Zielvariable"){
+        if(isWorkflow === "groupIndicator"){
             return (<div>Um den Propensity Score zu berechnen, muss die Zielvariable des Propensity Scores, die binär ist und zwischen Behandelten und Nichtbehandelten differenziert, definiert werden.
                 Klassischerweise enthält die Zielvariable die Informationen zur Behandlungszuweisung z.B. ob jemand eine bestimmte Therapie erhält oder nicht.
             </div>);
         }
-        if(isWorkflow === "Kontrollvariablen"){
+        if(isWorkflow === "covariates"){
             return (<div>Es ist wichtig, alle Variablen in das Matchingverfahren einzubeziehen, von denen bekannt ist, dass sie sowohl mit der Behandlungszuweisung als auch mit der Zielgröße der Studie (Outcome) zusammenhängen. Hintergrund dafür ist, die Annahme des Prinzips der ignorierbaren Behandlungszuweisung zu erfüllen.
                 Der Entscheidung, welche Kovariaten in den Matching-Prozess einbezogen werden sollen, liegt das Prinzip der strikten Ignoranz zu Grunde. Das bedeutet, dass Matching-Methoden und die meisten nicht-experimentellen Studienmethoden auf Ignoranz beruhen, d. h. auf der <strong>Annahme, dass es keine unbeobachteten Unterschiede zwischen den Vergleichsgruppen gibt</strong>, in Abhängigkeit von den beobachteten Kovariaten.
                 (Rubin et al. 1996 <a>https://doi.org/10.2307/2533160</a> ; Stuart et al. 2010 <a>https://doi.org/10.1214%2F09-STS313</a>).
             </div>);
         }
-        if(isWorkflow === "ScoreBerechnung"){
+        if(isWorkflow === "scoreMethod"){
             return (<div>Es gibt verschiedene Möglichkeiten der Propensity Score-Berechnung. Aktuell wird im EpiSelector die gängigste Methode, nämlich die Berechnung mittels logistischer Regression, angeboten.
                 Geplant ist zu einem späteren Zeitpunkt aber auch die Berechnung des Propensity Scores mit Machine Learning Methoden (Caliendo et al. 2008 <a>https://doi.org/10.1111/j.1467-6419.2007.00527.x</a>); (Inacio 2015 <a>https://doi.org/10.1007/s11999-015-4239-4</a>).
             </div>);
         }
-        if(isWorkflow === "Matching-Algorithmus"){
+        if(isWorkflow === "matchingAlgorithm"){
             return (<div>Propensity-Score-Matching-Schätzer unterscheiden sich nicht nur in der Art und Weise, anhand welches Matching-Algorithmus die behandelten Individuen mit den Nicht-Behandelten gematcht werden, sondern auch in Bezug auf die Angabe eines <strong>Calipers</strong>, des <strong>Matching-Ratios</strong> und der <strong>möglichen Mehrfachverwendung</strong> einer Kontrolle (Calinendo et al. 2008 <a>https://doi.org/10.1111/j.1467-6419.2007.00527.x</a> ).</div>);
         }
-        if(isWorkflow === "Übereinstimmung"){
+        if(isWorkflow === "caliper"){
             return (<div>In diesem Schritt geht es darum festzulegen, wie ähnlich die Propensity Scores einer behandelten Person und einer nicht behandelten Person sein sollen, damit diese gematcht werden.
                 Z.B. werden bei einem Caliper von 0 die Behandelten mit Nichtbehandelten gematcht, deren Propensity Scores exakt übereinstimmen. Je kleiner der Caliper gewählt wird, desto weniger passende Paare können gefunden werden. Dies kann insbesondere bei einer geringen Gruppengröße dazu führen, dass für eine Studie nicht ausreichend Paare gebildet werden können.
             </div>);
         }
         /* GEMEINSAME SCHRITTE & ENDE */
-        if(isWorkflow === "MatchingVerhältnis"){
+        if(isWorkflow === "matchingRatio"){
             return (<div>Hier geht es darum, das Verhältnis zwischen Behandelten und Nichtbehandelten festzulegen, d.h. ob z.B. eine behandelte Person mit jeweils einer nicht behandelten Person oder mit mehreren Unbehandelten gematcht werden soll.</div>);
         }
-        if(isWorkflow === "MatchingErgebnis"){
+        if(isWorkflow === "matchingResults"){
             return (<div>Am Ende des Matching-Prozesses wird der für das Matching verwendete Datensatz im Hinblick auf einen <strong>Prä-Post-Matching-Vergleich</strong> beschrieben, d. h. im Hinblick auf die Anzahl der Variablen und Beobachtungen sowie die Anzahl der Behandelten und Nichtbehandelten.
                 Zum einen wird <strong>tabellarisch</strong> dargestellt, wie und ob das Matching die Mittelwerte bzw. die <strong>standardisierte Mittelwertsdifferenz </strong>(bei kontinuierlichen Variablen) und <strong>die Anteile bzw. die rohe Anteilsdifferenz</strong> (bei kategorialen Variablen) zwischen den Vergleichsgruppen hinsichtlich der zu balancierenden Variablen angeglichen hat.
                 Zum anderen wird die Ausgewogenheit der Kontrollvariablen durch grafische Darstellungen verdeutlicht. Für die kontinuierlichen Variablen werden <strong>Boxplots</strong> verwendet und für die kategorialen Variablen <strong> gespiegelte Histogramme</strong>, um die Balancierung durch das Matching visuell darzustellen.
             </div>);
         }
-        if(isWorkflow === "Datenexport"){
+        if(isWorkflow === "dataExport"){
             return (<div>Hier haben Sie die Möglichkeit, die gematchten Daten für Ihre weiteren Analysen zu speichern, das Matching-Protokoll für Ihre Publikationen herunterzuladen und die Eingabemaske für weitere Matching-Prozesse zu speichern.</div>);
         }
 
     }
 
     const content2 = () =>{
-        if(isWorkflow === "Startseite"){
+        if(isWorkflow === "home"){
             return (<div>Matching ist eine Technik, bei der Patienten mit und ohne ein interessierendes Outcome (in Fall-Kontroll-Studien) oder Patienten mit und ohne interessierende Exposition (in Kohortenstudien) so ausgewählt werden, dass sie die gleiche oder ähnliche Verteilungen bestimmter Merkmale aufweisen.
                 Diese Technik wird eingesetzt, um die statistische Effizienz und die Kosteneffizienz von Studien zu erhöhen (Iwagami et al. 2022 <a>https://doi.org/10.37737/ace.22005</a> ; Stuart et al.2010 <a>https://doi.org/10.1214%2F09-STS313</a> ).
             </div>);
         }
-        if(isWorkflow === "Datenquelle"){
+        if(isWorkflow === "dataSource"){
             return (<div></div>);
         }
-        if(isWorkflow === "Datei-hochladen"){
+        if(isWorkflow === "uploadData"){
             return (<div></div>);
         }
-        if(isWorkflow === "Matching-Methode"){
+        if(isWorkflow === "matchingMethod"){
             return (<div><strong>"Variablen Matching" </strong> ist eine Methode, bei der Personen der Behandlungsgruppe und Personen der Vergleichsgruppe unter Verwendung der gleichen Werte innerhalb einer definierten Umgebung von im Vorhinein festgelegten Kovariaten einander zugeordnet ("gematcht") werden (Zhao 2021  <a>http://dx.doi.org/10.21037/at</a> ).
 <br/><br/>
                 Der <strong>"Propensity Score" </strong> ist die Wahrscheinlichkeit der Behandlung in Abhängigkeit von den beobachteten Ausgangsmerkmalen.
@@ -173,53 +173,53 @@ function InfoBox({isWorkflow}) {
             </div>);
         }
         /* EXAKTES MATCHING */
-        if(isWorkflow === "Matchingvariablen"){
+        if(isWorkflow === "matchingVariables"){
             return (<div><strong>Matching-Variablen</strong> sind die Merkmale oder Variablen, die bei einem Matching-Prozess verwendet werden, um ähnliche Paare bzw. Vergleichsgruppen zu bilden.</div>);
         }
-        if(isWorkflow === "Matchingtoleranz"){
+        if(isWorkflow === "matchingTolerances"){
             return (<div>Die <strong>Matchingtoleranz</strong> bestimmt, was als genaue Übereinstimmung gilt (<a>https://cran.r-project.org/web/packages/MatchIt/MatchIt.pdf</a> ).</div>);
         }
-        if(isWorkflow === "VariableFälleKontrolle"){
+        if(isWorkflow === "variableGroupIndicator"){
             return (<div>Der <strong>Gruppenindikator</strong> ist die Variable, die bestimmt, ob eine Person der Behandlungs- oder der Vergleichsgruppe angehört.</div>);
         }
         /* PROPENSITY SCORE MATCHING */
-        if(isWorkflow === "Zielvariable"){
+        if(isWorkflow === "groupIndicator"){
             return (<div>Die <strong>Zielvariable des Propensity Scores</strong> ist die abhängige binäre Variable, die in dem Modell zur Berechnung des Propensity Scores verwendet wird und angibt, ob eine Person der Behandlungs- oder der Vergleichsgruppe zuzuordnen ist.
                 Die Zielvariable dient der Schätzung der Wahrscheinlichkeit für alle Patienten, die Behandlung zu erhalten (also des individuellen Propensity Scores).
             </div>);
         }
-        if(isWorkflow === "Kontrollvariablen"){
+        if(isWorkflow === "covariates"){
             return (<div>Kontrollvariablen sind Variablen, die im Rahmen der Studie erhoben wurden, aber nicht das Ergebnis oder die Exposition von Interesse darstellen (Inacio 2015 <a>https://doi.org/10.1007/s11999-015-4239-4</a> )   (Caliendo et al. 2008 <a>https://doi.org/10.1111/j.1467-6419.2007.00527.x</a> ).</div>);
         }
-        if(isWorkflow === "ScoreBerechnung"){
+        if(isWorkflow === "scoreMethod"){
             return (<div>Der <strong>Propensity Score </strong> wird durch Anpassung eines logistischen Regressionsmodells mit der Behandlung als abhängige Variable berechnet.
                 Das <strong>logistische Regressionsmodell </strong> misst die Veränderung der Wahrscheinlichkeit einer bestimmten abhängigen Variable bei einer Reihe unabhängiger Variablen und ist die allgemein gebräuchlichste Methode, um den Propensity Score zu berechnen (Inacio et al. 2015 <a>https://doi.org/10.1007/s11999-015-4239-4</a> ) (Rubin et al. 1996 <a>https://doi.org/10.2307/2533160</a> ) (Austin 2011 <a>https://doi.org/10.1080/00273171.2011.568786</a> ).
             </div>);
         }
-        if(isWorkflow === "Matching-Algorithmus"){
+        if(isWorkflow === "matchingAlgorithm"){
             return (<div><strong>Nearest Neighbour Matching (NNM):</strong> In seiner einfachsten Form wählt das 1 : 1 Nearest Neighbour Matching für jedes behandelte Individuum i in einer bestimmten Reihenfolge ein nicht behandeltes Individuum mit dem geringsten Abstand zum Individuum i. (Stuart et al 2010  10.1214/09-STS313 ; Rubin 1973 https://doi.org/10.2307/2529684; )
                 <strong>Das Optimal Matching (OM)</strong> findet die engste Paarung von Individuen unter Berücksichtigung bestimmter Anforderungen oder Beschränkungen für das Gleichgewicht der Kovariaten (Rosenbaum 2020 <a>https://dx.doi.org/10.1146/annurev-statistics-031219-041058</a> ).
                 Das Optimal Matching vermeidet das Problem, dass die Reihenfolge, in der die behandelten Subjekte gematcht werden, die Qualität der Matches verändert, indem es bei der Auswahl der einzelnen Matches die Gesamtheit der Matches berücksichtigt und das globale Abstandsmaß minimiert (Rubin et al 1996 <a>https://doi.org/10.2307/2533160</a> ) (Stuart et al 2010 <a>https://doi.org/10.1214%2F09-STS313</a> )
             </div>);
         }
-        if(isWorkflow === "Übereinstimmung"){
+        if(isWorkflow === "caliper"){
             return (<div>Wenn sich die Verteilung der Propensity Scores zwischen der Behandlungs- und der Vergleichsgruppe stark unterscheidet, kann der Abstand zwischen den Propensity Scores eines gematchten Paares sehr groß sein. In diesem Fall ist es ratsam, beim Matching einen Caliper hinzuzufügen. Auf diese Weise können für jeden Fall nur Kontrollen mit einem PS innerhalb eines begrenzten Bereichs gematcht werden. Wenn keine passende nicht behandelte Person gefunden werden kann, sollte diese behandelte Person verworfen werden (Zhao 2021 <a>http://dx.doi.org/10.21037/atm-20-3998</a> ). </div>);
         }
         /* GEMEINSAME SCHRITTE & ENDE */
-        if(isWorkflow === "MatchingVerhältnis"){
+        if(isWorkflow === "matchingRatio"){
             return (<div>Das <strong>Matchingverhältnis</strong> gibt an, mit wie vielen Nichtbehandelten eine behandelte Person gematcht wird.</div>);
         }
-        if(isWorkflow === "MatchingErgebnis"){
+        if(isWorkflow === "matchingResults"){
             return (<div></div>);
         }
-        if(isWorkflow === "Datenexport"){
+        if(isWorkflow === "dataExport"){
             return (<div></div>);
         }
 
     }
 
     const content3 = () =>{
-        if(isWorkflow === "Startseite"){
+        if(isWorkflow === "home"){
             return (<div>Bevor Sie den EpiSelector mit einem Klick auf den „Start“-Button starten, lesen und bestätigen Sie bitte den Hinweis.
 <br/><br/>
                 Bitte beachten Sie Folgendes:
@@ -230,7 +230,7 @@ function InfoBox({isWorkflow}) {
                 -	Wenn Sie bereits Eingabe-Masken aus vorherigen Matching-Sitzungen gespeichert haben, haben Sie die Möglichkeit, eine Ihrer Masken mit Ihren spezifischen Matching-Angaben aufzurufen und für den Matching-Prozess dieser Sitzung anzuwenden. Wählen Sie dazu Ihre Maske aus und klicken Sie dann auf "Start".
             </div>);
         }
-        if(isWorkflow === "Datenquelle"){
+        if(isWorkflow === "dataSource"){
             return (<div>Wählen Sie eine Datenquelle aus, aus der Sie Ihre Beobachtungen hochladen möchten.
                 Sie können Ihre Daten lokal von Ihrem Gerät hochladen oder aus dem DRE (Digital Research Environment).
 <br/>
@@ -241,7 +241,7 @@ function InfoBox({isWorkflow}) {
                 EpiSelector führt keine Datenaufbereitung oder Behandlung fehlender Daten durch. Nutzer sind dafür verantwortlich, das Ausmaß fehlender Daten zu beurteilen und eine geeignete Strategie, wie beispielsweise multiple Imputation oder Complete-Case-Analyse, zu wählen, da dies Verzerrungen, die Stichprobengröße und die Generalisierbarkeit der Ergebnisse beeinflussen kann (<a href="https://doi.org/10.1093/ije/dyz032">Hughes et al. 2019</a>; <a href="https://doi.org/10.1136/bmj.b2393">Sterne et al. 2009</a>; <a href ="https://doi.org/10.1002/sim.3944">White et al. 2010</a>).
             </div>);
         }
-        if(isWorkflow === "Datei-hochladen"){
+        if(isWorkflow === "uploadData"){
             return (<div>Laden Sie hier Ihre csv-Datei hoch. <br/>
 
                 Sie haben hierzu zwei Möglichkeiten: <br/>
@@ -250,14 +250,14 @@ function InfoBox({isWorkflow}) {
                 -	Sie klicken auf diese vorgegebene eingerahmte Fläche, damit sich der Explorer automatisch öffnet. Wählen Sie nun Ihre csv-Datei aus, die Sie für den Matching-Prozess verwenden möchten.
             </div>);
         }
-        if(isWorkflow === "Matching-Methode"){
+        if(isWorkflow === "matchingMethod"){
             return (<div><strong>Variablen Matching:</strong> Diese Methode ist anwendbar, wenn nur wenige Kovariaten die Behandlungszuweisung beeinflussen können.
                 Wenn die Anzahl der Kovariaten zunimmt, steigt die Anzahl der möglichen Übereinstimmungen exponentiell an, auch wenn alle Kovariaten binär sind, was zu einem schlechten Übereinstimmungsergebnis führt (Zhao 2021  http://dx.doi.org/10.21037/at).
                 In diesem Fall ist dann das "Propensity Score Matching" geeigneter.
             </div>);
         }
         /* EXAKTES MATCHING */
-        if(isWorkflow === "Matchingvariablen"){
+        if(isWorkflow === "matchingVariables"){
             return (<div>Die Auswahl der Matching-Variablen sollte auf theoretischen Überlegungen und Fachkenntnissen basieren, um sicherzustellen, dass wichtige Einflussfaktoren berücksichtigt werden. Die Matching-Variablen sollten als wichtige Einflussfaktoren auf die Behandlungszuweisung betrachtet werden.
 <br/>
                 Sie können mehrere Variablen auswählen, nach denen die Behandelten und die Nichtbehandelten gematcht werden sollen.
@@ -265,30 +265,30 @@ function InfoBox({isWorkflow}) {
                 Metrische Variablen (z.B. Alter, bestimmte medizinische Parameter) sind daher für dieses Matching-Verfahren nur dann geeignet, wenn eine entsprechende Matching-Toleranz angegeben wird.
             </div>);
         }
-        if(isWorkflow === "Matchingtoleranz"){
+        if(isWorkflow === "matchingTolerances"){
             return (<div>Die Angabe einer Matchingtoleranz ist besonders dann sinnvoll, wenn durch eine exakte Übereinstimmung der Störgröße (z.B. Alter) zu wenige Matching-Paare gefunden werden können.</div>);
         }
-        if(isWorkflow === "VariableFälleKontrolle"){
+        if(isWorkflow === "variableGroupIndicator"){
             return (<div>Es kann hier nur eine einzige Variable als Gruppenindikator ausgewählt werden, da der Gruppenindikator die Variable zur Definition der Zugehörigkeit zur Behandlungsgruppe oder zur Vergleichsgruppe ist.</div>);
         }
         /* PROPENSITY SCORE MATCHING */
-        if(isWorkflow === "Zielvariable"){
+        if(isWorkflow === "groupIndicator"){
             return (<div>Wählen Sie hier die Variable aus, die die Information enthält, ob ein:e Patient:in eine Behandlung erhalten hat oder nicht. Diese Variable ist im Propensity Score-Berechnungsmodell die abhängige Variable. Sie können nur eine einzige und binäre Variable auswählen.</div>);
         }
-        if(isWorkflow === "Kontrollvariablen"){
+        if(isWorkflow === "covariates"){
             return (<div>Wählen Sie hier die Variablen aus, die in die Berechnung des Propensity Scores einfließen sollen und nach denen die Behandlungs- und Vergleichsgruppe durch das Matching ausgeglichen werden sollen. Mehrfachnennungen, d.h. die Auswahl mehrerer Variablen, sind möglich.</div>);
         }
-        if(isWorkflow === "ScoreBerechnung"){
+        if(isWorkflow === "scoreMethod"){
             return (<div>Aktuell steht Ihnen ausschließlich die logistische Regression zur Berechnung des Propensity Scores zur Verfügung.
                 Machine Learning Methoden werden Ihnen in einer zukünftigen Version angeboten.
             </div>);
         }
-        if(isWorkflow === "Matching-Algorithmus"){
+        if(isWorkflow === "matchingAlgorithm"){
             return (<div>Beim Matching mit Ersetzung besteht ein Kompromiss zwischen Verzerrung und Varianz. Wenn wir die Ersetzung zulassen, steigt die durchschnittliche Qualität des Abgleichs und die Verzerrung nimmt ab.
                 Dies ist von besonderem Interesse bei Daten, bei denen die Propensity-Score-Verteilung in der Behandlungs- und in der Vergleichsgruppe sehr unterschiedlich ist (Caliendo 2008 https://doi.org/10.1111/j.1467-6419.2007.00527.x )(Iwagami et al. 2022  https://doi.org/10.37737/ace.22005 ).
             </div>);
         }
-        if(isWorkflow === "Übereinstimmung"){
+        if(isWorkflow === "caliper"){
             return (<div>Beim Nearest-Neighbour-Matching besteht die Gefahr eines schlechten Matches, wenn der nächste
                 Nachbar weit entfernt ist. Dies kann vermieden werden, indem eine Toleranzschwelle für den maximalen
                 Propensity-Score-Abstand (Caliper) festgelegt wird. Schlechte Matches werden vermieden und die Qualität
@@ -303,16 +303,16 @@ function InfoBox({isWorkflow}) {
             </div>);
         }
         /* GEMEINSAME SCHRITTE & ENDE */
-        if(isWorkflow === "MatchingVerhältnis"){
+        if(isWorkflow === "matchingRatio"){
             return (<div>Bitte geben Sie hier das Verhältnis zwischen Behandelten und Nichtbehandelten an, in dem das Matching durchgeführt werden soll.
                 Es kann vorkommen, dass einer behandelten Person nicht die vorgegebene Anzahl an Nichtbehandelten zugeordnet werden kann.
                 Beispiel: In einer Fall-Kontroll-Studie mit einem Matchingfaktor von 1:4 können einige Fälle weniger als die geplanten vier Kontrollen finden. Es ist jedoch nicht notwendig, diese Paare auszuschließen, wenn die Matching-Faktoren oder die gematchten Datensätze von Fällen und Kontrollen in der Analyse geschichtet werden. Das Mischen von Paaren mit unterschiedlichen Matching-Faktoren führt nicht zu einer verzerrten Schätzung, solange eine angemessene Anpassung der Matching-Faktoren vorgenommen wird (Iwagami et al. 2022  https://doi.org/10.37737/ace.22005).
             </div>);
         }
-        if(isWorkflow === "MatchingErgebnis"){
+        if(isWorkflow === "matchingResults"){
             return (<div>Hier erhalten Sie tabellarisch und graphisch Ihr Matching-Ergebnis und können die Balancierung der von Ihnen ausgewählten Kovariaten überprüfen.</div>);
         }
-        if(isWorkflow === "Datenexport"){
+        if(isWorkflow === "dataExport"){
             return (<div>Hier erhalten Sie die Möglichkeit, folgende Daten lokal zu speichern: <br/>
                 1. Ihr Matchingprotokoll:<br/>
                 das Matching-Protokoll beinhaltet die Datensatzbeschreibungen Ihres originalen und Ihres gematchten

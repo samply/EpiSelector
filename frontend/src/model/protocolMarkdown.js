@@ -1,54 +1,54 @@
 /** Builds the matching protocol as Markdown, mirroring the PDF export in Dataexport.js. */
 export function buildMatchingProtokollMarkdown({ parameterRows, tableColumn, tableRows, counts }) {
     // Escape pipes and newlines so they cannot break the markdown table body
-    const zelle = (wert) => String(wert ?? '')
+    const escapeCell = (value) => String(value ?? '')
         .replace(/\|/g, '\\|')
         .replace(/\r?\n/g, ' ');
 
-    const zeilen = [];
+    const lines = [];
 
-    zeilen.push('# Matching Protokoll', '');
+    lines.push('# Matching Protokoll', '');
 
     if (parameterRows.length > 0) {
-        zeilen.push('## Matching-Parameter', '');
-        zeilen.push('| Matching-Parameter | Einstellung |');
-        zeilen.push('| --- | --- |');
-        parameterRows.forEach(([label, wert]) => {
-            zeilen.push(`| ${zelle(label)} | ${zelle(wert)} |`);
+        lines.push('## Matching-Parameter', '');
+        lines.push('| Matching-Parameter | Einstellung |');
+        lines.push('| --- | --- |');
+        parameterRows.forEach(([label, value]) => {
+            lines.push(`| ${escapeCell(label)} | ${escapeCell(value)} |`);
         });
-        zeilen.push('');
+        lines.push('');
     }
 
-    zeilen.push('# Matching Ergebnisse', '');
+    lines.push('# Matching Ergebnisse', '');
 
     if (counts) {
-        const { variablenPre, variablenPost, vorFall, vorKontrolle, nachFall, nachKontrolle } = counts;
-        zeilen.push(`- **Pre-Matching:** ${variablenPre} Variablen, ${vorFall + vorKontrolle} Beobachtungen`);
-        zeilen.push(`- **Post-Matching:** ${variablenPost} Variablen, ${nachFall + nachKontrolle} Beobachtungen`);
-        zeilen.push('');
+        const { preMatchingVariableCount, postMatchingVariableCount, preCases, preControls, postCases, postControls } = counts;
+        lines.push(`- **Pre-Matching:** ${preMatchingVariableCount} Variablen, ${preCases + preControls} Beobachtungen`);
+        lines.push(`- **Post-Matching:** ${postMatchingVariableCount} Variablen, ${postCases + postControls} Beobachtungen`);
+        lines.push('');
     }
 
     // Markdown has no column groups (colSpan like the PDF band), so group membership becomes a column-head prefix
-    const kopf = tableColumn.map((titel, index) => {
-        if (index >= 1 && index <= 3) return `Pre: ${titel}`;
-        if (index >= 4 && index <= 6) return `Post: ${titel}`;
-        return titel;
+    const headers = tableColumn.map((title, index) => {
+        if (index >= 1 && index <= 3) return `Pre: ${title}`;
+        if (index >= 4 && index <= 6) return `Post: ${title}`;
+        return title;
     });
 
     // Right-align numeric columns so the decimal points line up in monospace rendering
-    const ausrichtung = ['---', '---:', '---:', '---:', '---:', '---:', '---:', ':---:'];
+    const alignmentRow = ['---', '---:', '---:', '---:', '---:', '---:', '---:', ':---:'];
 
-    zeilen.push(`| ${kopf.map(zelle).join(' | ')} |`);
-    zeilen.push(`| ${ausrichtung.join(' | ')} |`);
-    tableRows.forEach(tabellenZeile => {
-        zeilen.push(`| ${tabellenZeile.map(zelle).join(' | ')} |`);
+    lines.push(`| ${headers.map(escapeCell).join(' | ')} |`);
+    lines.push(`| ${alignmentRow.join(' | ')} |`);
+    tableRows.forEach(tableRow => {
+        lines.push(`| ${tableRow.map(escapeCell).join(' | ')} |`);
     });
-    zeilen.push('');
+    lines.push('');
 
     // Legend text must match the PDF verbatim; two trailing spaces force the line break
-    zeilen.push('PS: Propensity Score  ');
-    zeilen.push('stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)  ');
-    zeilen.push('kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen');
+    lines.push('PS: Propensity Score  ');
+    lines.push('stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)  ');
+    lines.push('kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen');
 
-    return zeilen.join('\n') + '\n';
+    return lines.join('\n') + '\n';
 }

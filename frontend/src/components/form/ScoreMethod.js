@@ -17,7 +17,7 @@ import Grid from '@mui/material/Grid';
 
 
 
-function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethodeNav, setScoreMethodeNav, setWorkflow}) {
+function ScoreMethod({setScoreMethod, isScoreMethod, isScoreMethodNav, setScoreMethodNav, setWorkflow}) {
 
     const [isActiveML, setIsActiveML] = useState(false);
     const [isActiveLR, setIsActiveLR] = useState(false);
@@ -25,8 +25,8 @@ function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethode
     function handleClickOptionLR(){
         if(!isActiveLR){
             setIsActiveLR(true);
-            setScoreMethode("Logistische Regression");
-            setScoreMethodeNav("Logistische Regression");
+            setScoreMethod("Logistische Regression");
+            setScoreMethodNav("Logistische Regression");
             setIsActiveML(false);
         }
 
@@ -35,17 +35,17 @@ function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethode
     function handleClickOptionML () {
         if(!isActiveML){
             setIsActiveML(true);
-            setScoreMethode("Machine Learning Methode");
-            setScoreMethodeNav("Machine Learning Methode");
+            setScoreMethod("Machine Learning Methode");
+            setScoreMethodNav("Machine Learning Methode");
         setIsActiveLR(false);
         }
     }
 
-    function löschen(){
+    function clearSelection(){
         setIsActiveLR(false);
         setIsActiveML(false);
-        setScoreMethode('defaultScoreMethode');
-        setScoreMethodeNav('defaultScoreMethode');
+        setScoreMethod('defaultScoreMethod');
+        setScoreMethodNav('defaultScoreMethod');
     }
 
     return (
@@ -75,8 +75,8 @@ function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethode
                             style={{display: "flex", flexFlow: "row", justifyContent: "space-evenly", gap: "100px"}}>
                             <Box onClick={handleClickOptionLR}
                                  style={{
-                                     backgroundColor: isActiveLR || isScoreMethodeNav === "Logistische Regression" ? "#1d4189" : '#E8E9EB',
-                                     color: isActiveLR || isScoreMethodeNav === "Logistische Regression" ? "white" : "#666666",
+                                     backgroundColor: isActiveLR || isScoreMethodNav === "Logistische Regression" ? "#1d4189" : '#E8E9EB',
+                                     color: isActiveLR || isScoreMethodNav === "Logistische Regression" ? "white" : "#666666",
                                      fontSize: "large",
                                      display: "flex",
                                      width: "15rem",
@@ -84,7 +84,7 @@ function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethode
                                      alignItems: "center",
                                      justifyContent: "space-evenly",
                                      borderRadius: "15px",
-                                     boxShadow: isActiveLR || isScoreMethode === "Logistische Regression" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                     boxShadow: isActiveLR || isScoreMethod === "Logistische Regression" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                                  }}
                             > Logistische Regression
                             </Box>
@@ -116,8 +116,8 @@ function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethode
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item>  <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("MatchingVerhältnis")
-                }} to='/Matching-Verhältnis'><Button sx={{
+                    setWorkflow("matchingRatio")
+                }} to='/matching-ratio'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -131,12 +131,12 @@ function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethode
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button>
                 </Grid>*/}
                 <Grid item>
-                <Link style={{textDecoration: "none"}} to='/MatchingAlgorithmus' onClick={() => {
-                    visitedSite("algorithmus");
-                    setWorkflow("Matching-Algorithmus")
+                <Link style={{textDecoration: "none"}} to='/matching-algorithm' onClick={() => {
+                    visitedSite("matching-algorithm");
+                    setWorkflow("matchingAlgorithm")
                 }}><Button sx={{
                     height: "100%",
                     width: "auto",
@@ -153,4 +153,4 @@ function MethodeScoreBerechnung({setScoreMethode, isScoreMethode, isScoreMethode
 
 }
 
-export default MethodeScoreBerechnung;
+export default ScoreMethod;

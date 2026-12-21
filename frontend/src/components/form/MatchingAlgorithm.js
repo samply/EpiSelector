@@ -17,13 +17,13 @@ import Grid from '@mui/material/Grid';
 
 
 
-function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmus, setErsetzung, isErsetzung, setErsetzungNav, isErsetzungNav, setWorkflow, setÜbereinstimmungswert}) {
+function MatchingAlgorithm({setAlgorithmNav, isAlgorithmNav, setAlgorithm, setReplacement, isReplacement, setReplacementNav, isReplacementNav, setWorkflow, setCaliper}) {
 
     const [isActiveOM, setIsActiveOM] = useState(false);
     const [isActiveNNM, setIsActiveNNM] = useState(false);
 
     const [isChecked, setChecked] = useState(() => {
-        if(isErsetzungNav ==="Ohne Ersetzung"){
+        if(isReplacementNav ==="Ohne Ersetzung"){
             return true;
         }else{
             return false;
@@ -32,7 +32,7 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
     });
 
     const [isChecked1, setChecked1] = useState(() => {
-        if(isErsetzungNav ==="Mit Ersetzung"){
+        if(isReplacementNav ==="Mit Ersetzung"){
             return true;
         }else{
             return false;
@@ -42,8 +42,8 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
     function handleClickOptionNNM(){
         if(!isActiveNNM){
             setIsActiveNNM(true);
-            setAlgorithmus("nearest");
-            setAlgorithmusNav("Nearest Neighbour");
+            setAlgorithm("nearest");
+            setAlgorithmNav("Nearest Neighbour");
             setIsActiveOM(false);
         }
     }
@@ -51,45 +51,45 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
     function handleClickOptionOM () {
         if(!isActiveOM){
             setIsActiveOM(true);
-            setAlgorithmus("Optimal Matching");
-            setAlgorithmusNav("Optimal Matching");
+            setAlgorithm("Optimal Matching");
+            setAlgorithmNav("Optimal Matching");
             // Optimal Matching takes no caliper and no replacement: clear both and skip the caliper step
-            setÜbereinstimmungswert('defaultÜbereinstimmungswert');
-            setErsetzung('FALSE');
+            setCaliper('defaultCaliper');
+            setReplacement('FALSE');
 
         }
         setIsActiveNNM(false);
     }
 
-    const isOptimal = isActiveOM || isAlgorithmusNav === "Optimal Matching";
+    const isOptimal = isActiveOM || isAlgorithmNav === "Optimal Matching";
 
-    function löschen(){
-        setAlgorithmus('defaultAlgo');
-        setAlgorithmusNav('defaultAlgo');
+    function clearSelection(){
+        setAlgorithm('defaultAlgorithm');
+        setAlgorithmNav('defaultAlgorithm');
         setIsActiveNNM(false);
         setIsActiveOM(false);
-        setErsetzung('FALSE');
-        setErsetzungNav('Ohne Ersetzung');
+        setReplacement('FALSE');
+        setReplacementNav('Ohne Ersetzung');
 
     }
 
     function defaultValueOE(){
-        if(isErsetzungNav === "Ohne Ersetzung"){
+        if(isReplacementNav === "Ohne Ersetzung"){
             return true;
         }else{
             return false;
         }
     };
     function defaultValueME(){
-        if(isErsetzungNav === "Mit Ersetzung"){
+        if(isReplacementNav === "Mit Ersetzung"){
             return true;
         }else{
             return false;
         }
     };
 
-    const ersetzungsPart = () => {
-        if (isActiveOM === false && (isActiveNNM === true || isAlgorithmusNav === "Nearest Neighbour")) {
+    const replacementSection = () => {
+        if (isActiveOM === false && (isActiveNNM === true || isAlgorithmNav === "Nearest Neighbour")) {
             return (
                 <div style={{ display: "flex", flexDirection: "column", paddingLeft: "5%", paddingBottom: "4%" }}>
                     <Typography style={{ fontSize: 18, fontWeight: "normal", paddingBottom: "1rem" }}>
@@ -100,10 +100,10 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
                         <input type="radio" value="OhneErsetzung" checked={isChecked} onClick={() => {
                             if (!isChecked) {
                                 setChecked(true);
-                                setErsetzung("FALSE");
+                                setReplacement("FALSE");
                                 console.log("Ersetzung gerade auf FALSE gesetzt");
-                                console.log("isErsetzung ist damit: "+ isErsetzung)
-                              /*  setErsetzungNav("Ohne Ersetzung");*/
+                                console.log("isReplacement ist damit: "+ isReplacement)
+                              /*  setReplacementNav("Ohne Ersetzung");*/
                                 setChecked1(false);
                             }
                         }} />
@@ -116,10 +116,10 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
                         <input type="radio" value="MitErsetzung" checked={isChecked1} onClick={() => {
                             if (!isChecked1) {
                                 setChecked1(true);
-                                setErsetzung("TRUE");
+                                setReplacement("TRUE");
                                 console.log("Ersetzung gerade auf TRUE gesetzt");
-                                console.log("isErsetzung ist damit: " + isErsetzung)
-                               /* setErsetzungNav("Mit Ersetzung");*/
+                                console.log("isReplacement ist damit: " + isReplacement)
+                               /* setReplacementNav("Mit Ersetzung");*/
                                 setChecked(false);
                             }
                         }} />
@@ -166,8 +166,8 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
                         }}>
                             <Box onClick={handleClickOptionNNM}
                                  style={{
-                                     backgroundColor: isActiveNNM || isAlgorithmusNav === "Nearest Neighbour" ? "#1d4189" : '#E8E9EB',
-                                     color: isActiveNNM || isAlgorithmusNav === "Nearest Neighbour" ? "white" : "#666666",
+                                     backgroundColor: isActiveNNM || isAlgorithmNav === "Nearest Neighbour" ? "#1d4189" : '#E8E9EB',
+                                     color: isActiveNNM || isAlgorithmNav === "Nearest Neighbour" ? "white" : "#666666",
                                      fontSize: "large",
                                      display: "flex",
                                      width: "15rem",
@@ -175,14 +175,14 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
                                      alignItems: "center",
                                      justifyContent: "space-evenly",
                                      borderRadius: "15px",
-                                     boxShadow: isActiveNNM || isAlgorithmusNav === "Nearest Neighbour" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                     boxShadow: isActiveNNM || isAlgorithmNav === "Nearest Neighbour" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                                  }}
                             > Nearest Neighbour <br/>Matching (NNM)
                             </Box>
                             <Box
                                 style={{
-                                    backgroundColor: isActiveOM || isAlgorithmusNav === "Optimal Matching" ? "#1d4189" : '#E8E9EB',
-                                    color: isActiveOM || isAlgorithmusNav === "Optimal Matching" ? "white" : "#666666",
+                                    backgroundColor: isActiveOM || isAlgorithmNav === "Optimal Matching" ? "#1d4189" : '#E8E9EB',
+                                    color: isActiveOM || isAlgorithmNav === "Optimal Matching" ? "white" : "#666666",
                                     fontSize: "large",
                                     display: "flex",
                                     width: "15rem",
@@ -190,7 +190,7 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
                                     alignItems: "center",
                                     justifyContent: "space-evenly",
                                     borderRadius: "15px",
-                                    boxShadow: isActiveOM || isAlgorithmusNav === "Optimal Matching" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
+                                    boxShadow: isActiveOM || isAlgorithmNav === "Optimal Matching" ? "#1d4189 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px" : "",
                                     pointerEvents: "auto",
                                     opacity: 1,
                                 }}
@@ -199,15 +199,15 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
                             </Box>
                         </FormGroup>
                     </div>
-                    {ersetzungsPart()}
+                    {replacementSection()}
                 </div>
 
             </CardContent>
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>
                 <Grid item>
                     <Link style={{textDecoration: "none"}} onClick={() => {
-                    setWorkflow("ScoreBerechnung")
-                }} to='/MethodeScoreBerechnung'><Button sx={{
+                    setWorkflow("scoreMethod")
+                }} to='/score-method'><Button sx={{
                     height: "100%",
                     width: "auto",
                     borderColor: "#1d4189",
@@ -221,18 +221,18 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
                     borderColor: "#B11B18",
                     color: "#B11B18",
                     "&:hover": {backgroundColor: "white", borderColor: "#B11B18"}
-                }} variant="outlined" onClick={löschen}><DeleteIcon/>Löschen</Button></Link>
+                }} variant="outlined" onClick={clearSelection}><DeleteIcon/>Löschen</Button></Link>
                 </Grid>*/}
                 <Grid item>
-                <Link style={{textDecoration: "none"}} to={isOptimal ? '/Matching-Ergebnis' : '/ÜbereinstimmungPropensityScore'} onClick={() => {
+                <Link style={{textDecoration: "none"}} to={isOptimal ? '/matching-results' : '/propensity-score-caliper'} onClick={() => {
                     if (isOptimal) {
-                        visitedSite("ergebnisse");
-                        setWorkflow("MatchingErgebnis");
+                        visitedSite("matching-results");
+                        setWorkflow("matchingResults");
                     } else {
-                        visitedSite("übereinstimmung");
-                        setWorkflow("Übereinstimmung");
+                        visitedSite("caliper");
+                        setWorkflow("caliper");
                     }
-                    if(isErsetzung === ''){setErsetzung('FALSE');}
+                    if(isReplacement === ''){setReplacement('FALSE');}
                 }}><Button sx={{
                     height: "100%",
                     width: "auto",
@@ -249,4 +249,4 @@ function MatchingAlgorithmus({setAlgorithmusNav, isAlgorithmusNav, setAlgorithmu
 
 }
 
-export default MatchingAlgorithmus;
+export default MatchingAlgorithm;

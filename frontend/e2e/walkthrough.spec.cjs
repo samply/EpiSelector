@@ -62,22 +62,22 @@ async function start(page, info, kind) {
     await login(page, info);
   }
   await page.getByRole('button', { name: 'Start' }).click();
-  await shot(page, info, '02-data-source', '/Datenquelle');
+  await shot(page, info, '02-data-source', '/data-source');
   await page.getByText('Lokal', { exact: true }).last().click();
   await next(page);
-  await shot(page, info, '03-upload', '/Datei-hochladen');
+  await shot(page, info, '03-upload', '/upload-data');
   await page.locator('#csvFileInput').setInputFiles(fixture);
   await expect(page.getByText('CSV erfolgreich importiert.')).toBeVisible();
   await shot(page, info, '04-uploaded');
   await next(page);
-  await shot(page, info, '05-method', '/Matching-Methode');
+  await shot(page, info, '05-method', '/matching-method');
   await page.locator('.FormContainer').getByText(kind === 'ps' ? 'Propensity Score Matching' : /Variablen\s+Matching/).click();
   await shot(page, info, '06-method-selected');
   await next(page);
 }
 
 async function results(page, info) {
-  await shot(page, info, '13-results-loading', '/Matching-Ergebnis');
+  await shot(page, info, '13-results-loading', '/matching-results');
   await expect(page.getByText(/Prä-Matching:.*60 Beobachtungen/)).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.FormContainer table').first()).toBeVisible();
   await expect(page.getByText('Lade Matching-Ergebnisse...')).toHaveCount(0, { timeout: 60_000 });
@@ -86,7 +86,7 @@ async function results(page, info) {
   await expect(page.getByText(/Post-Matching:.*[1-9]\d* Beobachtungen/)).toBeVisible();
   await shot(page, info, '14-results-loaded');
   await next(page);
-  await shot(page, info, '15-export', '/Dataexport');
+  await shot(page, info, '15-export', '/data-export');
 }
 
 async function downloadAndCheck(page, info, buttonName, ext, screenshot, validate) {
@@ -188,24 +188,24 @@ test.afterAll(() => {
 
 test('German propensity-score matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
   await start(page, info, 'ps');
-  await shot(page, info, '07-group-indicator', '/Zielvariable');
+  await shot(page, info, '07-group-indicator', '/group-indicator');
   await page.getByRole('radio', { name: 'group' }).check();
   await next(page);
-  await shot(page, info, '08-covariates', '/Kontrollvariablen');
+  await shot(page, info, '08-covariates', '/covariates');
   await selectGridRow(page, 'age');
   await selectGridRow(page, 'bmi');
   await next(page);
-  await shot(page, info, '09-ratio', '/Matching-Verhältnis');
+  await shot(page, info, '09-ratio', '/matching-ratio');
   await page.getByText('1:1', { exact: true }).last().click();
   await next(page);
-  await shot(page, info, '10-score-method', '/MethodeScoreBerechnung');
+  await shot(page, info, '10-score-method', '/score-method');
   await page.getByText('Logistische Regression', { exact: true }).last().click();
   await next(page);
-  await shot(page, info, '11-algorithm', '/MatchingAlgorithmus');
+  await shot(page, info, '11-algorithm', '/matching-algorithm');
   await page.locator('.FormContainer').getByText(/Nearest Neighbour.*Matching/).click();
   await page.getByText('Ohne Ersetzung', { exact: false }).last().click();
   await next(page);
-  await shot(page, info, '12-caliper', '/ÜbereinstimmungPropensityScore');
+  await shot(page, info, '12-caliper', '/propensity-score-caliper');
   await page.locator('.FormContainer input').fill('1');
   await page.getByRole('button', { name: /Fertig/ }).click();
   await results(page, info);
@@ -215,21 +215,21 @@ test('German propensity-score matching: stages, exports, saved retrieval', async
 
 test('German variable matching: stages, exports, saved retrieval', async ({ page, request }, info) => {
   await start(page, info, 'vm');
-  await shot(page, info, '07-matching-variables', '/Matchingvariablen');
+  await shot(page, info, '07-matching-variables', '/matching-variables');
   await selectGridRow(page, 'age');
   await selectGridRow(page, 'bmi');
   await next(page);
-  await shot(page, info, '08-tolerances', '/Matchingtoleranz');
+  await shot(page, info, '08-tolerances', '/matching-tolerances');
   const bmi = page.getByRole('row', { name: /bmi/ }).getByRole('cell').last();
   await bmi.dblclick();
   await bmi.getByRole('textbox').fill('0.3');
   await bmi.getByRole('textbox').press('Enter');
   await shot(page, info, '09-tolerances-edited');
   await next(page);
-  await shot(page, info, '10-comparison-groups', '/FälleKontrollen');
+  await shot(page, info, '10-comparison-groups', '/variable-group-indicator');
   await page.getByRole('radio', { name: 'group' }).check();
   await next(page);
-  await shot(page, info, '11-ratio', '/Matching-Verhältnis');
+  await shot(page, info, '11-ratio', '/matching-ratio');
   await page.getByText('1:1', { exact: true }).last().click();
   await next(page);
   await results(page, info);
