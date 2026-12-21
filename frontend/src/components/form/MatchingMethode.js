@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import {useContext, useState} from "react";
-import {FormGroup} from "@material-ui/core";
+import {FormGroup} from "@mui/material";
 import {visitedSite} from "../NavB";
 import Button from "@mui/material/Button";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";

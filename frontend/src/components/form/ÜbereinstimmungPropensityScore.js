@@ -4,7 +4,7 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router-dom';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { TextField } from "@material-ui/core";
+import { TextField } from "@mui/material";
 import { visitedSite } from "../NavB";
 import Button from "@mui/material/Button";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -137,6 +137,8 @@ function ÜbereinstimmungPropensityScore({ isAlgorithmus, isErsetzung, isZielvar
                 }}>
                     <Typography sx={{fontSize: 25}}>±</Typography>
                     <TextField label="Übereinstimmungswert" variant="outlined" defaultValue={value}
+                               // MUI v5 truncates the unshrunk outlined label; keep the full label as in v4.
+                               InputLabelProps={{ sx: { maxWidth: "none" } }}
                                value={value}
                                onChange={(newValue) => {
                                    setValue(newValue.target.value);

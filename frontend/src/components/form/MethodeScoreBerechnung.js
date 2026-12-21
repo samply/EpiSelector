@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import {useState} from "react";
-import {FormGroup} from "@material-ui/core";
+import {FormGroup} from "@mui/material";
 import Box from "@mui/material/Box";
 import {visitedSite} from "../NavB";
 import Button from "@mui/material/Button";

@@ -5,7 +5,7 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import {Link} from 'react-router-dom';
 import DeleteIcon from '@mui/icons-material/Delete';
-import {FormGroup} from "@material-ui/core";
+import {FormGroup} from "@mui/material";
 import { useState} from 'react';
 import {visitedSite} from '../../NavB';
 import Button from "@mui/material/Button";
