@@ -12,7 +12,6 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {CardHeader} from "@mui/material";
 import Card from "@mui/material/Card";
-import axios from "axios";
 import {useContext, useEffect, useState} from "react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
