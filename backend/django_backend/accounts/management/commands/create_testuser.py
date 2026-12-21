@@ -21,40 +21,19 @@ class Command(BaseCommand):
         first_name = 'Admin'
         last_name = 'User'
 
-        if User.objects.filter(username=username).exists():
-            self.stdout.write(
-                self.style.WARNING(f'User "{username}" already exists.')
-            )
-            user = User.objects.get(username=username)
-        else:
-            user = User.objects.create_user(
-                username=username,
-                email=email,
-                password=password,
-                first_name=first_name,
-                last_name=last_name
-            )
-            self.stdout.write(
-                self.style.SUCCESS(f'Successfully created user "{username}"')
-            )
+        user, created = User.objects.get_or_create(
+            username=username,
+            defaults={
+                'email': email,
+                'first_name': first_name,
+                'last_name': last_name,
+            },
+        )
+        # An existing demo user can have an outdated password in a preserved volume.
+        # Repair only its password; leave its identity, saved templates and token intact.
+        if created or not user.check_password(password):
+            user.set_password(password)
+            user.save(update_fields=['password'])
 
-        token, created = Token.objects.get_or_create(user=user)
-        if created:
-            self.stdout.write(
-                self.style.SUCCESS(f'Created auth token for user "{username}"')
-            )
-        else:
-            self.stdout.write(
-                self.style.WARNING(f'Auth token for user "{username}" already exists')
-            )
-
-        self.stdout.write('\n' + '='*50)
-        self.stdout.write('TEST USER DETAILS:')
-        self.stdout.write('='*50)
-        self.stdout.write(f'Username: {username}')
-        self.stdout.write(f'Email: {email}')
-        self.stdout.write(f'Password: {password}')
-        self.stdout.write(f'First Name: {first_name}')
-        self.stdout.write(f'Last Name: {last_name}')
-        self.stdout.write(f'Token: {token.key}')
-        self.stdout.write('='*50)
+        Token.objects.get_or_create(user=user)
+        self.stdout.write(self.style.SUCCESS('Demo user ready.'))
