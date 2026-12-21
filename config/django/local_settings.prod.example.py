@@ -6,7 +6,8 @@ SECRET_KEY = 'change-me'
 
 DEBUG = False
 
-# Demo credentials (testuser) are only seeded when DEMO_MODE = True; keep off on productive systems.
+# Demo credentials (DEMO_USERNAME/DEMO_PASSWORD) are only seeded when DEMO_MODE = True; keep off on
+# productive systems: while enabled and verified ready, GET /api/runtime-config/ publishes them publicly.
 DEMO_MODE = False
 
 ALLOWED_HOSTS = ['episelector.example.org']

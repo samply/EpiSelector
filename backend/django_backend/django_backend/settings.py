@@ -137,8 +137,13 @@ REST_FRAMEWORK = {
 # Datasets are sent as the JSON request body; Django's default limit is 2.5 MB. Must match client_max_body_size in frontend/nginx/default.conf.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 200 * 1024 * 1024
 
-# Demo mode: seeds demo credentials (testuser) via create_testuser on startup. Never enable on a productive system.
+# Demo mode: seeds demo credentials via create_testuser on startup and advertises them on
+# GET /api/runtime-config/ while the configured account verifies ready (present, active, matching
+# DEMO_PASSWORD, with its API token). Never enable on a productive system: the password is
+# deliberately public.
 DEMO_MODE = False
+DEMO_USERNAME = 'testuser'
+DEMO_PASSWORD = '123123'
 
 # Site-specific overrides (secret key, debug, hosts); docker-compose mounts $DJANGO_LOCAL_SETTINGS here, by default config/django/local_settings.dev.py.
 try:
