@@ -1,11 +1,11 @@
-FROM node:lts as build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
 COPY package.json package.json
 COPY package-lock.json package-lock.json
 
-RUN npm install --force
+RUN npm install
 
 COPY . .
 

@@ -1,11 +1,11 @@
 # Multi-stage build for production
-FROM node:18-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
 # Install dependencies
 COPY package*.json ./
-RUN npm ci --legacy-peer-deps
+RUN npm ci
 
 # Build the app
 COPY . .
