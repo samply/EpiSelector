@@ -15,6 +15,7 @@ node_modules/
 /e2e/screenshots/
 /e2e/report/
 /e2e/runs/
+/e2e/contact-sheet/
 
 # misc
 .DS_Store

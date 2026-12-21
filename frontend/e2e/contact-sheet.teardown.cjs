@@ -7,7 +7,7 @@ const { chromium } = require('@playwright/test');
 
 const outputDir = path.join(__dirname, 'screenshots');
 const runsDir = path.join(__dirname, 'runs');
-const reportDir = path.join(__dirname, 'report');
+const reportDir = path.join(__dirname, 'contact-sheet');
 const keepRuns = Math.max(1, Number.parseInt(process.env.E2E_KEEP_RUNS ?? '20', 10) || 20);
 
 const escapeHtml = value => value.replace(/[&<>"']/g, c => (
