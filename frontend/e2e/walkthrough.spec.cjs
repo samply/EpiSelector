@@ -17,6 +17,8 @@ async function shot(page, info, label, route) {
   if (route) await expect.poll(() => decodeURIComponent(new URL(page.url()).pathname)).toBe(route);
   const file = info.outputPath('stages', `${label}.png`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  // The 101vh app shell lets menu focus scroll the page ~9px, which shifts screenshots between runs.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: file, fullPage: false, animations: 'disabled',
     // The demo card displays the public demo credentials; mask it in every screenshot.
