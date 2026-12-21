@@ -11,6 +11,10 @@ node_modules/
 # production
 /build
 
+# e2e test artifacts
+/e2e/screenshots/
+/e2e/report/
+
 # misc
 .DS_Store
 .env.local

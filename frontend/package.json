@@ -38,6 +38,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "test:e2e": "playwright test -c playwright.config.cjs",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -59,6 +60,7 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "react-router-dom": "^6.4.3"
   }
 }
