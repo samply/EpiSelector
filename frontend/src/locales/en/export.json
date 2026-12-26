@@ -10,6 +10,40 @@
     "csv": {
         "pairIdNotice": "Notice: The exported dataset does not contain a \"MatchingID\" column.\n\nWhen matching with replacement, MatchIt does not assign pair IDs, because the same control unit can belong to several pairs. The column appears for matching without replacement as well as for exact and optimal matching."
     },
+    "protocol": {
+        "title": "Matching protocol",
+        "tableHead": ["Matching parameters", "Setting"],
+        "resultsTitle": "Matching results",
+        "countsPre": "Pre-matching: {{variables}} variables, {{observations}} observations",
+        "countsPost": "Post-matching: {{variables}} variables, {{observations}} observations",
+        "colVariable": "Variable",
+        "colDifference": "Difference",
+        "colBalance": "Balance",
+        "legendPs": "PS: propensity score",
+        "legendContinuous": "continuous variables: mean or standardized mean difference (SMD)",
+        "legendCategorical": "categorical variables: proportions or raw difference in proportions",
+        "mdPrefixPre": "Pre: {{column}}",
+        "mdPrefixPost": "Post: {{column}}"
+    },
+    "params": {
+        "method": "Matching method",
+        "groupIndicator": "Group indicator",
+        "covariates": "Variables to balance",
+        "scoreMethod": "Method for score estimation",
+        "algorithm": "Matching algorithm",
+        "caliper": "Caliper",
+        "replacement": "Replacement / reuse of controls",
+        "yes": "Yes",
+        "no": "No",
+        "ratio": "Matching ratio",
+        "comparisonGroups": "Comparison groups",
+        "matchingVariables": "Matching variables",
+        "matchingTolerances": "Matching tolerance"
+    },
+    "filename": {
+        "protocol": "matching_protocol",
+        "dataset": "matching_dataset"
+    },
     "saveTemplate": {
         "dialogTitle": "Save matching template",
         "nameLabel": "Matching template name",

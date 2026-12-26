@@ -1,7 +1,7 @@
-// Rebuilds the MUI theme on language change so pack-provided locales apply.
 import { useEffect, useMemo, useState } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import LocaleContext from './LocaleContext';
+import { applyHighchartsLanguage } from './highchartsLocale';
 import i18next, { enabledPacks } from './i18n';
 
 export default function I18nProvider({ children }) {
@@ -19,10 +19,17 @@ export default function I18nProvider({ children }) {
 
     const theme = useMemo(() => createTheme({}, pack?.mui?.grid, pack?.mui?.core), [pack]);
 
+    // Only affects charts created afterwards; DynamicResults recreates its charts on a switch.
+    useEffect(() => {
+        applyHighchartsLanguage(pack?.highcharts?.lang);
+    }, [pack]);
+
     const value = useMemo(() => ({
         language,
         supportedLanguages: enabledPacks.map(({ tag, name }) => ({ tag, name })),
         sections: pack?.sections ?? {},
+        highcharts: pack?.highcharts ?? null,
+        pdf: pack?.pdf ?? null,
     }), [language, pack]);
 
     return (

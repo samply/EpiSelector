@@ -10,6 +10,40 @@
     "csv": {
         "pairIdNotice": "Hinweis: Der exportierte Datensatz enthält keine Spalte \"MatchingID\".\n\nBei Matching mit Zurücklegen vergibt MatchIt keine Paar-IDs, da dieselbe Kontrolleinheit mehreren Paaren zugehören kann. Die Spalte erscheint bei Matching ohne Zurücklegen sowie bei Exaktem und Optimalem Matching."
     },
+    "protocol": {
+        "title": "Matching-Protokoll",
+        "tableHead": ["Matching-Parameter", "Einstellung"],
+        "resultsTitle": "Matching-Ergebnisse",
+        "countsPre": "Prä-Matching: {{variables}} Variablen, {{observations}} Beobachtungen",
+        "countsPost": "Post-Matching: {{variables}} Variablen, {{observations}} Beobachtungen",
+        "colVariable": "Variable",
+        "colDifference": "Differenz",
+        "colBalance": "Balance",
+        "legendPs": "PS: Propensity Score",
+        "legendContinuous": "stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)",
+        "legendCategorical": "kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen",
+        "mdPrefixPre": "Prä: {{column}}",
+        "mdPrefixPost": "Post: {{column}}"
+    },
+    "params": {
+        "method": "Matching-Methode",
+        "groupIndicator": "Gruppenindikator",
+        "covariates": "Zu balancierende Variablen",
+        "scoreMethod": "Methode zur Scoreberechnung",
+        "algorithm": "Matching-Algorithmus",
+        "caliper": "Übereinstimmung des Propensity-Scores",
+        "replacement": "Ersetzung bzw. Mehrfachverwendung der Kontrollen",
+        "yes": "Ja",
+        "no": "Nein",
+        "ratio": "Matching-Verhältnis",
+        "comparisonGroups": "Vergleichsgruppen",
+        "matchingVariables": "Matching-Variablen",
+        "matchingTolerances": "Matching-Toleranz"
+    },
+    "filename": {
+        "protocol": "matchingprotokoll",
+        "dataset": "matching_datensatz"
+    },
     "saveTemplate": {
         "dialogTitle": "Matching-Vorlage speichern",
         "nameLabel": "Name der Matching-Vorlage",

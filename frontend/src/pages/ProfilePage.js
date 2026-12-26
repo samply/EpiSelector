@@ -32,11 +32,13 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { algorithmLabel, matchingMethodLabel, scoreMethodLabel } from '../model/matchingMethodLabel';
+import { formatProfileDate, formatProfileDateTime } from '../i18n/localeFormat';
 import { useTranslation } from 'react-i18next';
 
 function ProfilePage() {
     const { currentUser, getSavedProcesses, deleteMatchingProcess, getMatchingProcess } = useAuth();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const locale = i18n.resolvedLanguage ?? i18n.language;
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [processToDelete, setProcessToDelete] = useState(null);
@@ -117,15 +119,9 @@ function ProfilePage() {
         }
     };
 
-    const formatDate = (dateString) => {
-        return new Date(dateString).toLocaleDateString('de-DE', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
+    const formatDate = (dateString) => formatProfileDateTime(dateString, locale);
+
+    const formatDay = (dateString) => formatProfileDate(dateString, locale);
 
     const getStatusColor = (status) => {
         switch (status) {
@@ -334,7 +330,7 @@ function ProfilePage() {
                                                 </Typography>
                                             </TableCell>
                                             <TableCell sx={{ fontSize: '14px', padding: '4px 6px' }}>
-                                                {formatDate(process.created_at).split(' ')[0]}
+                                                {formatDay(process.created_at)}
                                             </TableCell>
                                             <TableCell sx={{ padding: '4px 6px' }}>
                                                 <Chip

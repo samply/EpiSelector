@@ -32,9 +32,17 @@ disables any pack that fails validation and logs the reasons:
 | `highcharts` | `{ lang }` options applied to Highcharts globals on init and language change (at minimum `decimalPoint`, `thousandsSep`) |
 | `pdf` | `{ font }` naming the jsPDF font for generated PDFs; embed a glyph-complete TTF via the pack when standard fonts do not cover the language |
 
-Every language change rebuilds the theme from `mui` and re-applies Highcharts
-globals from `highcharts.lang`; recreate charts you construct directly on
-switch.
+Every language change rebuilds the theme from `mui`, re-applies Highcharts
+globals from `highcharts.lang` (via `src/i18n/highchartsLocale.js`, consumed by
+`I18nProvider` and by `DynamicResults` immediately before it destroys and
+recreates the five directly constructed results charts), and exposes the
+pack's `pdf.font` to the protocol PDF builder. Display number/date formatting
+is centralized in `src/i18n/localeFormat.js`: helpers take the target locale
+explicitly at call time, so screens re-format on switch while generated
+PDF/Markdown/CSV files keep the language and timezone in effect when
+generated. Export filenames use the `export:filename.*` stems plus a
+language-neutral local `YYYY-MM-DD_HH-mm` timestamp; CSV content stays
+comma/dot with raw headers and values (`src/model/resultCsv.js`).
 
 ## Discovery and validation
 

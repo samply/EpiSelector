@@ -20,7 +20,9 @@ import { Panorama, TurnedIn } from '@mui/icons-material';
 import { CardHeader } from "@mui/material";
 import AppContext from '../AppContext';
 import { useTranslation } from 'react-i18next';
-import i18next from '../i18n/i18n';
+import LocaleContext from '../i18n/LocaleContext';
+import { applyHighchartsLanguage } from '../i18n/highchartsLocale';
+import { buildBalancePieChartOptions, buildBoxplotChartOptions, buildHistogramChartOptions } from '../model/chartOptions';
 import { MAX_CATEGORICAL_LEVELS, MIN_CATEGORICAL_LEVELS } from '../matchingConfig';
 HighchartsMore(Highcharts);
 
@@ -28,10 +30,12 @@ HighchartsMore(Highcharts);
 function setHistograms(data_pre_match, data_post_match, x_axis_label, x_categories, group_labels = []) {
 
     let chartDom_a = document.getElementById("container_a");
-    let chart_a = Highcharts.charts[Highcharts.attr(chartDom_a, 'data-highcharts-chart')];
+    let chart_a = chartDom_a && Highcharts.charts[Highcharts.attr(chartDom_a, 'data-highcharts-chart')];
 
     let chartDom_b = document.getElementById("container_b");
-    let chart_b = Highcharts.charts[Highcharts.attr(chartDom_b, 'data-highcharts-chart')];
+    let chart_b = chartDom_b && Highcharts.charts[Highcharts.attr(chartDom_b, 'data-highcharts-chart')];
+
+    if (!chart_a || !chart_b) return;
 
     chart_a.xAxis[0].setTitle({ text: x_axis_label }, false);
     chart_b.xAxis[0].setTitle({ text: x_axis_label }, false);
@@ -96,10 +100,12 @@ function clearHistograms(xAxisLabel) {
 function setBoxplots(y_axis_label, x_axis_label, pre_matching_boxplots, pre_matching_outliers, post_matching_boxplots, post_matching_outliers, x_categories = []) {
 
     let chartDom_c = document.getElementById("container_c");
-    let chart_c = Highcharts.charts[Highcharts.attr(chartDom_c, 'data-highcharts-chart')];
+    let chart_c = chartDom_c && Highcharts.charts[Highcharts.attr(chartDom_c, 'data-highcharts-chart')];
 
     let chartDom_d = document.getElementById("container_d");
-    let chart_d = Highcharts.charts[Highcharts.attr(chartDom_d, 'data-highcharts-chart')];
+    let chart_d = chartDom_d && Highcharts.charts[Highcharts.attr(chartDom_d, 'data-highcharts-chart')];
+
+    if (!chart_c || !chart_d) return;
 
     chart_c.series[0].setData(pre_matching_boxplots);
     chart_c.series[1].setData(pre_matching_outliers);
@@ -156,7 +162,9 @@ function setPiechart(balanced_var_count, non_balanced_var_count, delete_text, t)
 
     let chartDom_e = document.getElementById("container_e");
     console.log("chartDom_e: " +chartDom_e);
-    let chart_e = Highcharts.charts[Highcharts.attr(chartDom_e, 'data-highcharts-chart')];
+    let chart_e = chartDom_e && Highcharts.charts[Highcharts.attr(chartDom_e, 'data-highcharts-chart')];
+
+    if (!chart_e) return;
 
     let char_text = t('results:chart.pieBalancedLabel', { count: balanced_var_count, total: balanced_var_count + non_balanced_var_count });
 
@@ -168,39 +176,47 @@ function setPiechart(balanced_var_count, non_balanced_var_count, delete_text, t)
 
 }
 
+function destroyChart(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const index = Highcharts.attr(container, 'data-highcharts-chart');
+    const existing = index !== undefined && index !== null ? Highcharts.charts[index] : undefined;
+    if (existing) existing.destroy();
+}
+
 // Hilfsfunktionen für die Datenverarbeitung
 function getBinaryVariables(resultData, summaryData, targetVariable) {
     console.log("getBinaryVariables aufgerufen mit:", { resultData: resultData?.length, summaryData: summaryData?.length, targetVariable });
-    
+
     // IMMER Result-Daten verwenden für bessere Analyse
     if (!resultData || !Array.isArray(resultData) || resultData.length === 0) {
         console.log("❌ Keine Result-Daten verfügbar für kategoriale Variablen");
         return [];
     }
-    
+
     console.log("✅ Verwende Result-Daten für kategoriale Variablen (bessere Genauigkeit)");
     const excludeColumns = ['subclass', 'weights', 'distance', '_id', targetVariable, 'Matching weight', 'MatchingID'];
     const allColumns = Object.keys(resultData[0]);
-    
+
     console.log("🔍 ANALYSE ALLER SPALTEN FÜR KATEGORIALE VARIABLEN:");
     console.log("Verfügbare Spalten:", allColumns);
     console.log("Ausgeschlossene Spalten:", excludeColumns);
     console.log("Zielvariable (wird ausgeschlossen):", targetVariable);
-    
+
     const categoricalVars = [];
-    
+
     // Prüfe jede Spalte anhand des konfigurierten Bereichs für kategoriale Variablen.
     allColumns.forEach(col => {
         if (!excludeColumns.includes(col)) {
             // Filtere null/undefined Werte heraus
             const validValues = resultData.map(row => row[col]).filter(val => val !== null && val !== undefined && val !== '');
             const uniqueValues = [...new Set(validValues)];
-            
+
             console.log(`📋 Spalte "${col}":`);
             console.log(`   - ${uniqueValues.length} einzigartige Werte von ${validValues.length} gültigen Werten`);
             console.log(`   - Beispielwerte:`, uniqueValues.slice(0, 10));
             console.log(`   - Ausgeschlossen wegen Zielvariable? ${col === targetVariable}`);
-            
+
             // Kategoriale Variablen müssen innerhalb des konfigurierten Wertebereichs liegen.
             if (uniqueValues.length >= MIN_CATEGORICAL_LEVELS && uniqueValues.length <= MAX_CATEGORICAL_LEVELS) {
                 categoricalVars.push(col);
@@ -212,7 +228,7 @@ function getBinaryVariables(resultData, summaryData, targetVariable) {
             console.log(`📋 Spalte "${col}": ⏭️ Übersprungen (ausgeschlossen)`);
         }
     });
-    
+
     console.log("=".repeat(60));
     console.log("🔍 FINALE KATEGORIALE VARIABLEN FÜR HISTOGRAMM-SELECTOR:");
     console.log("Anzahl gefundener kategorialer Variablen:", categoricalVars.length);
@@ -229,13 +245,13 @@ function getBinaryVariables(resultData, summaryData, targetVariable) {
 
 function getNumericVariables(resultData, summaryData, targetVariable) {
     console.log("getNumericVariables aufgerufen mit:", { resultData: resultData?.length, summaryData: summaryData?.length, targetVariable });
-    
+
     // IMMER Result-Daten verwenden für bessere Analyse
     if (!resultData || !Array.isArray(resultData) || resultData.length === 0) {
         console.log("❌ Keine Result-Daten verfügbar für numerische Variablen");
         return [];
     }
-    
+
     console.log("✅ Verwende Result-Daten für numerische Variablen (bessere Genauigkeit)");
     const excludeColumns = ['subclass', 'weights', 'distance', '_id', targetVariable, 'Matching weight', 'MatchingID', 'start', 'end'];
     const allColumns = Object.keys(resultData[0]);
@@ -243,25 +259,25 @@ function getNumericVariables(resultData, summaryData, targetVariable) {
     console.log("Verfügbare Spalten:", allColumns);
     console.log("Ausgeschlossene Spalten:", excludeColumns);
     console.log("Zielvariable (wird ausgeschlossen):", targetVariable);
-    
+
     const numericVars = [];
-    
+
     // Numerische Variablen überschreiten den konfigurierten kategorialen Bereich.
     allColumns.forEach(col => {
         if (!excludeColumns.includes(col)) {
             // Filtere null/undefined Werte heraus
             const validValues = resultData.map(row => row[col]).filter(val => val !== null && val !== undefined && val !== '');
             const uniqueValues = [...new Set(validValues)];
-            
+
             // Prüfe ob alle Werte numerisch sind
             const allNumeric = validValues.every(val => !isNaN(parseFloat(val)) && isFinite(val));
-            
+
             console.log(`📋 Spalte "${col}":`);
             console.log(`   - ${uniqueValues.length} einzigartige Werte von ${validValues.length} gültigen Werten`);
             console.log(`   - Alle Werte numerisch? ${allNumeric}`);
             console.log(`   - Beispielwerte:`, validValues.slice(0, 5));
             console.log(`   - Ausgeschlossen wegen Zielvariable? ${col === targetVariable}`);
-            
+
             // Numerische Variablen müssen mehr Ausprägungen als das konfigurierte Maximum haben.
             if (uniqueValues.length > MAX_CATEGORICAL_LEVELS && allNumeric) {
                 numericVars.push(col);
@@ -273,7 +289,7 @@ function getNumericVariables(resultData, summaryData, targetVariable) {
             console.log(`📋 Spalte "${col}": ⏭️ Übersprungen (ausgeschlossen)`);
         }
     });
-    
+
     console.log("=".repeat(60));
     console.log("📊 FINALE NUMERISCHE VARIABLEN FÜR BOXPLOT-SELECTOR:");
     console.log("Anzahl gefundener numerischer Variablen:", numericVars.length);
@@ -292,62 +308,62 @@ function calculateBoxplotData(resultData, variable, targetVariable, targetValues
     if (!resultData || !variable || targetValues.length !== 2) return { pre_matching: {}, post_matching: {} };
 
     const [firstTargetValue, secondTargetValue] = targetValues;
-    
+
     console.log(`=== BOXPLOT-BERECHNUNG FÜR VARIABLE: ${variable} ===`);
     console.log(`Zielvariable: ${targetVariable}`);
     console.log(`Gesamte Datensätze: ${resultData.length}`);
-    
+
     // ========== PRE-MATCHING: Alle Daten ==========
     const preGroup0Data = resultData
         .filter(row => row[targetVariable] == firstTargetValue)
         .map(row => parseFloat(row[variable]))
         .filter(val => !isNaN(val));
-    
+
     const preGroup1Data = resultData
         .filter(row => row[targetVariable] == secondTargetValue)
         .map(row => parseFloat(row[variable]))
         .filter(val => !isNaN(val));
-    
+
     console.log(`📊 PRE-MATCHING (alle ${resultData.length} Datensätze):`);
     console.log(`   - Gruppe 1 (${targetVariable}=${firstTargetValue}): ${preGroup0Data.length} Werte`);
     console.log(`   - Gruppe 2 (${targetVariable}=${secondTargetValue}): ${preGroup1Data.length} Werte`);
-    
+
     // ========== POST-MATCHING: Nur Matching weight > 0 ==========
     const postMatchingData = resultData.filter(row => row['Matching weight'] > 0);
     console.log(`📊 POST-MATCHING: ${postMatchingData.length} Datensätze (Matching weight > 0)`);
-    
+
     const postGroup0Data = postMatchingData
         .filter(row => row[targetVariable] == firstTargetValue)
         .map(row => parseFloat(row[variable]))
         .filter(val => !isNaN(val));
-    
+
     const postGroup1Data = postMatchingData
         .filter(row => row[targetVariable] == secondTargetValue)
         .map(row => parseFloat(row[variable]))
         .filter(val => !isNaN(val));
-    
+
     console.log(`📊 POST-MATCHING Datenaufteilung:`);
     console.log(`   - Gruppe 1 (${targetVariable}=${firstTargetValue}): ${postGroup0Data.length} Werte`);
     console.log(`   - Gruppe 2 (${targetVariable}=${secondTargetValue}): ${postGroup1Data.length} Werte`);
-    
+
     function calculateBoxplotStats(data, label) {
         if (data.length === 0) {
             console.warn(`⚠️ Keine Daten für ${label} - verwende Nullwerte`);
             return [0, 0, 0, 0, 0];
         }
-        
+
         data.sort((a, b) => a - b);
         const q1 = data[Math.floor(data.length * 0.25)];
         const median = data[Math.floor(data.length * 0.5)];
         const q3 = data[Math.floor(data.length * 0.75)];
         const min = data[0];
         const max = data[data.length - 1];
-        
+
         console.log(`📈 ${label}: Min=${min.toFixed(2)}, Q1=${q1.toFixed(2)}, Median=${median.toFixed(2)}, Q3=${q3.toFixed(2)}, Max=${max.toFixed(2)}`);
-        
+
         return [min, q1, median, q3, max];
     }
-    
+
     const result = {
         pre_matching: {
             boxplot_one: calculateBoxplotStats(preGroup0Data, t('results:chart.boxplotSeriesPre1', { details: `${targetVariable}=${firstTargetValue}` })),
@@ -358,17 +374,17 @@ function calculateBoxplotData(resultData, variable, targetVariable, targetValues
             boxplot_two: calculateBoxplotStats(postGroup1Data, t('results:chart.boxplotSeriesPost2', { details: `${targetVariable}=${secondTargetValue}` }))
         }
     };
-    
+
     console.log(`✅ Boxplot-Daten erfolgreich berechnet für "${variable}"`);
     return result;
 }
 
 function calculateBalanceData(summaryData) {
     if (!summaryData || !Array.isArray(summaryData)) return { balanced: 0, notBalanced: 0 };
-    
+
     let balanced = 0;
     let notBalanced = 0;
-    
+
     summaryData.forEach(item => {
         if (item.balance_covariates_post_matching === "Balanced") {
             balanced++;
@@ -376,14 +392,14 @@ function calculateBalanceData(summaryData) {
             notBalanced++;
         }
     });
-    
+
     return { balanced, notBalanced };
 }
 
 function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCovariates, isScoreMethod, isMatchingMethod, isFullDataset, isRatio, isJsonPackage, isCaliper, isToleranceRangeSetToResult, isToleranceRangeSet, isReplacementToResult, isVariableGroupIndicator }) {
     const { isResultDataset, isSummaryData } = useContext(AppContext);
     const { t, i18n } = useTranslation();
-    
+
     // Bestimme die Zielvariable für Achsenbeschriftung basierend auf Matching-Methode
     const getTargetVariableForLabels = () => {
         if (isMatchingMethod === "Exaktes Matching") {
@@ -394,7 +410,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         }
         return isGroupIndicator; // Fallback
     };
-    
+
     const targetVariableForLabels = getTargetVariableForLabels();
     const targetValues = useMemo(() => {
         if (!Array.isArray(isResultDataset) || !targetVariableForLabels) return [];
@@ -405,20 +421,51 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 .filter((value) => value !== null && value !== undefined && value !== '')
         )].sort((left, right) => String(left).localeCompare(String(right), undefined, { numeric: true }));
     }, [isResultDataset, targetVariableForLabels]);
-    
+
     // Memoize Variablenlisten um endlose Schleifen zu vermeiden
     const categoricalVariables = useMemo(() => getBinaryVariables(isResultDataset, isSummaryData, targetVariableForLabels), [isResultDataset, isSummaryData, targetVariableForLabels]);
     const numericVariables = useMemo(() => getNumericVariables(isResultDataset, isSummaryData, targetVariableForLabels), [isResultDataset, isSummaryData, targetVariableForLabels]);
-    
+
     // Chart selection states
     const [histogramVariable, setHistogramVariable] = useState('');
     const [boxplotVariable, setBoxplotVariable] = useState('');
     const [pieVariable, setPieVariable] = useState('');
-    
+
     // Sync old variable states with new ones
     const [variableA, setVariableA] = React.useState('');
     const [variableB, setVariableB] = React.useState('');
     const [disable_var_select, setDisableVarSelect] = useState(true);
+
+    const localeContext = useContext(LocaleContext);
+    const highchartsLang = localeContext?.highcharts?.lang;
+
+    const applyBalancePie = () => {
+        if (isSummaryData && Array.isArray(isSummaryData)) {
+            const balanceData = calculateBalanceData(isSummaryData);
+            setPiechart(balanceData.balanced, balanceData.notBalanced, "false", t);
+        }
+    };
+
+    // Highcharts lang only applies to new charts, so every language switch recreates them.
+    useEffect(() => {
+        applyHighchartsLanguage(highchartsLang);
+        const chartDefinitions = [
+            ['container_a', buildHistogramChartOptions(t, { width: 140, height: 215, showYLabels: false, pre: true })],
+            ['container_b', buildHistogramChartOptions(t, { width: 185, height: 215, showYLabels: true, pre: false })],
+            ['container_c', buildBoxplotChartOptions(t, { width: 140, height: 251, showYLabels: false, pre: true })],
+            ['container_d', buildBoxplotChartOptions(t, { width: 185, height: 251, showYLabels: true, pre: false })],
+            ['container_e', buildBalancePieChartOptions(t, ['#1c4189', '#b11b18'])],
+        ];
+        chartDefinitions.forEach(([containerId, options]) => {
+            destroyChart(containerId);
+            Highcharts.chart(containerId, options);
+        });
+
+        applyBalancePie();
+        if (histogramVariable) renderHistogramData(histogramVariable);
+        if (boxplotVariable) renderBoxplotData(boxplotVariable);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [i18n.resolvedLanguage]);
 
     // Data initialization from context - only run when data actually changes
     useEffect(() => {
@@ -430,7 +477,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             console.log("Zielvariable für Labels:", targetVariableForLabels);
             console.log("Erste Zeile der Daten:", isResultDataset[0]);
             console.log("Verfügbare Spalten:", Object.keys(isResultDataset[0]));
-            
+
             // Reset alte Variable-States wenn keine Variablen verfügbar
             if (categoricalVariables.length === 0) {
                 setVariableA('');
@@ -440,19 +487,15 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 setVariableB('');
                 setBoxplotVariable('');
             }
-            
+
             // NICHT mehr automatisch setzen - Nutzer soll bewusst auswählen
             // Variablen bleiben leer bis der Nutzer auswählt
-            
-            // Berechne Balance-Daten für Pie Chart
-            if (isSummaryData && Array.isArray(isSummaryData)) {
-                const balanceData = calculateBalanceData(isSummaryData);
-                setPiechart(balanceData.balanced, balanceData.notBalanced, "false", t);
-            }
-            
+
+            applyBalancePie();
+
             // Aktualisiere die Achsenbeschriftungen
             updateAxisLabels();
-            
+
             // Diagramme benötigen genau zwei beobachtete Gruppenwerte.
             setDisableVarSelect(targetValues.length !== 2);
         }
@@ -467,7 +510,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             setHistoSelector(["-"]);
         }
     }, [categoricalVariables]);
-    
+
     useEffect(() => {
         if (numericVariables.length > 0) {
             // Füge leeren Eintrag als ersten Eintrag hinzu
@@ -485,7 +528,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         // Aktualisiere Textlabels unter den Histogrammen
         const label_variable_zero = document.getElementById('binary_target_variable_legend_text_zero');
         const label_variable_one = document.getElementById('binary_target_variable_legend_text_one');
-        
+
         if (label_variable_zero && label_variable_one) {
             label_variable_zero.textContent = targetValues.length === 2
                 ? `${targetVariableForLabels} = ${targetValues[0]}`
@@ -502,27 +545,16 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [i18n.resolvedLanguage]);
 
-    const selectVariableA = (event) => {
-        const selectedVariable = event.target.value;
-        
-        if (!selectedVariable || selectedVariable === "-") {
-            console.log("Keine Variable ausgewählt oder leerer Eintrag");
-            // Leere die Histogramme wenn "-" gewählt wird
-            clearHistograms(t('results:chart.selectedVariable'));
-            setHistogramVariable('');
-            setVariableA('');
-            return;
-        }
-        
+    const renderHistogramData = (selectedVariable) => {
         console.log(`=== HISTOGRAMM-GENERIERUNG FÜR VARIABLE: ${selectedVariable} ===`);
         console.log(`Zielvariable: ${targetVariableForLabels}`);
-        
+
         // Verwende immer Result-Daten für detaillierte Histogramme
         if (!isResultDataset || !Array.isArray(isResultDataset) || isResultDataset.length === 0) {
             console.log("❌ Keine Result-Daten verfügbar für Histogramm-Generierung");
             return;
         }
-        
+
         console.log(`✅ Verwende Result-Daten (${isResultDataset.length} Datensätze)`);
 
         if (targetValues.length !== 2) {
@@ -531,145 +563,145 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
         }
 
         const [firstTargetValue, secondTargetValue] = targetValues;
-        
+
         // ========== PRE-MATCHING DATEN (alle Datensätze) ==========
         console.log(`📊 PRE-MATCHING: Verwende alle ${isResultDataset.length} Datensätze`);
-        
+
         // Teile Prä-Matching-Daten anhand der beobachteten Gruppenwerte auf.
         const preDataGroup0 = isResultDataset.filter(row => row[targetVariableForLabels] == firstTargetValue);
         const preDataGroup1 = isResultDataset.filter(row => row[targetVariableForLabels] == secondTargetValue);
-        
+
         console.log(`📊 PRE-MATCHING Datenaufteilung:`);
         console.log(`   - Gruppe 1 (${targetVariableForLabels}=${firstTargetValue}): ${preDataGroup0.length} Datensätze`);
         console.log(`   - Gruppe 2 (${targetVariableForLabels}=${secondTargetValue}): ${preDataGroup1.length} Datensätze`);
-        
+
         // ========== POST-MATCHING DATEN (nur Matching weight > 0) ==========
         const postMatchingData = isResultDataset.filter(row => row['Matching weight'] > 0);
         console.log(`📊 POST-MATCHING: Verwende ${postMatchingData.length} Datensätze (Matching weight > 0)`);
-        
+
         // Teile Post-Matching-Daten anhand der beobachteten Gruppenwerte auf.
         const postDataGroup0 = postMatchingData.filter(row => row[targetVariableForLabels] == firstTargetValue);
         const postDataGroup1 = postMatchingData.filter(row => row[targetVariableForLabels] == secondTargetValue);
-        
+
         console.log(`📊 POST-MATCHING Datenaufteilung:`);
         console.log(`   - Gruppe 1 (${targetVariableForLabels}=${firstTargetValue}): ${postDataGroup0.length} Datensätze`);
         console.log(`   - Gruppe 2 (${targetVariableForLabels}=${secondTargetValue}): ${postDataGroup1.length} Datensätze`);
-        
+
         // Extrahiere Werte der ausgewählten Variable für PRE-MATCHING Gruppen
         const preValuesGroup0 = preDataGroup0.map(row => row[selectedVariable]).filter(val => val !== null && val !== undefined);
         const preValuesGroup1 = preDataGroup1.map(row => row[selectedVariable]).filter(val => val !== null && val !== undefined);
-        
+
         // Extrahiere Werte der ausgewählten Variable für POST-MATCHING Gruppen
         const postValuesGroup0 = postDataGroup0.map(row => row[selectedVariable]).filter(val => val !== null && val !== undefined);
         const postValuesGroup1 = postDataGroup1.map(row => row[selectedVariable]).filter(val => val !== null && val !== undefined);
-        
+
         console.log(`📈 PRE-MATCHING Variablenwerte für "${selectedVariable}":`);
         console.log(`   - Gruppe 0: ${preValuesGroup0.length} gültige Werte`, preValuesGroup0.slice(0, 10));
         console.log(`   - Gruppe 1: ${preValuesGroup1.length} gültige Werte`, preValuesGroup1.slice(0, 10));
-        
+
         console.log(`📈 POST-MATCHING Variablenwerte für "${selectedVariable}":`);
         console.log(`   - Gruppe 0: ${postValuesGroup0.length} gültige Werte`, postValuesGroup0.slice(0, 10));
         console.log(`   - Gruppe 1: ${postValuesGroup1.length} gültige Werte`, postValuesGroup1.slice(0, 10));
-        
+
         // Finde alle einzigartigen Werte (Kategorien) aus beiden Datensätzen
         const allUniqueValues = [...new Set([...preValuesGroup0, ...preValuesGroup1, ...postValuesGroup0, ...postValuesGroup1])].sort();
         console.log(`🏷️ Kategorien der Variable "${selectedVariable}":`, allUniqueValues);
-        
+
         if (allUniqueValues.length < MIN_CATEGORICAL_LEVELS || allUniqueValues.length > MAX_CATEGORICAL_LEVELS) {
             console.warn(`⚠️ Variable "${selectedVariable}" hat ${allUniqueValues.length} Kategorien - möglicherweise nicht optimal für Histogramm`);
         }
-        
+
         // ========== BERECHNE PRE-MATCHING HÄUFIGKEITEN ==========
         const preFrequenciesGroup1 = [];  // Gruppe 1 - nach OBEN (erste Hälfte)
         const preFrequenciesGroup0 = [];  // Gruppe 0 - nach UNTEN (zweite Hälfte)
-        
+
         // ========== BERECHNE POST-MATCHING HÄUFIGKEITEN ==========
         const postFrequenciesGroup1 = [];  // Gruppe 1 - nach OBEN (erste Hälfte)
         const postFrequenciesGroup0 = [];  // Gruppe 0 - nach UNTEN (zweite Hälfte)
-        
+
         // Sammle alle Prozentsätze für Y-Achsen Berechnung
         const allPercentages = [];
-        
+
         allUniqueValues.forEach(category => {
             // PRE-MATCHING Berechnungen
             const preCountGroup0 = preValuesGroup0.filter(val => val == category).length;
             const preCountGroup1 = preValuesGroup1.filter(val => val == category).length;
-            
+
             const prePercentGroup0 = preValuesGroup0.length > 0 ? (preCountGroup0 / preValuesGroup0.length) * 100 : 0;
             const prePercentGroup1 = preValuesGroup1.length > 0 ? (preCountGroup1 / preValuesGroup1.length) * 100 : 0;
-            
+
             preFrequenciesGroup1.push(prePercentGroup1);
             preFrequenciesGroup0.push(prePercentGroup0);
             allPercentages.push(prePercentGroup0, prePercentGroup1);
-            
+
             // POST-MATCHING Berechnungen
             const postCountGroup0 = postValuesGroup0.filter(val => val == category).length;
             const postCountGroup1 = postValuesGroup1.filter(val => val == category).length;
-            
+
             const postPercentGroup0 = postValuesGroup0.length > 0 ? (postCountGroup0 / postValuesGroup0.length) * 100 : 0;
             const postPercentGroup1 = postValuesGroup1.length > 0 ? (postCountGroup1 / postValuesGroup1.length) * 100 : 0;
-            
+
             postFrequenciesGroup1.push(postPercentGroup1);
             postFrequenciesGroup0.push(postPercentGroup0);
             allPercentages.push(postPercentGroup0, postPercentGroup1);
-            
+
             console.log(`📊 Kategorie "${category}":`);
             console.log(`   PRE:  Gruppe1=${preCountGroup1}(${prePercentGroup1.toFixed(1)}%), Gruppe0=${preCountGroup0}(${prePercentGroup0.toFixed(1)}%)`);
             console.log(`   POST: Gruppe1=${postCountGroup1}(${postPercentGroup1.toFixed(1)}%), Gruppe0=${postCountGroup0}(${postPercentGroup0.toFixed(1)}%)`);
         });
-        
+
         // Berechne einheitlichen Y-Achsenbereich (symmetrisch um 0)
         // Finde den maximalen Absolutwert aus allen Prozentsätzen
         const maxPercentage = Math.max(...allPercentages);
         const minPercentage = Math.min(...allPercentages);
-        
+
         // Der maximale Absolutwert bestimmt die Symmetrie
         // Da untere Histogramme negativ werden, nehmen wir den größeren Absolutwert
         const maxAbsoluteValue = Math.max(Math.abs(maxPercentage), Math.abs(minPercentage));
-        
+
         // 10% Offset hinzufügen
         const offsetPercent = 0.1; // 10%
         const yAxisOffset = Math.max(5, maxAbsoluteValue * offsetPercent); // Mindestens 5% Offset
-        
+
         // Symmetrische Y-Achse: -maxWert bis +maxWert
         const yAxisLimit = maxAbsoluteValue + yAxisOffset;
         const yAxisMax = yAxisLimit;   // Positive Grenze (oben)
         const yAxisMin = -yAxisLimit;  // Negative Grenze (unten, gespiegelt)
-        
+
         console.log(`📈 Y-ACHSEN BEREICH (SYMMETRISCH):`);
         console.log(`   - Max Prozentsatz: ${maxPercentage.toFixed(1)}%`);
         console.log(`   - Min Prozentsatz: ${minPercentage.toFixed(1)}%`);
         console.log(`   - Max Absolutwert: ${maxAbsoluteValue.toFixed(1)}%`);
         console.log(`   - Offset (10%): ${yAxisOffset.toFixed(1)}%`);
         console.log(`   - Y-Achse (symmetrisch): ${yAxisMin.toFixed(1)}% bis ${yAxisMax.toFixed(1)}%`);
-        
+
         console.log(`📈 FINALE PRE-MATCHING HISTOGRAMM-DATEN:`);
         console.log(`   - Erste Hälfte (${targetVariableForLabels}=${firstTargetValue}, rot, oben):`, preFrequenciesGroup0);
         console.log(`   - Zweite Hälfte (${targetVariableForLabels}=${secondTargetValue}, blau, unten):`, preFrequenciesGroup1);
-        
+
         console.log(`📈 FINALE POST-MATCHING HISTOGRAMM-DATEN:`);
         console.log(`   - Erste Hälfte (${targetVariableForLabels}=${firstTargetValue}, rot, oben):`, postFrequenciesGroup0);
         console.log(`   - Zweite Hälfte (${targetVariableForLabels}=${secondTargetValue}, blau, unten):`, postFrequenciesGroup1);
-        
+
         console.log(`   - Kategorien:`, allUniqueValues.map(String));
-        
+
         // Kombiniere die Daten in derselben Reihenfolge wie Beschriftungen und Farben.
         const preMatchingData = [...preFrequenciesGroup0, ...preFrequenciesGroup1];
         const postMatchingDataCombined = [...postFrequenciesGroup0, ...postFrequenciesGroup1];
-        
+
         // Aktualisiere die Histogramme mit separaten Pre- und Post-Matching Daten
         const groupLabels = targetValues.map((value) => `${targetVariableForLabels} = ${value}`);
         setHistograms(preMatchingData, postMatchingDataCombined, selectedVariable, allUniqueValues.map(String), groupLabels);
-        
+
         // Setze einheitliche Y-Achse für beide Histogramme
         setTimeout(() => {
             try {
                 let chartDom_a = document.getElementById("container_a");
                 let chart_a = Highcharts.charts[Highcharts.attr(chartDom_a, 'data-highcharts-chart')];
-                
+
                 let chartDom_b = document.getElementById("container_b");
                 let chart_b = Highcharts.charts[Highcharts.attr(chartDom_b, 'data-highcharts-chart')];
-                
+
                 if (chart_a && chart_b) {
                     chart_a.yAxis[0].setExtremes(yAxisMin, yAxisMax);
                     chart_b.yAxis[0].setExtremes(yAxisMin, yAxisMax);
@@ -679,50 +711,52 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
                 console.error("❌ Fehler beim Setzen der Y-Achse:", error);
             }
         }, 100);
-        
-        // Aktualisiere State
-        setHistogramVariable(selectedVariable);
-        setVariableA(selectedVariable);
-        
+
         console.log(`✅ Pre- und Post-Matching Histogramme für "${selectedVariable}" erfolgreich generiert!`);
     };
 
-
-    const selectVariableB = (event) => {
+    const selectVariableA = (event) => {
         const selectedVariable = event.target.value;
-        
+
         if (!selectedVariable || selectedVariable === "-") {
-            console.log("Keine Variable ausgewählt für Boxplot oder leerer Eintrag");
-            // Leere die Boxplots wenn "-" gewählt wird
-            clearBoxplots(t('results:chart.selectedVariable'), t('results:chart.boxplotXAxis'));
-            setBoxplotVariable('');
-            setVariableB('');
+            console.log("No histogram variable selected or empty entry");
+            clearHistograms(t('results:chart.selectedVariable'));
+            setHistogramVariable('');
+            setVariableA('');
             return;
         }
-        
+
+        renderHistogramData(selectedVariable);
+
+        setHistogramVariable(selectedVariable);
+        setVariableA(selectedVariable);
+    };
+
+
+    const renderBoxplotData = (selectedVariable) => {
         console.log(`=== BOXPLOT-GENERIERUNG FÜR VARIABLE: ${selectedVariable} ===`);
         console.log(`Zielvariable: ${targetVariableForLabels}`);
-        
+
         // Verwende immer Result-Daten für detaillierte Boxplots (wie bei Histogrammen)
         if (!isResultDataset || !Array.isArray(isResultDataset) || isResultDataset.length === 0) {
             console.log("❌ Keine Result-Daten verfügbar für Boxplot-Generierung");
             return;
         }
-        
+
         console.log(`✅ Verwende Result-Daten (${isResultDataset.length} Datensätze)`);
 
         if (targetValues.length !== 2) {
             console.error('Der Gruppenindikator muss genau zwei Werte enthalten.');
             return;
         }
-        
+
         // Berechne Boxplot-Daten mit korrekter Pre/Post-Matching Unterscheidung
         const boxplotData = calculateBoxplotData(isResultDataset, selectedVariable, targetVariableForLabels, targetValues, t);
-        
+
         console.log("📊 Boxplot-Daten berechnet:", boxplotData);
         console.log("📊 Pre-matching boxplots:", boxplotData.pre_matching);
         console.log("📊 Post-matching boxplots:", boxplotData.post_matching);
-        
+
         // Setze die Boxplots: [boxplot_one, boxplot_two] für Pre- und Post-Matching
         setBoxplots(
             selectedVariable,                                                    // Y-Achse Label
@@ -733,12 +767,28 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
             [],                                                                 // Post-Matching Outliers (leer)
             targetValues.map(String)                                            // Gruppenbeschriftungen
         );
-        
-        // Aktualisiere State
+
         setBoxplotVariable(selectedVariable);
         setVariableB(selectedVariable);
-        
+
         console.log(`✅ Pre- und Post-Matching Boxplots für "${selectedVariable}" erfolgreich generiert!`);
+    };
+
+    const selectVariableB = (event) => {
+        const selectedVariable = event.target.value;
+
+        if (!selectedVariable || selectedVariable === "-") {
+            console.log("No boxplot variable selected or empty entry");
+            clearBoxplots(t('results:chart.selectedVariable'), t('results:chart.boxplotXAxis'));
+            setBoxplotVariable('');
+            setVariableB('');
+            return;
+        }
+
+        renderBoxplotData(selectedVariable);
+
+        setBoxplotVariable(selectedVariable);
+        setVariableB(selectedVariable);
     };
 
 
@@ -747,379 +797,6 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
     const selectBinaryVariable = (event) => {
         setBinaryVariable(event.target.value);
     };
-
-    // Make monochrome colors
-    var pieColors = (function () {
-        var colors = ['#1c4189', '#b11b18'],
-            base = Highcharts.getOptions().colors[0],
-            i;
-        return colors;
-    }());
-
-    document.addEventListener("DOMContentLoaded", function () {
-        Highcharts.chart('container_a', {
-            chart: {
-                type: 'column',
-                width: '140',
-                height: '215'
-            },
-            title: {
-                text: ''
-            },
-            subtitle: {
-                text: i18next.t('results:chart.subtitlePre')
-            },
-            accessibility: {
-                point: {
-                    valueDescriptionFormat: '{index}. {xDescription}, {value}%.'
-                }
-            },
-            xAxis: [{
-                categories: [],
-                reversed: false,
-                labels: {
-                    step: 1
-                },
-                accessibility: {
-                    description: i18next.t('results:chart.histXAxis')
-                },
-                title: {
-                    text: i18next.t('results:chart.selectedVariable')
-                }
-            }],
-            yAxis: {
-                title: {
-                    text: null
-                },
-                labels: {
-                    formatter: function () {
-                        return Highcharts.numberFormat(Math.abs(this.value), 2) + '%';
-                    },
-                    enabled: false
-                },
-                accessibility: {
-                    description: i18next.t('results:chart.histYAxis'),
-                    rangeDescription: i18next.t('results:chart.histTooltip')
-                }
-            },
-
-            plotOptions: {
-                column: {
-                    borderWidth: 0,
-                    groupPadding: 0,
-                    shadow: false
-                },
-                series: {
-                    stacking: 'normal'
-                }
-            },
-
-            tooltip: {
-                formatter: function () {
-                    return Highcharts.numberFormat(Math.abs(this.point.y), 2) + ' %';
-                }
-            },
-
-            legend: { enabled: false },
-
-            credits: {
-                enabled: false
-            },
-
-            series: [{
-                name: i18next.t('results:chart.groupLegend1'),
-                data: [],
-                color: '#b11b18'
-            }, {
-                name: i18next.t('results:chart.groupLegend2'),
-                data: [],
-                color: '#1c4189'
-            }]
-        });
-
-    });
-
-
-    document.addEventListener("DOMContentLoaded", function () {
-        Highcharts.chart('container_b', {
-            chart: {
-                type: 'column',
-                width: '185',
-                height: '215'
-            },
-            title: {
-                text: ''
-            },
-            subtitle: {
-                text: i18next.t('results:chart.subtitlePost')
-            },
-            accessibility: {
-                point: {
-                    valueDescriptionFormat: '{index}. {xDescription}, {value}%.'
-                }
-            },
-            xAxis: [{
-                categories: [],
-                reversed: false,
-                labels: {
-                    step: 1
-                },
-                accessibility: {
-                    description: i18next.t('results:chart.histXAxis')
-                },
-                title: {
-                    text: i18next.t('results:chart.selectedVariable')
-                }
-            }],
-            yAxis: {
-                title: {
-                    text: null
-                },
-                labels: {
-                    formatter: function () {
-                        return Highcharts.numberFormat(Math.abs(this.value), 2) + '%';
-                    },
-                },
-                accessibility: {
-                    description: i18next.t('results:chart.histYAxis'),
-                    rangeDescription: i18next.t('results:chart.histTooltip')
-                }
-            },
-
-            plotOptions: {
-                column: {
-                    borderWidth: 0,
-                    groupPadding: 0,
-                    shadow: false
-                },
-                series: {
-                    stacking: 'normal'
-                }
-            },
-
-            tooltip: {
-                formatter: function () {
-                    return Highcharts.numberFormat(Math.abs(this.point.y), 2) + ' %';
-                }
-            },
-
-            legend: { enabled: false },
-
-            credits: {
-                enabled: false
-            },
-
-            series: [{
-                name: i18next.t('results:chart.groupLegend1'),
-                data: [],
-                color: '#b11b18'
-            }, {
-                name: i18next.t('results:chart.groupLegend2'),
-                data: [],
-                color: '#1c4189'
-            }]
-        });
-
-    });
-
-
-    document.addEventListener("DOMContentLoaded", function () {
-        Highcharts.chart('container_c', {
-
-            chart: {
-                type: 'boxplot',
-                width: '140',
-                height: '251'
-            },
-
-            title: {
-                text: ''
-            },
-            subtitle: {
-                text: i18next.t('results:chart.subtitlePre')
-            },
-
-            legend: {
-                enabled: false
-            },
-
-            xAxis: {
-                categories: [],
-                title: {
-                    text: i18next.t('results:chart.boxplotXAxis')
-                }
-            },
-
-            yAxis: {
-                title: {
-                    text: i18next.t('results:chart.selectedVariable'),
-                    enabled: false
-                },
-                labels: {
-                    enabled: false
-                }
-            },
-
-            credits: {
-                enabled: false
-            },
-
-            series: [{
-                name: 'Boxplot',
-                colorByPoint: true,
-                colors: ['#b11b18', '#1c4189'],
-                data: [
-
-                ],
-                tooltip: {
-                    headerFormat: '',
-                    valueDecimals: 2
-                }
-            }, {
-                name: i18next.t('results:chart.outliers'),
-                lineColor: 'black',
-                type: 'scatter',
-                data: [ // x, y positions where 0 is the first category
-
-                ],
-                marker: {
-                    fillColor: 'white',
-                    lineWidth: 1,
-                    lineColor: '#555'
-                },
-                tooltip: {
-                    pointFormat: i18next.t('results:chart.pointTooltip')
-                }
-            }]
-
-        });
-    });
-
-
-    document.addEventListener("DOMContentLoaded", function () {
-        Highcharts.chart('container_d', {
-
-            chart: {
-                type: 'boxplot',
-                width: '185',
-                height: '251'
-            },
-
-            title: {
-                text: ''
-            },
-            subtitle: {
-                text: i18next.t('results:chart.subtitlePost')
-            },
-
-            legend: {
-                enabled: false
-            },
-
-            xAxis: {
-                categories: [],
-                title: {
-                    text: i18next.t('results:chart.boxplotXAxis')
-                }
-            },
-
-            yAxis: {
-                title: {
-                    text: i18next.t('results:chart.selectedVariable'),
-                },
-                labels: {
-                    format: '{value:.2f}'
-                }
-            },
-
-            credits: {
-                enabled: false
-            },
-
-
-            series: [{
-                name: 'Boxplot',
-                colorByPoint: true,
-                colors: ['#b11b18', '#1c4189'],
-                data: [
-                ],
-                tooltip: {
-                    headerFormat: '',
-                    valueDecimals: 2
-                }
-            }, {
-                name: i18next.t('results:chart.outliers'),
-                lineColor: 'black',
-                type: 'scatter',
-                data: [ // x, y positions where 0 is the first category
-
-                ],
-                marker: {
-                    fillColor: 'white',
-                    lineWidth: 1,
-                    lineColor: '#555'
-                },
-                tooltip: {
-                    pointFormat: i18next.t('results:chart.pointTooltip')
-                }
-            }]
-
-        });
-    });
-
-
-    document.addEventListener("DOMContentLoaded", function () {
-        // Build the chart
-        Highcharts.chart('container_e', {
-            chart: {
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false,
-                type: 'pie',
-                width: '210',
-                height: '220'
-            },
-            credits: {
-                enabled: false
-            },
-            title: {
-                text: ''
-            },
-            subtitle: {
-                text: i18next.t('results:chart.pieTitle')
-            },
-            tooltip: {
-                pointFormat: '{series.name}: <b>{point.percentage:.2f}%</b>'
-            },
-            accessibility: {
-                point: {
-                    valueSuffix: '%'
-                }
-            },
-            plotOptions: {
-                pie: {
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    colors: pieColors,
-                    dataLabels: {
-                        enabled: true,
-                        format: '{point.name}',
-                        distance: -50,
-                        filter: {
-                            property: 'percentage',
-                            operator: '>',
-                            value: 4
-                        }
-                    }
-                }
-            },
-            series: [{
-                name: i18next.t('results:chart.pieSeriesName'),
-                data: []
-            }]
-        });
-    });
-
 
     const ITEM_HEIGHT = 48;
     const ITEM_PADDING_TOP = 8;
@@ -1135,7 +812,7 @@ function DynamicResults({ isAlgorithm, isReplacement, isGroupIndicator, isAllCov
     return (
         <Card sx={{ width: "100%", minHeight: "100%", borderRadius: '10px 10px 10px 10px' }}>
             <CardHeader
-                title="Matching-Ergebnisse"
+                title={t('results:title')}
                 titleTypographyProps={{ fontSize: 14, color: "text.secondary" }}
                 sx={{ backgroundColor: "#E9F0FF", minWidth: "100%"  }} style={{paddingBottom:'30px'}}
             />

@@ -12,8 +12,6 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {CardHeader} from "@mui/material";
 import Card from "@mui/material/Card";
 import {useContext, useEffect, useState} from "react";
-import jsPDF from "jspdf";
-import "jspdf-autotable";
 import AppContext from '../../AppContext';
 import {visitedSite} from "../NavB";
 import Grid from '@mui/material/Grid';
@@ -24,22 +22,20 @@ import {buildMatchingParameterRows} from "../../model/matchingParameters";
 import {toAlgorithmCode, toScoreMethodCode} from "../../model/wireContract";
 import {calculateMatchingVariableCounts} from "../../model/matchingVariableCounts";
 import {buildMatchingProtokollMarkdown} from "../../model/protocolMarkdown";
+import {buildProtocolPdf} from "../../model/protocolPdf";
+import {buildResultCsv} from "../../model/resultCsv";
+import {formatFilenameTimestamp, formatNumber} from "../../i18n/localeFormat";
+import LocaleContext from "../../i18n/LocaleContext";
 import ArticleIcon from '@mui/icons-material/Article';
 import { useTranslation } from 'react-i18next';
-
-// EpiSelector color scheme (mirrors App.css and component color values)
-const PDF_COLORS = {
-    primary: [29, 65, 137],        // #1d4189 – primary blue (top nav, buttons)
-    accent: [177, 27, 24],         // #b11b18 – accent red (delete actions)
-    lightPrimary: [233, 240, 255],  // #e9f0ff – light blue (card heads)
-    gridLines: [203, 214, 235],       // light blue for table grid
-    textMuted: [102, 102, 102],    // #666666 – secondary text
-};
 
 function DataExport() {
     const { isSummaryData, isResultDataset, isMatchingMethod, isReplacement, setDataSource, setFile, setMatchingMethod, setGroupIndicator, setCovariates, setRatio, setRatioNav, setScoreMethod, setAlgorithm, setReplacement, setCaliper, setDisclaimer, setWorkflow, setFullDataset, isGroupIndicator, isVariableGroupIndicator, isResults, isCovariates, isRatio, isScoreMethod, isAlgorithm, isCaliper, isToleranceRange, isMatchingVariables, isAllMatchingVariables, isMatchingTolerances, isAllCovariates, isColumnNames } = useContext(AppContext);
     const { user, isAuthenticated, saveMatchingProcess } = useAuth();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const localeContext = useContext(LocaleContext);
+    const pdfFont = localeContext?.pdf?.font ?? 'helvetica';
+    const locale = i18n.resolvedLanguage ?? i18n.language;
     const [saveDialogOpen, setSaveDialogOpen] = useState(false);
     const [processName, setProcessName] = useState('');
     const [saving, setSaving] = useState(false);
@@ -47,26 +43,29 @@ function DataExport() {
     const columnHeader0 = isGroupIndicator === 'defaultGroupIndicator'? `${isVariableGroupIndicator}=0` : `${isGroupIndicator}=0`;
     const columnHeader1 = isGroupIndicator === 'defaultGroupIndicator' ? `${isVariableGroupIndicator}=1` : `${isGroupIndicator}=1`;
 
+    const localizedBalance = (value) => {
+        if (value === 'Balanced') return t('results:status.balanced');
+        if (value === 'Not Balanced') return t('results:status.notBalanced');
+        return value || t('results:status.balanced');
+    };
+
     // Shared data preparation for the PDF and Markdown exports of the matching protocol
     const buildProtocolData = () => {
         const tableColumn = [
-            "Variable",
+            t('export:protocol.colVariable'),
             columnHeader0,
             columnHeader1,
-            "Differenz",
+            t('export:protocol.colDifference'),
             columnHeader0,
             columnHeader1,
-            "Differenz",
-            "Balance"
+            t('export:protocol.colDifference'),
+            t('export:protocol.colBalance')
         ];
         const tableRows = [];
 
-        // Fixed 4 decimals so the decimal points line up; non-numbers (e.g. "Balanced") pass through
-        const formatProtocolNumber = (parsedValue) => {
-            if (parsedValue === null || parsedValue === undefined || parsedValue === '') return '';
-            const number = typeof parsedValue === 'number' ? parsedValue : Number(String(parsedValue).trim());
-            return Number.isFinite(number) ? number.toFixed(4) : String(parsedValue);
-        };
+        // Fixed 4 decimals so the decimal marks line up; non-numbers (e.g. the balance status) pass through
+        const formatProtocolNumber = (parsedValue) =>
+            formatNumber(parsedValue, locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
         isSummaryData.forEach((variable, index) => {
             console.log(`Protokoll Export - Variable ${index}:`, variable);
@@ -79,7 +78,7 @@ function DataExport() {
                 formatProtocolNumber(variable.adjusted_means_treated),
                 formatProtocolNumber(variable.adjusted_means_control),
                 formatProtocolNumber(variable.adjusted_mean_diff),
-                variable.balance_covariates_post_matching || "Balanced",
+                localizedBalance(variable.balance_covariates_post_matching),
             ];
 
             console.log(`Protokoll Export - Processed ticketData for variable ${index}:`, ticketData);
@@ -126,113 +125,10 @@ function DataExport() {
             return;
         }
 
-        const { tableColumn, tableRows, parameterRows, counts } = buildProtocolData();
+        const protocolData = buildProtocolData();
 
-        const date = new Date().toString().split(" ");
-        const dateStr = date[0] + date[1] + date[2] + date[3] + date[4];
-
-        const newDoc = new jsPDF();
-
-        newDoc.setFontSize(20);
-        newDoc.setTextColor(...PDF_COLORS.primary);
-        newDoc.setFont('helvetica', 'bold');
-        newDoc.text("Matching Protokoll", 14, 15);
-        newDoc.setFont('helvetica', 'normal');
-
-        let startY = 25;
-        if (parameterRows.length > 0) {
-            newDoc.autoTable({
-                head: [["Matching-Parameter", "Einstellung"]],
-                body: parameterRows,
-                startY: startY,
-                theme: 'grid',
-                styles: { lineColor: PDF_COLORS.gridLines },
-                columnStyles: { 0: { cellWidth: 55, fontStyle: 'bold' } },
-                headStyles: { fillColor: PDF_COLORS.primary, textColor: 255 },
-                alternateRowStyles: { fillColor: PDF_COLORS.lightPrimary }
-            });
-            startY = newDoc.lastAutoTable.finalY + 10;
-        }
-
-        // Break heading + counts + table to a new page when space runs out
-        if (startY > 250) {
-            newDoc.addPage();
-            startY = 15;
-        }
-        // "Matching Ergebnisse" as a level-1 heading, same style as the document title
-        newDoc.setFontSize(20);
-        newDoc.setTextColor(...PDF_COLORS.primary);
-        newDoc.setFont('helvetica', 'bold');
-        newDoc.text("Matching Ergebnisse", 14, startY);
-        newDoc.setFont('helvetica', 'normal');
-        startY += 10;
-
-        if (counts) {
-            const { preMatchingVariableCount, postMatchingVariableCount, preCases, preControls, postCases, postControls } = counts;
-            newDoc.setFontSize(9);
-            newDoc.setTextColor(...PDF_COLORS.accent);
-            newDoc.text(`Pre-Matching: ${preMatchingVariableCount} Variablen, ${preCases + preControls} Beobachtungen`, 14, startY);
-            newDoc.setTextColor(...PDF_COLORS.primary);
-            newDoc.text(`Post-Matching: ${postMatchingVariableCount} Variablen, ${postCases + postControls} Beobachtungen`, 14, startY + 5);
-            startY += 5 + 4;
-        }
-
-        // Columns 1-6 (means/differences) right-aligned so the decimal points line up exactly
-        const columnAlignments = ['left', 'right', 'right', 'right', 'right', 'right', 'right', 'center'];
-        const headerCells = tableColumn.map((title, index) => ({
-            content: title,
-            styles: { halign: columnAlignments[index] },
-        }));
-
-        // Pre/Post band spans the column groups via colSpan (instead of a separate 9-column table)
-        const groupHeaderCells = [
-            { content: "", styles: { fillColor: PDF_COLORS.lightPrimary } },
-            {
-                content: "Pre-Matching",
-                colSpan: 3,
-                styles: { fillColor: PDF_COLORS.accent, textColor: 255, halign: 'center', fontStyle: 'bold' },
-            },
-            {
-                content: "Post-Matching",
-                colSpan: 3,
-                styles: { fillColor: PDF_COLORS.primary, textColor: 255, halign: 'center', fontStyle: 'bold' },
-            },
-            { content: "", styles: { fillColor: PDF_COLORS.lightPrimary } },
-        ];
-
-        newDoc.autoTable({
-            head: [groupHeaderCells, headerCells],
-            body: tableRows,
-            startY: startY,
-            theme: 'striped',
-            styles: { lineColor: PDF_COLORS.gridLines },
-            headStyles: { fillColor: PDF_COLORS.primary, textColor: 255 },
-            alternateRowStyles: { fillColor: PDF_COLORS.lightPrimary },
-            columnStyles: {
-                0: { halign: 'left' },
-                1: { halign: 'right' },
-                2: { halign: 'right' },
-                3: { halign: 'right' },
-                4: { halign: 'right' },
-                5: { halign: 'right' },
-                6: { halign: 'right' },
-                7: { halign: 'center' },
-            },
-        });
-
-        // Break legend to a new page when space runs out
-        let legendY = newDoc.lastAutoTable.finalY + 6;
-        if (legendY > 270) {
-            newDoc.addPage();
-            legendY = 15;
-        }
-        newDoc.setFontSize(8);
-        newDoc.setTextColor(...PDF_COLORS.textMuted);
-        newDoc.text("PS: Propensity Score", 14, legendY);
-        newDoc.text("stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)", 14, legendY + 4);
-        newDoc.text("kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen", 14, legendY + 8);
-
-        newDoc.save(`matchingprotokoll${dateStr}.pdf`);
+        const newDoc = buildProtocolPdf({ t, locale, font: pdfFont, protocolData });
+        newDoc.save(`${t('export:filename.protocol')}_${formatFilenameTimestamp()}.pdf`);
     };
 
     const downloadCSV = () => {
@@ -260,22 +156,7 @@ function DataExport() {
             alert(t('export:csv.pairIdNotice'));
         }
 
-        let csvContent = headers.join(',') + '\n';
-
-        isResultDataset.forEach(row => {
-            const values = headers.map(header => {
-                let value = row[header];
-                // Rows without this key (e.g. MatchingID of unmatched units) export as empty cells
-                if (value === undefined || value === null) {
-                    return '';
-                }
-                if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n'))) {
-                    value = '"' + value.replace(/"/g, '""') + '"';
-                }
-                return value;
-            });
-            csvContent += values.join(',') + '\n';
-        });
+        const csvContent = buildResultCsv(headers, isResultDataset);
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
@@ -284,9 +165,7 @@ function DataExport() {
             const url = URL.createObjectURL(blob);
             link.setAttribute('href', url);
 
-            const date = new Date().toString().split(" ");
-            const dateStr = date[0] + date[1] + date[2] + date[3] + date[4];
-            link.setAttribute('download', `matching_datensatz_${dateStr}.csv`);
+            link.setAttribute('download', `${t('export:filename.dataset')}_${formatFilenameTimestamp()}.csv`);
 
             link.style.visibility = 'hidden';
             document.body.appendChild(link);
@@ -302,7 +181,7 @@ function DataExport() {
             return;
         }
 
-        const markdown = buildMatchingProtokollMarkdown(buildProtocolData());
+        const markdown = buildMatchingProtokollMarkdown({ t, locale, ...buildProtocolData() });
 
         const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8;' });
         const link = document.createElement('a');
@@ -311,9 +190,7 @@ function DataExport() {
             const url = URL.createObjectURL(blob);
             link.setAttribute('href', url);
 
-            const date = new Date().toString().split(" ");
-            const dateStr = date[0] + date[1] + date[2] + date[3] + date[4];
-            link.setAttribute('download', `matchingprotokoll${dateStr}.md`);
+            link.setAttribute('download', `${t('export:filename.protocol')}_${formatFilenameTimestamp()}.md`);
 
             link.style.visibility = 'hidden';
             document.body.appendChild(link);

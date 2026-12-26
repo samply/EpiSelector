@@ -1,5 +1,6 @@
-// Builds the "Matching-Parameter" rows for the matching protocol: only parameters relevant to the chosen method and actually set (default values = unset)
-import { matchingMethodLabel } from "./matchingMethodLabel";
+// Builds the "Matching-Parameter" rows for the matching protocol: only parameters relevant to the chosen method and actually set (default values = unset).
+// Dataset-provided variable and group-indicator names are never translated.
+import { matchingMethodLabel, algorithmLabel, scoreMethodLabel } from "./matchingMethodLabel";
 
 const DEFAULTS = {
     matchingMethod: "defaultMatchingMethod",
@@ -9,12 +10,6 @@ const DEFAULTS = {
     scoreMethod: "defaultScoreMethod",
     algorithm: "defaultAlgorithm",
     caliper: "defaultCaliper",
-};
-
-// Display names for the internal algorithm values (see MatchingAlgorithmus.js)
-const ALGORITHM_LABELS = {
-    nearest: "Nearest Neighbour",
-    "Optimal Matching": "Optimal Matching",
 };
 
 const isSet = (value, defaultValue) =>
@@ -70,7 +65,7 @@ export function buildMatchingParameterRows({
 }) {
     if (!isSet(isMatchingMethod, DEFAULTS.matchingMethod)) return [];
 
-    const rows = [["Matching-Methode", matchingMethodLabel(isMatchingMethod, t)]];
+    const rows = [[t("export:params.method"), matchingMethodLabel(isMatchingMethod, t)]];
 
     const push = (label, value) => {
         if (isSet(value, null)) rows.push([label, String(value)]);
@@ -82,26 +77,28 @@ export function buildMatchingParameterRows({
             : (isSet(isVariableGroupIndicator, DEFAULTS.variableGroupIndicator)
                 ? isVariableGroupIndicator
                 : null);
-        push("Gruppenindikator", groupIndicator);
-        push("Zu balancierende Variablen", variableNames(isAllCovariates).join(", ") || null);
-        push("Methode zur Berechnung des Propensity Scores", isSet(isScoreMethod, DEFAULTS.scoreMethod) ? isScoreMethod : null);
-        push("Matching Algorithmus", isSet(isAlgorithm, DEFAULTS.algorithm)
-            ? (ALGORITHM_LABELS[isAlgorithm] || isAlgorithm)
+        push(t("export:params.groupIndicator"), groupIndicator);
+        push(t("export:params.covariates"), variableNames(isAllCovariates).join(", ") || null);
+        push(t("export:params.scoreMethod"), isSet(isScoreMethod, DEFAULTS.scoreMethod)
+            ? scoreMethodLabel(isScoreMethod, t)
             : null);
-        push("Toleranzwert (Caliper)", isSet(isCaliper, DEFAULTS.caliper)
+        push(t("export:params.algorithm"), isSet(isAlgorithm, DEFAULTS.algorithm)
+            ? algorithmLabel(isAlgorithm, t)
+            : null);
+        push(t("export:params.caliper"), isSet(isCaliper, DEFAULTS.caliper)
             ? `±${isCaliper}`
             : null);
-        push("Zurücklegen bzw. Mehrfachverwendung der Kontrollen", isReplacement === "TRUE" || isReplacement === true
-            ? "Ja"
-            : (isReplacement === "FALSE" || isReplacement === false ? "Nein" : null));
-        push("Matching-Verhältnis", ratioDescription(isRatio));
+        push(t("export:params.replacement"), isReplacement === "TRUE" || isReplacement === true
+            ? t("export:params.yes")
+            : (isReplacement === "FALSE" || isReplacement === false ? t("export:params.no") : null));
+        push(t("export:params.ratio"), ratioDescription(isRatio));
     } else if (isMatchingMethod === "Exaktes Matching") {
-        push("Vergleichsgruppen", isSet(isVariableGroupIndicator, DEFAULTS.variableGroupIndicator)
+        push(t("export:params.comparisonGroups"), isSet(isVariableGroupIndicator, DEFAULTS.variableGroupIndicator)
             ? isVariableGroupIndicator
             : null);
-        push("Matching-Variablen", variableNames(isAllMatchingVariables).join(", ") || null);
-        push("Matching-Toleranz", toleranceDescription(isMatchingTolerances, isAllMatchingVariables));
-        push("Matching-Verhältnis", ratioDescription(isRatio));
+        push(t("export:params.matchingVariables"), variableNames(isAllMatchingVariables).join(", ") || null);
+        push(t("export:params.matchingTolerances"), toleranceDescription(isMatchingTolerances, isAllMatchingVariables));
+        push(t("export:params.ratio"), ratioDescription(isRatio));
     }
 
     return rows;

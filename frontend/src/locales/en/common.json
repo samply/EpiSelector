@@ -5,6 +5,11 @@
     "cardHeader": {
         "matching": "Matching"
     },
+    "logo": {
+        "dkfz": "DKFZ logo",
+        "umm": "UMM logo",
+        "medicalFaculty": "Medical Faculty logo"
+    },
     "alert": {
         "title": {
             "error": "Error"

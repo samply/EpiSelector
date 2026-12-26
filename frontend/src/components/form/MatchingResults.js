@@ -22,11 +22,8 @@ import { AlertTitle } from "@mui/lab";
 import { API_BASE_URL } from '../../apiBaseUrl';
 import { BALANCE_THRESHOLD } from '../../matchingConfig';
 import { isPropensityScoreMethod, isVariableMatchingMethod, toAlgorithmCode } from '../../model/wireContract';
+import { formatNumber } from '../../i18n/localeFormat';
 import { useTranslation } from 'react-i18next';
-
-
-const formatDisplayedResult = (value) =>
-    typeof value === 'number' && Number.isFinite(value) ? value.toFixed(2) : value;
 
 
 // Derives the wire-level domain fields from the internal state values. Distinct
@@ -134,7 +131,10 @@ function buildMatchingQuery({ wire, toleranceValues, ratio, includeBalanceThresh
 
 function MatchingResults() {
     const { setResults, setSummaryData: setGlobalSummaryData, setResultDataset: setGlobalResultData, isFile, isFullDataset, isAllCovariates, isCovariates, isMatchingMethod, isColumnNames, isObservations, isVariableGroupIndicator, isGroupIndicator, setWorkflow, isReplacement, isToleranceRangeSet, isRatio, isCaliper, isToleranceRange, isAlgorithm, isScoreMethod, isMatchingTolerances, isMatchingVariables, isAllMatchingVariables } = useContext(AppContext);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const locale = i18n.resolvedLanguage ?? i18n.language;
+    const formatDisplayedResult = (value) =>
+        formatNumber(value, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     // Transform arrays to comma-separated strings once
     const matchingVariableNamesCsv = Array.isArray(isAllMatchingVariables) ? isAllMatchingVariables.map(item => {

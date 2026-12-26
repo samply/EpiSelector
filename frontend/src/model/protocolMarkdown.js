@@ -1,17 +1,20 @@
-/** Builds the matching protocol as Markdown, mirroring the PDF export in Dataexport.js. */
-export function buildMatchingProtokollMarkdown({ parameterRows, tableColumn, tableRows, counts }) {
+export function buildMatchingProtokollMarkdown({ t, locale, parameterRows, tableColumn, tableRows, counts }) {
     // Escape pipes and newlines so they cannot break the markdown table body
     const escapeCell = (value) => String(value ?? '')
         .replace(/\|/g, '\\|')
         .replace(/\r?\n/g, ' ');
 
+    const formatCount = (value) =>
+        new Intl.NumberFormat(locale ?? undefined, { maximumFractionDigits: 0 }).format(value);
+
     const lines = [];
 
-    lines.push('# Matching Protokoll', '');
+    lines.push(`# ${t('export:protocol.title')}`, '');
 
     if (parameterRows.length > 0) {
-        lines.push('## Matching-Parameter', '');
-        lines.push('| Matching-Parameter | Einstellung |');
+        const [paramColumn, settingColumn] = t('export:protocol.tableHead', { returnObjects: true });
+        lines.push(`## ${paramColumn}`, '');
+        lines.push(`| ${paramColumn} | ${settingColumn} |`);
         lines.push('| --- | --- |');
         parameterRows.forEach(([label, value]) => {
             lines.push(`| ${escapeCell(label)} | ${escapeCell(value)} |`);
@@ -19,23 +22,29 @@ export function buildMatchingProtokollMarkdown({ parameterRows, tableColumn, tab
         lines.push('');
     }
 
-    lines.push('# Matching Ergebnisse', '');
+    lines.push(`# ${t('export:protocol.resultsTitle')}`, '');
 
     if (counts) {
         const { preMatchingVariableCount, postMatchingVariableCount, preCases, preControls, postCases, postControls } = counts;
-        lines.push(`- **Pre-Matching:** ${preMatchingVariableCount} Variablen, ${preCases + preControls} Beobachtungen`);
-        lines.push(`- **Post-Matching:** ${postMatchingVariableCount} Variablen, ${postCases + postControls} Beobachtungen`);
+        lines.push(`- **${t('export:protocol.countsPre', {
+            variables: formatCount(preMatchingVariableCount),
+            observations: formatCount(preCases + preControls),
+        })}**`);
+        lines.push(`- **${t('export:protocol.countsPost', {
+            variables: formatCount(postMatchingVariableCount),
+            observations: formatCount(postCases + postControls),
+        })}**`);
         lines.push('');
     }
 
     // Markdown has no column groups (colSpan like the PDF band), so group membership becomes a column-head prefix
     const headers = tableColumn.map((title, index) => {
-        if (index >= 1 && index <= 3) return `Pre: ${title}`;
-        if (index >= 4 && index <= 6) return `Post: ${title}`;
+        if (index >= 1 && index <= 3) return t('export:protocol.mdPrefixPre', { column: title });
+        if (index >= 4 && index <= 6) return t('export:protocol.mdPrefixPost', { column: title });
         return title;
     });
 
-    // Right-align numeric columns so the decimal points line up in monospace rendering
+    // Right-align numeric columns so the decimal marks line up in monospace rendering
     const alignmentRow = ['---', '---:', '---:', '---:', '---:', '---:', '---:', ':---:'];
 
     lines.push(`| ${headers.map(escapeCell).join(' | ')} |`);
@@ -46,9 +55,9 @@ export function buildMatchingProtokollMarkdown({ parameterRows, tableColumn, tab
     lines.push('');
 
     // Legend text must match the PDF verbatim; two trailing spaces force the line break
-    lines.push('PS: Propensity Score  ');
-    lines.push('stetige Variablen: Mittelwert bzw. standardisierte Mittelwertsdifferenz (SMD)  ');
-    lines.push('kategoriale Variablen: Anteile bzw. rohe Differenz in den Anteilen');
+    lines.push(`${t('export:protocol.legendPs')}  `);
+    lines.push(`${t('export:protocol.legendContinuous')}  `);
+    lines.push(t('export:protocol.legendCategorical'));
 
     return lines.join('\n') + '\n';
 }

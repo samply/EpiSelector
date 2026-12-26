@@ -41,6 +41,8 @@ export function PackLocaleProvider({ instance, children }) {
         language: tag,
         supportedLanguages: Object.values(PACKS_BY_TAG).map(({ tag: languageTag, name }) => ({ tag: languageTag, name })),
         sections: pack?.sections ?? {},
+        highcharts: pack?.highcharts ?? null,
+        pdf: pack?.pdf ?? null,
     };
 
     return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
