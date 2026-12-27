@@ -76,9 +76,9 @@ function loadRuns() {
     .reverse();
 }
 
-// Deletes only directories that carry a run.json.
+// Deletes only directories that carry a run.json; runs marked as a reference (run.json "reference") are kept.
 function pruneRuns() {
-  for (const run of loadRuns().slice(keepRuns)) {
+  for (const run of loadRuns().filter(run => !run.reference).slice(keepRuns)) {
     fs.rmSync(path.join(runsDir, run.id), { recursive: true, force: true });
   }
 }
@@ -102,12 +102,14 @@ for (const tab of document.querySelectorAll('[data-tab]')) {
 
 const label = (run, index) => new Date(run.createdAt).toLocaleString()
   + (run.commit ? ' · ' + run.commit + (run.dirty ? '+changes' : '') : '')
-  + (index === 0 ? ' (latest)' : '') + (run.failed ? ' (failed)' : '');
+  + (index === 0 ? ' (latest)' : '') + (run.failed ? ' (failed)' : '')
+  + (run.reference ? ' (reference: ' + run.reference + ')' : '');
 runs.forEach((run, index) => {
   selectA.add(new Option(label(run, index), run.id));
   selectB.add(new Option(label(run, index), run.id));
 });
-selectA.value = (runs[1] || runs[0] || {}).id;
+const referenceRun = runs.slice(1).find(run => run.reference);
+selectA.value = (referenceRun || runs[1] || runs[0] || {}).id;
 selectB.value = (runs[0] || {}).id;
 
 const src = (run, section, stage) => encodeURI('../runs/' + run.id + '/' + section + '/stages/' + stage);
