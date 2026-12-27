@@ -8,5 +8,5 @@
  "status": 502,
  "content_type": "application/json",
  "www_authenticate": null,
- "allow": "POST, OPTIONS"
+ "allow": "OPTIONS, POST"
 }

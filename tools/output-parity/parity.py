@@ -98,6 +98,11 @@ def write_json(path: Path, data):
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+# DRF builds Allow from a set, so its order changes with the process's hash seed.
+def sorted_allow(value):
+    return ", ".join(sorted(m.strip() for m in value.split(","))) if value else value
+
+
 def http(method, url, body: bytes | None = None, headers=None, timeout=900):
     request = urllib.request.Request(url, data=body, method=method, headers=headers or {})
     try:
@@ -356,7 +361,7 @@ def capture_django(out: Path):
             "status": status,
             "content_type": header(response_headers, "Content-Type"),
             "www_authenticate": header(response_headers, "WWW-Authenticate"),
-            "allow": header(response_headers, "Allow"),
+            "allow": sorted_allow(header(response_headers, "Allow")),
         }
         stem = out / "django" / f"{index:02d}-{name}"
         write_json(stem.with_suffix(".meta.json"), record)

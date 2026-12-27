@@ -10,5 +10,5 @@
  "status": 400,
  "content_type": "application/json",
  "www_authenticate": null,
- "allow": "POST, OPTIONS, GET"
+ "allow": "GET, OPTIONS, POST"
 }
