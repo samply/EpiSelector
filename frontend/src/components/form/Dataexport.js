@@ -23,7 +23,7 @@ import {toAlgorithmCode, toScoreMethodCode} from "../../model/wireContract";
 import {calculateMatchingVariableCounts} from "../../model/matchingVariableCounts";
 import {buildMatchingProtokollMarkdown} from "../../model/protocolMarkdown";
 import {buildProtocolPdf} from "../../model/protocolPdf";
-import {buildResultCsv} from "../../model/resultCsv";
+import {buildResultCsv, resultCsvHeaders} from "../../model/resultCsv";
 import {formatFilenameTimestamp, formatNumber} from "../../i18n/localeFormat";
 import LocaleContext from "../../i18n/LocaleContext";
 import ArticleIcon from '@mui/icons-material/Article';
@@ -139,14 +139,7 @@ function DataExport() {
 
         console.log("CSV Export - isResultDataset:", isResultDataset);
 
-        // Header: named dataset columns first (all-NA columns survive jsonlite's omission of NA keys), leftover result keys appended
-        const datasetColumns = (Array.isArray(isColumnNames) ? isColumnNames : [])
-            .filter(name => typeof name === 'string' && name.trim() !== '');
-        const allKeys = [...new Set(isResultDataset.flatMap(row => Object.keys(row)))];
-        const firstRowKeys = Object.keys(isResultDataset[0]);
-        const headers = datasetColumns.length > 0
-            ? datasetColumns.concat(allKeys.filter(key => !datasetColumns.includes(key)))
-            : firstRowKeys.concat(allKeys.filter(key => !firstRowKeys.includes(key)));
+        const headers = resultCsvHeaders(isColumnNames, isResultDataset);
 
         // With replacement, MatchIt assigns no pair IDs (one control can serve several pairs) and match.data() drops the MatchingID column entirely
         const hasMatchingID = isResultDataset.some(

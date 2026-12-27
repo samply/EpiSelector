@@ -17,3 +17,13 @@ export function buildResultCsv(headers, rows) {
     });
     return lines.join('\n') + '\n';
 }
+
+// Upload columns lead because jsonlite omits NA keys, which would drop all-NA columns.
+export function resultCsvHeaders(columnNames, rows) {
+    const resultRows = Array.isArray(rows) ? rows : [];
+    const datasetColumns = (Array.isArray(columnNames) ? columnNames : [])
+        .filter(name => typeof name === 'string' && name.trim() !== '');
+    const allKeys = [...new Set(resultRows.flatMap(row => Object.keys(row)))];
+    const leading = datasetColumns.length > 0 ? datasetColumns : Object.keys(resultRows[0] ?? {});
+    return leading.concat(allKeys.filter(key => !leading.includes(key)));
+}

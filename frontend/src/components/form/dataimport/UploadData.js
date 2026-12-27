@@ -21,6 +21,7 @@ import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import {AlertTitle} from "@mui/lab";
 import { useTranslation } from 'react-i18next';
+import { columnNamesFromHeader } from '../../../model/csvUpload';
 
 
 export default function UploadData() {
@@ -52,10 +53,10 @@ export default function UploadData() {
 
             // Duplicate column names are rejected: they would overwrite each other on import
             // and corrupt the matching/tolerance mapping.
-            const trimmedHeaders = headers.map(header => String(header ?? '').trim());
+            const columnNames = columnNamesFromHeader(headers);
             const seenNames = new Set();
             const duplicates = [];
-            trimmedHeaders.forEach(name => {
+            columnNames.forEach(name => {
                 if (name !== '' && seenNames.has(name) && !duplicates.includes(name)) {
                     duplicates.push(name);
                 }
@@ -71,8 +72,7 @@ export default function UploadData() {
 
             // Umformatieren der CSV-Daten mit Typ-Konvertierung
             const jsonData = {};
-            headers.forEach((header, index) => {
-                const columnName = header.trim(); // Entferne Leerzeichen
+            columnNames.forEach((columnName, index) => {
                 const columnData = [];
                 rows.forEach((row) => {
                     const value = row[index] !== undefined ? row[index].trim() : ''; // Überprüfe auf undefiniert
@@ -111,8 +111,8 @@ export default function UploadData() {
             // Setze hier die Daten in deinen State oder führe andere Aktionen aus
 
             setFile(file.name);
-            setColumnNames(headers);
-            setOnlyBinaryColumns(headers);
+            setColumnNames(columnNames);
+            setOnlyBinaryColumns(columnNames);
             setFullDataset(jsonData);
             setObservations(rows.length);
 
@@ -121,7 +121,7 @@ export default function UploadData() {
 
             console.log(rows.length);
             console.log("Dateiname:", file.name);
-            console.log(headers);
+            console.log(columnNames);
             console.log(isObservations);
         };
         reader.onerror = () => {

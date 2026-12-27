@@ -11,6 +11,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!tools/output-parity/lib/
 lib64/
 parts/
 sdist/

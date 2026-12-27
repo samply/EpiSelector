@@ -1539,13 +1539,16 @@
  },
  "csv": {
   "checkout": {
-   "commit": "8c485112d8ffd8745a44dd22091006131bbb669f",
+   "commit": "3c10983238e42967655acdbeef44490d0fa18b2d",
    "dirty": true,
    "changed_tracked_files": [
-    "frontend/e2e/contact-sheet.teardown.cjs"
+    "frontend/src/components/form/Dataexport.js",
+    "frontend/src/components/form/dataimport/UploadData.js",
+    "frontend/src/model/resultCsv.js",
+    "frontend/src/model/resultCsv.test.js"
    ]
   },
-  "captured_at": "2026-12-27T16:18:02+00:00",
+  "captured_at": "2026-12-27T22:35:15+00:00",
   "images": {
    "db": {
     "image": "postgres:15",
