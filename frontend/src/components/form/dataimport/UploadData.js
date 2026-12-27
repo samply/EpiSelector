@@ -11,7 +11,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import Card from "@mui/material/Card";
 import {CardHeader} from "@mui/material";
-import { CheckCircle, Cancel } from "@mui/icons-material"; // Replace with the appropriate icon components from Material-UI
+import { CheckCircle, Cancel, InfoOutlined } from "@mui/icons-material"; // Replace with the appropriate icon components from Material-UI
 import AppContext from '../../../AppContext';
 import CardActions from "@mui/material/CardActions";
 import Grid from '@mui/material/Grid';
@@ -21,7 +21,7 @@ import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import {AlertTitle} from "@mui/lab";
 import { useTranslation } from 'react-i18next';
-import { columnNamesFromHeader } from '../../../model/csvUpload';
+import { columnNamesFromHeader, columnsWithBlankCells, uploadBody } from '../../../model/csvUpload';
 
 
 export default function UploadData() {
@@ -32,6 +32,7 @@ export default function UploadData() {
     const [csvImported, setCsvImported] = useState(false);
     const [importFailed, setImportFailed] = useState(false);
     const [duplicateColumns, setDuplicateColumns] = useState([]);
+    const [blankCellColumns, setBlankCellColumns] = useState([]);
 
     let column = [];
     let rows = [];
@@ -64,45 +65,15 @@ export default function UploadData() {
             });
             if (duplicates.length > 0) {
                 setDuplicateColumns(duplicates);
+                setBlankCellColumns([]);
                 setImportFailed(true);
                 setCsvImported(false);
                 return;
             }
             setDuplicateColumns([]);
 
-            // Umformatieren der CSV-Daten mit Typ-Konvertierung
-            const jsonData = {};
-            columnNames.forEach((columnName, index) => {
-                const columnData = [];
-                rows.forEach((row) => {
-                    const value = row[index] !== undefined ? row[index].trim() : ''; // Überprüfe auf undefiniert
-                    if (value !== '') { // Füge nur Werte hinzu, die nicht leer sind
-                        // Typ-Konvertierung: Zahlen zu Float, Rest als String
-                        let convertedValue = value;
-                        
-                        // Prüfe ob es eine reine Zahl ist (inkl. Dezimalzahlen)
-                        if (/^-?\d*\.?\d+$/.test(value)) {
-                            convertedValue = parseFloat(value);
-                            console.log(`Converting "${value}" to float: ${convertedValue}`);
-                        } 
-                        // Prüfe ob es ein Datum ist (verschiedene Formate)
-                        else if (/^\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}$/.test(value) || 
-                                /^\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}$/.test(value) ||
-                                /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(value)) {
-                            convertedValue = value; // Datum als String belassen
-                            console.log(`Keeping date as string: "${value}"`);
-                        }
-                        // Alles andere als String
-                        else {
-                            convertedValue = value;
-                        }
-                        
-                        columnData.push(convertedValue);
-                    }
-                });
-                jsonData[columnName] = columnData;
-                console.log(`Anzahl der Werte in Spalte "${columnName}": ${columnData.length}`);
-            });
+            const jsonData = uploadBody(headers, rows);
+            setBlankCellColumns(columnsWithBlankCells(headers, rows));
 
 
             // jsonData enthält jetzt das gewünschte JSON-Objekt
@@ -128,6 +99,7 @@ export default function UploadData() {
             setImportFailed(true);
             setCsvImported(false);
             setDuplicateColumns([]);
+            setBlankCellColumns([]);
         };
         reader.readAsText(file);
     };
@@ -241,6 +213,15 @@ export default function UploadData() {
                         </>
                     )}
                 </p>
+                {csvImported && blankCellColumns.length > 0 && (
+                    <p style={{marginLeft:'5%', marginRight: '5%', marginTop: 0, display: "flex", alignItems: "center"}}>
+                        <InfoOutlined style={{color: '#1d4189'}}/>
+                        {/* The card clips at a fixed height, so long column lists scroll instead of hiding behind the button bar. */}
+                        <span style={{color: "#1d4189", marginLeft: "5px", maxHeight: '3em', overflowY: 'auto'}}>
+                            {t('workflow:uploadData.noteBlankCells', { names: blankCellColumns.join(', ') })}
+                        </span>
+                    </p>
+                )}
             </CardContent>
 
             <Grid container justifyContent="flex-end" sx={{ position: 'absolute', float:'right', bottom: 0, gap:'2%', width: '100%', padding: '8px', backgroundColor: '#f5f5f5' }}>

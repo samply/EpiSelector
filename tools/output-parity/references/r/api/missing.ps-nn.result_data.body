@@ -1,1 +1,1 @@
-{"error":["arguments imply differing number of rows: 60, 56, 54"]}
+{"error":["Missing and non-finite values are not allowed in the covariates.\n✖ Covariates with missingness or non-finite values: `age` and `bmi`"]}

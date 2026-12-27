@@ -1,13 +1,21 @@
 {
  "r": {
   "checkout": {
-   "commit": "8c485112d8ffd8745a44dd22091006131bbb669f",
+   "commit": "006c0e190ee450375dc38240ee9ae4d5919d1148",
    "dirty": true,
    "changed_tracked_files": [
-    "frontend/e2e/contact-sheet.teardown.cjs"
+    "frontend/e2e/walkthrough.spec.cjs",
+    "frontend/src/components/form/dataimport/UploadData.js",
+    "frontend/src/locales/de/workflow.json",
+    "frontend/src/locales/en/workflow.json",
+    "frontend/src/model/csvUpload.js",
+    "tools/output-parity/README.md",
+    "tools/output-parity/fixtures/bodies/missing.json",
+    "tools/output-parity/fixtures/generate.mjs",
+    "tools/output-parity/lib/upload.mjs"
    ]
   },
-  "captured_at": "2026-12-27T16:18:02+00:00",
+  "captured_at": "2026-12-27T22:47:44+00:00",
   "images": {
    "db": {
     "image": "postgres:15",
@@ -1610,13 +1618,21 @@
  },
  "papaparse": {
   "checkout": {
-   "commit": "8c485112d8ffd8745a44dd22091006131bbb669f",
+   "commit": "006c0e190ee450375dc38240ee9ae4d5919d1148",
    "dirty": true,
    "changed_tracked_files": [
-    "frontend/e2e/contact-sheet.teardown.cjs"
+    "frontend/e2e/walkthrough.spec.cjs",
+    "frontend/src/components/form/dataimport/UploadData.js",
+    "frontend/src/locales/de/workflow.json",
+    "frontend/src/locales/en/workflow.json",
+    "frontend/src/model/csvUpload.js",
+    "tools/output-parity/README.md",
+    "tools/output-parity/fixtures/bodies/missing.json",
+    "tools/output-parity/fixtures/generate.mjs",
+    "tools/output-parity/lib/upload.mjs"
    ]
   },
-  "captured_at": "2026-12-27T16:18:02+00:00",
+  "captured_at": "2026-12-27T22:47:44+00:00",
   "images": {
    "db": {
     "image": "postgres:15",

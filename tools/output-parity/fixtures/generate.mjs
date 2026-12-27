@@ -84,7 +84,7 @@ const files = {};
   files.ratio = csv(['group', 'age', 'bmi', 'sex'], rows);
 }
 
-// Blank cells; the upload drops them, so columns end up with different lengths.
+// Blank cells.
 {
   const rows = [];
   for (let i = 0; i < 30; i++) {
@@ -137,7 +137,7 @@ for (const [name, text] of Object.entries(files)) {
   fs.writeFileSync(path.join(here, 'bodies', `${name}.json`), JSON.stringify(body) + '\n');
 }
 
-// Aligned columns with explicit nulls: what R sees if a client keeps the blanks (R turns null into NA).
+// Built without the upload logic; must equal the upload body of `missing`.
 {
   const parsed = parseCsv(files.missing);
   const [headers, ...rows] = parsed.data;

@@ -80,7 +80,7 @@ Frontend surfaces read their R input from `references/r/api`, or from the fresh 
 | `exact` | Categorical variables for exact matching, plus tolerances |
 | `caliper` | Partly overlapping groups, so calipers drop treated units |
 | `ratio` | 25 treated and 100 controls for 1:2 and 1:3 |
-| `missing`, `missing_na` | Blank cells as the upload drops them, and as explicit nulls |
+| `missing`, `missing_na` | Blank cells as the upload sends them, and the same body built with explicit nulls |
 | `quoted` | Delimiters, escaped quotes and line breaks inside cells, and a padded header |
 | `german_decimal` | Semicolon separator and decimal commas |
 | `large2000` | 2,000 rows for optimal matching |

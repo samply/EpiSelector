@@ -13,6 +13,9 @@ for (let i = 0; i < 30; i++) {
 }
 fs.writeFileSync(fixture, `${rows.join('\n')}\n`);
 
+const blankCellsFixture = path.join(os.tmpdir(), 'episelector-e2e-blank-cells.csv');
+fs.writeFileSync(blankCellsFixture, 'group,age,bmi,smoker\n0,35,22.0,1\n1,35,,0\n0,36,22.5,\n1,36,22.6,1\n');
+
 // UI strings per language, mirroring frontend/src/locales/<lang>/*.json. The browser
 // locale selects the language (detector path); routes and dataset columns are shared.
 const STRINGS = {
@@ -25,6 +28,7 @@ const STRINGS = {
     profileMenu: 'Mein Profil',
     local: 'Lokal',
     importSuccess: 'CSV erfolgreich importiert.',
+    noteBlankCells: 'Hinweis: Folgende Spalten enthalten leere Zellen: bmi, smoker.',
     tileVM: /Variablen-Matching/,
     scoreLogistic: 'Logistische Regression',
     withoutReplacement: 'Ohne Zurücklegen',
@@ -51,6 +55,7 @@ const STRINGS = {
     profileMenu: 'My profile',
     local: 'Local',
     importSuccess: 'CSV successfully imported.',
+    noteBlankCells: 'Note: The following columns contain blank cells: bmi, smoker.',
     tileVM: 'Variable matching',
     scoreLogistic: 'Logistic Regression',
     withoutReplacement: 'Without replacement',
@@ -105,13 +110,34 @@ async function login(page, info, s) {
   await shot(page, info, '01-signed-in'); // Screenshot only after login: never capture the password form.
 }
 
-async function start(page, info, kind, s) {
-  await page.goto('/');
-  await shot(page, info, '00-home', '/');
+async function dismissNotices(page, s) {
   const disclaimer = page.getByRole('dialog').getByRole('button', { name: s.understood });
   if (await disclaimer.isVisible().catch(() => false)) await disclaimer.click();
   const closeDemo = page.getByRole('button', { name: s.demoClose });
   if (await closeDemo.isVisible().catch(() => false)) await closeDemo.click();
+}
+
+async function openUpload(page, s) {
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.getByText(s.local, { exact: true }).last().click();
+  await next(page, s);
+  await expect.poll(() => decodeURIComponent(new URL(page.url()).pathname)).toBe('/upload-data');
+}
+
+async function blankCells(page, info, s) {
+  await page.goto('/');
+  await dismissNotices(page, s);
+  await openUpload(page, s);
+  await page.locator('#csvFileInput').setInputFiles(blankCellsFixture);
+  await expect(page.getByText(s.importSuccess)).toBeVisible();
+  await expect(page.getByText(s.noteBlankCells)).toBeVisible();
+  await shot(page, info, '04-uploaded-blank-cells');
+}
+
+async function start(page, info, kind, s) {
+  await page.goto('/');
+  await shot(page, info, '00-home', '/');
+  await dismissNotices(page, s);
   if (process.env.E2E_SKIP_SAVE === '1') {
     info.annotations.push({ type: 'partial-run', description: 'Authentication and saved-template checks skipped; not a full walkthrough.' });
     await shot(page, info, '01-anonymous');
@@ -244,6 +270,7 @@ test.afterEach(async ({ page }, info) => {
 
 test.afterAll(() => {
   fs.rmSync(fixture, { force: true });
+  fs.rmSync(blankCellsFixture, { force: true });
 });
 
 test.describe('German walkthrough', () => {
@@ -303,6 +330,10 @@ test.describe('German walkthrough', () => {
     await exports(page, info, s);
     if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'vm', s);
   });
+
+  test('German upload with blank cells: import succeeds and names the affected columns', async ({ page }, info) => {
+    await blankCells(page, info, s);
+  });
 });
 
 test.describe('English walkthrough', () => {
@@ -361,6 +392,10 @@ test.describe('English walkthrough', () => {
     await results(page, info, s, summaryResponse);
     await exports(page, info, s);
     if (process.env.E2E_SKIP_SAVE !== '1') await saveAndRetrieve(page, request, info, 'vm-en', s);
+  });
+
+  test('English upload with blank cells: import succeeds and names the affected columns', async ({ page }, info) => {
+    await blankCells(page, info, s);
   });
 });
 

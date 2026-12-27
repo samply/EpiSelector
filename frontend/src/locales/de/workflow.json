@@ -75,6 +75,7 @@
         "selectFile": "Datei auswählen",
         "importSuccess": "CSV erfolgreich importiert.",
         "errorDuplicateColumns": "Fehler - Die CSV enthält doppelte Spaltennamen ({{names}}). Bitte benennen Sie die Spalten eindeutig.",
-        "errorGeneric": "Fehler - Bitte versuchen Sie es erneut."
+        "errorGeneric": "Fehler - Bitte versuchen Sie es erneut.",
+        "noteBlankCells": "Hinweis: Folgende Spalten enthalten leere Zellen: {{names}}. Diese Spalten können nicht als Gruppenindikator, Kontrollvariablen oder Matching-Variablen verwendet werden."
     }
 }

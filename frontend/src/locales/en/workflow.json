@@ -75,6 +75,7 @@
         "selectFile": "Select file",
         "importSuccess": "CSV successfully imported.",
         "errorDuplicateColumns": "Error - The CSV contains duplicate column names ({{names}}). Please rename the columns uniquely.",
-        "errorGeneric": "Error - Please try again."
+        "errorGeneric": "Error - Please try again.",
+        "noteBlankCells": "Note: The following columns contain blank cells: {{names}}. They cannot be used as group indicator, covariates or matching variables."
     }
 }
