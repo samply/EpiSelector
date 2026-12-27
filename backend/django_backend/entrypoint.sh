@@ -16,7 +16,16 @@ done
 echo "PostgreSQL is ready!"
 
 echo "Running migrations..."
-python manage.py migrate
+# control_selection first: its 0005 preflight guard must abort before any other migration writes to the DB.
+if ! python manage.py migrate control_selection; then
+  echo "ERROR: control_selection migrations failed (see above). If the matching-template preflight guard" >&2
+  echo "reported legacy rows, the database was left unchanged; the rows need an operator disposition." >&2
+  exit 1
+fi
+if ! python manage.py migrate; then
+  echo "ERROR: migrations failed (see above); not starting the server." >&2
+  exit 1
+fi
 
 # Only takes effect when DEMO_MODE is enabled in the mounted local_settings.py; the command itself refuses otherwise.
 echo "Seeding demo credentials (no-op unless DEMO_MODE is enabled)..."

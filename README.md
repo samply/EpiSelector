@@ -3,8 +3,6 @@
 EpiSelector is a browser-based, open-source application for selecting comparison groups in medical and epidemiological research.
 Researchers use EpiSelector to create balanced comparison groups in observational studies with matching methods such as variable-based matching and propensity score matching.
 
-The default Docker image tag is `englishversion-en` (English user interface). For the German user interface, built from this `master` branch, set `EPISELECTOR_IMAGE_TAG=master-de`. The English version is developed on the [`englishversion`](https://github.com/samply/EpiSelector/tree/englishversion) branch.
-
 ---
 
 ## Overview
@@ -188,6 +186,10 @@ docker compose up -d
 ```
 
 Create `local_settings.prod.py` before starting the stack: if the file is missing, Docker creates an empty directory in its place.
+
+Pin a release in `.env`, for example `EPISELECTOR_IMAGE_TAG=1.0.0`. Compose uses `pull_policy: missing` and keeps images that already exist locally. To update a deployment, change the tag and run `docker compose pull`, then `docker compose up -d`.
+
+Back up the `postgres_data` volume before you update. Django migrates the database on startup, and after that only the backup gets you back to an older release.
 
 The frontend listens on `127.0.0.1:3000` only. Put a reverse proxy on the host in front of it that terminates HTTPS, and uncomment `SECURE_PROXY_SSL_HEADER` in `local_settings.prod.py`.
 

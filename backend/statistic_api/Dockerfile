@@ -3,7 +3,8 @@ FROM r-base:4.3.1
 WORKDIR /app
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y \
+# Resolve package repositories over IPv4 in build environments without working IPv6.
+RUN apt-get -o Acquire::ForceIPv4=true update && apt-get -o Acquire::ForceIPv4=true install -y \
     libcurl4-openssl-dev \
     libssl-dev \
     curl \
@@ -20,11 +21,11 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Plumber API stack; dependencies resolve automatically (no fixed dep list)
-RUN R -e "options(repos = c(CRAN = 'https://cran.rstudio.com/')); \
+RUN R -e "options(repos = c(CRAN = 'https://cran.rstudio.com/'), download.file.method = 'curl', download.file.extra = '-4'); \
     install.packages(c('plumber', 'jsonlite', 'stringr'));"
 
 # optmatch is required for MatchIt's optimal matching
-RUN R -e "options(repos = c(CRAN = 'https://cran.rstudio.com/')); \
+RUN R -e "options(repos = c(CRAN = 'https://cran.rstudio.com/'), download.file.method = 'curl', download.file.extra = '-4'); \
     install.packages(c('MatchIt', 'optmatch', 'cobalt', 'ggplot2', 'lmtest', 'sandwich'));"
 
 # install.packages() only warns on missing packages, so fail the build explicitly

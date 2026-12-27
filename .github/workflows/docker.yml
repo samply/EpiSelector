@@ -1,15 +1,15 @@
-name: Build and Push EpiSelector German Images
+name: Build and Push EpiSelector Images
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - master
+      - feat/internationalization
     tags:
       - '*'
   pull_request:
     branches:
-      - master
+      - feat/internationalization
 
 jobs:
   frontend-validation:
@@ -66,7 +66,6 @@ jobs:
     uses: samply/github-workflows/.github/workflows/docker-ci.yml@main
     with:
       image-name: "samply/episelector-web-backend"
-      image-tag-suffix: "-de"
       build-context: "./backend/django_backend"
       build-file: "./backend/django_backend/Dockerfile"
       build-platforms: "linux/amd64"
@@ -87,7 +86,6 @@ jobs:
     uses: samply/github-workflows/.github/workflows/docker-ci.yml@main
     with:
       image-name: "samply/episelector-statistics-backend"
-      image-tag-suffix: "-de"
       build-context: "./backend/statistic_api"
       build-file: "./backend/statistic_api/Dockerfile"
       build-platforms: "linux/amd64"
@@ -108,7 +106,6 @@ jobs:
     uses: samply/github-workflows/.github/workflows/docker-ci.yml@main
     with:
       image-name: "samply/episelector-frontend"
-      image-tag-suffix: "-de"
       build-context: "./frontend"
       build-file: "./frontend/Dockerfile.prod"
       build-platforms: "linux/amd64"

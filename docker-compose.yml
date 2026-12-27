@@ -21,7 +21,7 @@ services:
 
   # R Backend (Plumber API)
   r-backend:
-    image: samply/episelector-statistics-backend:${EPISELECTOR_IMAGE_TAG:-englishversion-en}
+    image: samply/episelector-statistics-backend:${EPISELECTOR_IMAGE_TAG:-feat-internationalization}
     pull_policy: missing
     build:
       context: ./backend/statistic_api
@@ -38,7 +38,7 @@ services:
 
   # Django Backend
   django-backend:
-    image: samply/episelector-web-backend:${EPISELECTOR_IMAGE_TAG:-englishversion-en}
+    image: samply/episelector-web-backend:${EPISELECTOR_IMAGE_TAG:-feat-internationalization}
     pull_policy: missing
     build:
       context: ./backend/django_backend
@@ -66,7 +66,7 @@ services:
 
   # React Frontend
   frontend:
-    image: samply/episelector-frontend:${EPISELECTOR_IMAGE_TAG:-englishversion-en}
+    image: samply/episelector-frontend:${EPISELECTOR_IMAGE_TAG:-feat-internationalization}
     pull_policy: missing
     build:
       context: ./frontend

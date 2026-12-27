@@ -1,10 +1,10 @@
-# German matching walkthrough
+# German and English matching walkthrough
 
-Run against the local German Docker stack:
+Run against a local Docker stack built from the current checkout:
 
 ```sh
 # From the repository root:
-EPISELECTOR_IMAGE_TAG=master-de docker compose up -d
+docker compose up -d --build
 cd frontend
 npm ci
 # Uses local Google Chrome; set E2E_BROWSER_CHANNEL=chromium for Playwright's Chromium.
