@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "german_decimal.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "german_decimal",
+  "params": {
+   "group_indicator": "gruppe",
+   "matching_method": "propensity_score",
+   "covariates": "[\"alter\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "bd2fb3437848314beeccec421efce5e150a6602fd920e8c8c98e3452df0c7f03"
+}

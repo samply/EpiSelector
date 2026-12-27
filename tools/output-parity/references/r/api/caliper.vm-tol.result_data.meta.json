@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "caliper.vm-tol.result_data",
+  "endpoint": "result_data",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":1}"
+  }
+ },
+ "sha256": "950b6ebd1e2909a6a9e3d5556260f60e5d1fe027f21c52d1c120a58872b52d9e"
+}

@@ -1,0 +1,17 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "german_decimal.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "german_decimal",
+  "params": {
+   "group_indicator": "gruppe",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"alter\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ "sha256": "306d894ea7d94535db76934f073ef966979dd69d2a42db536a1257504a66ee12"
+}

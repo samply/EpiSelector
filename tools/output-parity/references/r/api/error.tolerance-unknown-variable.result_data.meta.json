@@ -1,0 +1,18 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.tolerance-unknown-variable.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"bmi\":1}"
+  }
+ },
+ "sha256": "401174c9224aecda86b971d075f9dec2dda53b7e4f3b328ae1805bcba99c5018"
+}

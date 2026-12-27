@@ -1,0 +1,19 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "e2e60.ps-nn.summary-threshold005",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "balance_threshold": "0.05"
+  }
+ },
+ "sha256": "0ea2d2597cfe726a65ee0baadaa93e8d961804d648dd537c24b2ac41f3390e90"
+}

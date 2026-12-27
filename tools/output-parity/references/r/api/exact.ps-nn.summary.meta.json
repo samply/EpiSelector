@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "exact.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"sex\",\"smoker\",\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "426fdac1bbd804b489e1cfa6aa389b443052b6685c7f8683dacfbe7d275763b9"
+}

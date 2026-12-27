@@ -1,0 +1,99 @@
+{
+ "chart": {
+  "type": "column",
+  "width": 140,
+  "height": 215
+ },
+ "title": {
+  "text": ""
+ },
+ "subtitle": {
+  "text": "Prä-Matching"
+ },
+ "accessibility": {
+  "point": {
+   "valueDescriptionFormat": "{index}. {xDescription}, {value}%."
+  }
+ },
+ "xAxis": [
+  {
+   "categories": [
+    "35",
+    "36",
+    "37",
+    "38",
+    "39"
+   ],
+   "reversed": false,
+   "labels": {
+    "step": 1
+   },
+   "accessibility": {
+    "description": "Kategorien der ausgewählten Variable"
+   },
+   "title": {
+    "text": "age"
+   }
+  }
+ ],
+ "yAxis": {
+  "title": {
+   "text": null
+  },
+  "labels": {
+   "formatter": {
+    "__function__": "function () {\n                    return Highcharts.numberFormat(Math.abs(this.value), 2) + '%';\n                }"
+   },
+   "enabled": false
+  },
+  "accessibility": {
+   "description": "Anteil der Population",
+   "rangeDescription": "Prozentanteil innerhalb der Gruppe"
+  }
+ },
+ "plotOptions": {
+  "column": {
+   "borderWidth": 0,
+   "groupPadding": 0,
+   "shadow": false
+  },
+  "series": {
+   "stacking": "normal"
+  }
+ },
+ "tooltip": {
+  "formatter": {
+   "__function__": "function () {\n                return Highcharts.numberFormat(Math.abs(this.point.y), 2) + ' %';\n            }"
+  }
+ },
+ "legend": {
+  "enabled": false
+ },
+ "credits": {
+  "enabled": false
+ },
+ "series": [
+  {
+   "name": "group=0",
+   "data": [
+    12.5,
+    25,
+    37.5,
+    15,
+    10
+   ],
+   "color": "#b11b18"
+  },
+  {
+   "name": "group=1",
+   "data": [
+    -10,
+    -20,
+    -30,
+    -25,
+    -15
+   ],
+   "color": "#1c4189"
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"code":"auth.logged_in","token":"<token>","user":{"id":"<user:1>","username":"<parity-user>","created_at":"<timestamp>"}}

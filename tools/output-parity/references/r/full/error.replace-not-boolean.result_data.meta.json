@@ -1,0 +1,18 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.replace-not-boolean.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "maybe"
+  }
+ },
+ "sha256": "57e91af7e26120c07bd883e823e97569126a17e341ea9e978970a0c95cdf51df"
+}

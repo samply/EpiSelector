@@ -1,0 +1,12 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/api/login/",
+  "headers": [],
+  "body": "{not json"
+ },
+ "status": 401,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "POST, OPTIONS"
+}

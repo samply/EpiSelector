@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "columns.e2e60.numeric_columns",
+  "endpoint": "numeric_columns",
+  "method": "GET",
+  "body": "e2e60",
+  "params": {}
+ },
+ "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+}

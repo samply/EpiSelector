@@ -1,0 +1,12 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/api/register/",
+  "headers": [],
+  "body": "{}"
+ },
+ "status": 400,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "POST, OPTIONS"
+}

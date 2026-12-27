@@ -1,0 +1,19 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "ratio.ps-nn-r2.summary-threshold02",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false",
+   "balance_threshold": "0.2"
+  }
+ },
+ "sha256": "81c4664a6f27cd82debd6e706b48472ac6068415aec87e88d5490999a013c547"
+}

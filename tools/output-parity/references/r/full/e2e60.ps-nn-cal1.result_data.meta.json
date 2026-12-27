@@ -1,0 +1,19 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "e2e60.ps-nn-cal1.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "1"
+  }
+ },
+ "sha256": "da94e562b6c02de427fe806510a3a9750a181249ad2c3c37541514474974e288"
+}

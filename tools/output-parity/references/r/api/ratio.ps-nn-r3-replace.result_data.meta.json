@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "ratio.ps-nn-r3-replace.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "nearest",
+   "replace": "true"
+  }
+ },
+ "sha256": "1a6c9f14b1849bace5b24cdf227d6c6cef65bf2dea49ebbb36d613b9c0db04f7"
+}

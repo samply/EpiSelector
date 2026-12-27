@@ -1,0 +1,17 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "large2000.ps-opt-r2.result_data",
+  "endpoint": "result_data",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "optimal"
+  }
+ },
+ "sha256": "75517998fe1b9cf047c49dae72e8ce9cc63250876a6d7d58e1997e304b383927"
+}

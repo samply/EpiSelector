@@ -1,0 +1,1 @@
+[{"id":"<template:1>","created_at":"<timestamp>","group_indicator":"group","covariates":["age","bmi"],"matching_variables":null,"matching_method":"propensity_score","score_method":"logistic_regression","algorithm":"nearest","replace":false,"ratio":1,"caliper":1.0,"matching_tolerances":null}]

@@ -1,0 +1,19 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.caliper-not-number.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "wide"
+  }
+ },
+ "sha256": "231b9858668dc9259c4ccb69dc7226e187cf5ed08a99f4c5670f92e0e26aa112"
+}

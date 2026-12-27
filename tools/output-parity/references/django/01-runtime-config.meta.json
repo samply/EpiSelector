@@ -1,0 +1,12 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/api/runtime-config/",
+  "headers": [],
+  "body": null
+ },
+ "status": 200,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "GET, OPTIONS"
+}

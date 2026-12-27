@@ -1,0 +1,1283 @@
+[
+ {
+  "id": "e2e60.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-replace.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "true"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-replace.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "true"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-r2.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-r2.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-cal1.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "1"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-cal1.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "1"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-cal02.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "0.2"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn-cal02.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "0.2"
+  }
+ },
+ {
+  "id": "e2e60.ps-opt.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "e2e60.ps-opt.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "e2e60.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "e2e60.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "e2e60.vm-tol.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"bmi\":0.3}"
+  }
+ },
+ {
+  "id": "e2e60.vm-tol.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"bmi\":0.3}"
+  }
+ },
+ {
+  "id": "e2e60.vm-tol-r2.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "2",
+   "matching_tolerances": "{\"bmi\":0.3}"
+  }
+ },
+ {
+  "id": "e2e60.vm-tol-r2.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "2",
+   "matching_tolerances": "{\"bmi\":0.3}"
+  }
+ },
+ {
+  "id": "ps_ties.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ps_ties.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ps_ties.ps-nn-r2.result_data",
+  "endpoint": "result_data",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ps_ties.ps-nn-r2.summary",
+  "endpoint": "summary",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ps_ties.ps-nn-replace.result_data",
+  "endpoint": "result_data",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "true"
+  }
+ },
+ {
+  "id": "ps_ties.ps-nn-replace.summary",
+  "endpoint": "summary",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "true"
+  }
+ },
+ {
+  "id": "ps_ties.ps-opt.result_data",
+  "endpoint": "result_data",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "ps_ties.ps-opt.summary",
+  "endpoint": "summary",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "ps_ties.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"sex\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "ps_ties.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"sex\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "exact.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "exact.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "exact.vm-tol.result_data",
+  "endpoint": "result_data",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\",\"age\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":2}"
+  }
+ },
+ {
+  "id": "exact.vm-tol.summary",
+  "endpoint": "summary",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\",\"age\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":2}"
+  }
+ },
+ {
+  "id": "exact.vm-tol-r2.result_data",
+  "endpoint": "result_data",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\",\"age\"]",
+   "replace": "false",
+   "ratio": "2",
+   "matching_tolerances": "{\"age\":2}"
+  }
+ },
+ {
+  "id": "exact.vm-tol-r2.summary",
+  "endpoint": "summary",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\",\"age\"]",
+   "replace": "false",
+   "ratio": "2",
+   "matching_tolerances": "{\"age\":2}"
+  }
+ },
+ {
+  "id": "exact.vm-tol-replace.result_data",
+  "endpoint": "result_data",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\",\"age\",\"bmi\"]",
+   "replace": "true",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":3,\"bmi\":1.5}"
+  }
+ },
+ {
+  "id": "exact.vm-tol-replace.summary",
+  "endpoint": "summary",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\",\"age\",\"bmi\"]",
+   "replace": "true",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":3,\"bmi\":1.5}"
+  }
+ },
+ {
+  "id": "exact.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"sex\",\"smoker\",\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "exact.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"sex\",\"smoker\",\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "caliper.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "caliper.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "caliper.ps-nn-cal05.result_data",
+  "endpoint": "result_data",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "0.5"
+  }
+ },
+ {
+  "id": "caliper.ps-nn-cal05.summary",
+  "endpoint": "summary",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "0.5"
+  }
+ },
+ {
+  "id": "caliper.ps-nn-cal01.result_data",
+  "endpoint": "result_data",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "0.1"
+  }
+ },
+ {
+  "id": "caliper.ps-nn-cal01.summary",
+  "endpoint": "summary",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "0.1"
+  }
+ },
+ {
+  "id": "caliper.vm-tol.result_data",
+  "endpoint": "result_data",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":1}"
+  }
+ },
+ {
+  "id": "caliper.vm-tol.summary",
+  "endpoint": "summary",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":1}"
+  }
+ },
+ {
+  "id": "ratio.ps-nn-r2.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ratio.ps-nn-r2.summary",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ratio.ps-nn-r3.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ratio.ps-nn-r3.summary",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "ratio.ps-nn-r3-replace.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "nearest",
+   "replace": "true"
+  }
+ },
+ {
+  "id": "ratio.ps-nn-r3-replace.summary",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "nearest",
+   "replace": "true"
+  }
+ },
+ {
+  "id": "ratio.ps-opt-r2.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "ratio.ps-opt-r2.summary",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "ratio.ps-opt-r3.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "ratio.ps-opt-r3.summary",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "ratio.vm-tol-r2.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"age\"]",
+   "replace": "false",
+   "ratio": "2",
+   "matching_tolerances": "{\"age\":3}"
+  }
+ },
+ {
+  "id": "ratio.vm-tol-r2.summary",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"age\"]",
+   "replace": "false",
+   "ratio": "2",
+   "matching_tolerances": "{\"age\":3}"
+  }
+ },
+ {
+  "id": "missing.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "missing",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "missing.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "missing",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "missing.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "missing",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "missing.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "missing",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "missing_na.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "missing_na",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "missing_na.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "missing_na",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "missing_na.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "missing_na",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "missing_na.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "missing_na",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "quoted.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "quoted",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "quoted.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "quoted",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "quoted.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "quoted",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "quoted.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "quoted",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "german_decimal.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "german_decimal",
+  "params": {
+   "group_indicator": "gruppe",
+   "matching_method": "propensity_score",
+   "covariates": "[\"alter\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "german_decimal.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "german_decimal",
+  "params": {
+   "group_indicator": "gruppe",
+   "matching_method": "propensity_score",
+   "covariates": "[\"alter\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "german_decimal.vm-exact.result_data",
+  "endpoint": "result_data",
+  "body": "german_decimal",
+  "params": {
+   "group_indicator": "gruppe",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"alter\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "german_decimal.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "german_decimal",
+  "params": {
+   "group_indicator": "gruppe",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"alter\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "large2000.ps-nn.result_data",
+  "endpoint": "result_data",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "large2000.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "large2000.ps-opt.result_data",
+  "endpoint": "result_data",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "large2000.ps-opt.summary",
+  "endpoint": "summary",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "1",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "large2000.ps-opt-r2.result_data",
+  "endpoint": "result_data",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "large2000.ps-opt-r2.summary",
+  "endpoint": "summary",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "optimal"
+  }
+ },
+ {
+  "id": "large2000.vm-tol.result_data",
+  "endpoint": "result_data",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":1,\"bmi\":0.5}"
+  }
+ },
+ {
+  "id": "large2000.vm-tol.summary",
+  "endpoint": "summary",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":1,\"bmi\":0.5}"
+  }
+ },
+ {
+  "id": "e2e60.ps-nn.summary-threshold005",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "balance_threshold": "0.05"
+  }
+ },
+ {
+  "id": "ratio.ps-nn-r2.summary-threshold02",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false",
+   "balance_threshold": "0.2"
+  }
+ },
+ {
+  "id": "error.bad-method.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "genetic",
+   "ratio": "1"
+  }
+ },
+ {
+  "id": "error.bad-algorithm.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "full"
+  }
+ },
+ {
+  "id": "error.ratio-zero.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "0",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "error.ratio-missing.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "algorithm": "nearest",
+   "covariates": "[\"age\"]"
+  }
+ },
+ {
+  "id": "error.covariates-not-json.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "age,bmi",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "error.covariates-empty-name.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "error.caliper-not-number.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "wide"
+  }
+ },
+ {
+  "id": "error.replace-not-boolean.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "maybe"
+  }
+ },
+ {
+  "id": "error.tolerance-unknown-variable.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"bmi\":1}"
+  }
+ },
+ {
+  "id": "error.tolerance-not-number.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"bmi\":\"x\"}"
+  }
+ },
+ {
+  "id": "error.group-missing.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "error.unknown-column.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"height\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ {
+  "id": "error.unsatisfiable-caliper.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":0.0001}"
+  }
+ },
+ {
+  "id": "error.threshold-negative.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "balance_threshold": "-1"
+  }
+ },
+ {
+  "id": "columns.e2e60.numeric_columns",
+  "endpoint": "numeric_columns",
+  "method": "GET",
+  "body": "e2e60",
+  "params": {}
+ },
+ {
+  "id": "columns.large2000.numeric_columns",
+  "endpoint": "numeric_columns",
+  "method": "GET",
+  "body": "large2000",
+  "params": {}
+ },
+ {
+  "id": "columns.exact.boolean_columns",
+  "endpoint": "boolean_columns",
+  "method": "GET",
+  "body": "exact",
+  "params": {}
+ },
+ {
+  "id": "columns.quoted.boolean_columns",
+  "endpoint": "boolean_columns",
+  "method": "GET",
+  "body": "quoted",
+  "params": {}
+ }
+]

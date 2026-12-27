@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "ratio.vm-tol-r2.result_data",
+  "endpoint": "result_data",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"age\"]",
+   "replace": "false",
+   "ratio": "2",
+   "matching_tolerances": "{\"age\":3}"
+  }
+ },
+ "sha256": "4c5482cdc53e69a596335a3958b1301673457e28fa5f3cb9425fd4dc4044549c"
+}

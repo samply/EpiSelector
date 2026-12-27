@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "ps_ties.ps-nn-r2.result_data",
+  "endpoint": "result_data",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"sex\"]",
+   "ratio": "2",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "c8f7b3399953716e14a8e4d4a0553f9945bacc44c02331121f6a249d95a7e90d"
+}

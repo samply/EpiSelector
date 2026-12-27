@@ -1,0 +1,38 @@
+Matching protocol
+
+ Matching parameters                         Setting
+
+ Matching method                             Propensity Score Matching
+
+ Group indicator                             group
+
+ Variables to balance                        age, bmi
+
+ Method for score estimation                 Logistic Regression
+
+ Matching algorithm                          Nearest Neighbor
+
+ Caliper                                     ±1
+
+ Replacement / reuse of                      No
+ controls
+
+ Matching ratio                              1:1
+
+
+Matching results
+Pre-matching: 3 variables, 60 observations
+Post-matching: 6 variables, 60 observations
+
+                                 Pre-matching                                   Post-matching
+
+ Variable           group=0         group=1          Difference       group=0     group=1       Difference     Balance
+
+ age                 39.5000         39.5000              0.0000                                              Balanced
+
+ bmi                 23.2500         23.3500              0.1151                                             Not balanced
+
+PS: propensity score
+continuous variables: mean or standardized mean difference (SMD)
+categorical variables: proportions or raw difference in proportions
+

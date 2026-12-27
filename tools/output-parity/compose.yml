@@ -1,0 +1,70 @@
+# No container_name here: fixed names would clash with the dev stack from docker-compose.yml.
+name: episelector-parity
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: episelector
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: parity
+    volumes:
+      - parity_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  r-backend:
+    image: ${PARITY_R_IMAGE:?}
+    working_dir: /app
+    ports:
+      - "127.0.0.1:${PARITY_R_PORT:-3421}:3420"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3420/test"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  r-full-precision:
+    image: ${PARITY_R_IMAGE:?}
+    working_dir: /app
+    command: ["Rscript", "/parity/full_precision.R"]
+    volumes:
+      - ./r:/parity:ro
+    ports:
+      - "127.0.0.1:${PARITY_R_FULL_PORT:-3422}:3420"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3420/test"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  django-backend:
+    image: ${PARITY_WEB_IMAGE:?}
+    environment:
+      - DATABASE_URL=postgresql://postgres:parity@db:5432/episelector
+      - R_BACKEND_URL=http://r-backend:3420
+    volumes:
+      - ../../config/django/local_settings.dev.py:/app/django_backend/local_settings.py:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      r-backend:
+        condition: service_healthy
+    command: >
+      gunicorn django_backend.wsgi:application
+      --bind 0.0.0.0:8000
+      --workers 3
+      --timeout 300
+
+  frontend:
+    image: ${PARITY_FRONTEND_IMAGE:?}
+    ports:
+      - "127.0.0.1:${PARITY_FRONTEND_PORT:-3100}:80"
+    depends_on:
+      - django-backend
+
+volumes:
+  parity_db:

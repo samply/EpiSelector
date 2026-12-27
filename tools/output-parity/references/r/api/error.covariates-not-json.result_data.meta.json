@@ -1,0 +1,18 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.covariates-not-json.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "age,bmi",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "1754425f10f294fa8b9e1fb4dd8625a76469c448e181047bcf27329cc2e4ade5"
+}

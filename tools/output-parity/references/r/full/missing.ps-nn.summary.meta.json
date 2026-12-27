@@ -1,0 +1,18 @@
+{
+ "status": 422,
+ "content_type": null,
+ "request": {
+  "id": "missing.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "missing",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "9323e25afe3276767309ba009ea4ba3ae52c5f60c360286ce203096e616df0a2"
+}

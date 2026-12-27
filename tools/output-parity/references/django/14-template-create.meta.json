@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/control_selection/matching-templates/",
+  "headers": [
+   "Authorization"
+  ],
+  "body": "{\"group_indicator\": \"group\", \"covariates\": [\"age\", \"bmi\"], \"matching_variables\": null, \"matching_method\": \"propensity_score\", \"score_method\": \"logistic_regression\", \"algorithm\": \"nearest\", \"replace\": false, \"ratio\": 1, \"caliper\": 1, \"matching_tolerances\": null, \"result_dataset_json\": \"[{\\\"group\\\":0}]\"}"
+ },
+ "status": 201,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "POST, OPTIONS, GET"
+}

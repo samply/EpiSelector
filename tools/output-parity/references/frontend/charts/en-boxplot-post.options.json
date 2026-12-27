@@ -1,0 +1,82 @@
+{
+ "chart": {
+  "type": "boxplot",
+  "width": 185,
+  "height": 251
+ },
+ "title": {
+  "text": ""
+ },
+ "subtitle": {
+  "text": "Post-matching"
+ },
+ "legend": {
+  "enabled": false
+ },
+ "xAxis": {
+  "categories": [
+   "0",
+   "1"
+  ],
+  "title": {
+   "text": "group"
+  }
+ },
+ "yAxis": {
+  "title": {
+   "text": "bmi"
+  },
+  "labels": {
+   "format": "{value:.2f}"
+  },
+  "min": 19.5,
+  "max": 31.25
+ },
+ "credits": {
+  "enabled": false
+ },
+ "series": [
+  {
+   "name": "Boxplot",
+   "colorByPoint": true,
+   "colors": [
+    "#b11b18",
+    "#1c4189"
+   ],
+   "data": [
+    [
+     20.1,
+     22.5,
+     24.25,
+     26,
+     29.5
+    ],
+    [
+     20.3,
+     22.7,
+     24.4,
+     26.2,
+     29.6
+    ]
+   ],
+   "tooltip": {
+    "headerFormat": "",
+    "valueDecimals": 2
+   }
+  },
+  {
+   "name": "Outliers",
+   "lineColor": "black",
+   "type": "scatter",
+   "data": [],
+   "marker": {
+    "fillColor": "white",
+    "lineWidth": 1,
+    "lineColor": "#555"
+   },
+   "tooltip": {
+    "pointFormat": "Value: {point.y:.2f}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "status": 422,
+ "content_type": null,
+ "request": {
+  "id": "quoted.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "quoted",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ "sha256": "a4fd3ac606bf57c08451480ee5e08ce428387ac45f60cff21132b7eb8601e128"
+}

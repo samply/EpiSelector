@@ -1,0 +1,1 @@
+[{"row_names":"alter","unadjusted_means_treated":33.7,"unadjusted_means_control":33.8,"unadjusted_mean_diff":0.0383,"adjusted_means_treated":34,"adjusted_means_control":34,"adjusted_mean_diff":-0,"balance_covariates_post_matching":"Balanced","balance_thresholds_post_matching":"<0.1","prematch_cases":20,"prematch_controls":20,"postmatch_cases":18,"postmatch_controls":18}]

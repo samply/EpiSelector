@@ -1,0 +1,19 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.threshold-negative.summary",
+  "endpoint": "summary",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "balance_threshold": "-1"
+  }
+ },
+ "sha256": "73890d6a7a1b21bb8c787e09292125f42295aeae0cc142b6d87937601c4ef719"
+}

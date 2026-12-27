@@ -1,0 +1,18 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.covariates-empty-name.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "2842d83bcfae6578e70c19621143cfc30559991e7b58736bc51fecf1518c220a"
+}

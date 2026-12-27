@@ -1,0 +1,19 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "caliper.ps-nn-cal01.summary",
+  "endpoint": "summary",
+  "body": "caliper",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false",
+   "caliper": "0.1"
+  }
+ },
+ "sha256": "6b06b51e2427515973c2fcb65eba25bb8dda9e962de1a26e478ec2836fe9769e"
+}

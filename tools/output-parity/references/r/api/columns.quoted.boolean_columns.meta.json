@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "columns.quoted.boolean_columns",
+  "endpoint": "boolean_columns",
+  "method": "GET",
+  "body": "quoted",
+  "params": {}
+ },
+ "sha256": "ca5440ddb7bbd7243dc00561852bd939badc463fb2609e762d55b1914e0ebc89"
+}

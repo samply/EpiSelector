@@ -1,0 +1,16 @@
+{
+ "status": 500,
+ "content_type": null,
+ "request": {
+  "id": "error.ratio-missing.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "algorithm": "nearest",
+   "covariates": "[\"age\"]"
+  }
+ },
+ "sha256": "2c7dc33b7a90a940c0b56243562bcfbc3a0cae2daa6f3f3019e0b7770a4f3d1c"
+}

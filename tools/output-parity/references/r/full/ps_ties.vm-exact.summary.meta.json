@@ -1,0 +1,17 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "ps_ties.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "ps_ties",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"sex\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ "sha256": "e5f005838dfed7ad1002071bb3f8b80fbe4055e4acb92d5e168f421259b5c2f2"
+}

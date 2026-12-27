@@ -1,0 +1,17 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "ratio.ps-opt-r3.summary",
+  "endpoint": "summary",
+  "body": "ratio",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\",\"sex\"]",
+   "ratio": "3",
+   "algorithm": "optimal"
+  }
+ },
+ "sha256": "b7c1447f9f62fd13bcfd90fd8b77201f57f0fd171f0ec2ef398847bbce2c3272"
+}

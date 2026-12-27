@@ -1,0 +1,18 @@
+{
+ "status": 422,
+ "content_type": null,
+ "request": {
+  "id": "error.unknown-column.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"height\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "dddb70eb07570b41b179d952e7037f4035322259933677c5bf8f312868278c41"
+}

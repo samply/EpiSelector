@@ -1,0 +1,12 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/control_selection/summary",
+  "headers": [],
+  "body": null
+ },
+ "status": 405,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "POST, OPTIONS"
+}

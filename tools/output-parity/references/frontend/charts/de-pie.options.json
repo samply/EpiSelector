@@ -1,0 +1,62 @@
+{
+ "chart": {
+  "plotBackgroundColor": null,
+  "plotBorderWidth": null,
+  "plotShadow": false,
+  "type": "pie",
+  "width": 210,
+  "height": 220
+ },
+ "credits": {
+  "enabled": false
+ },
+ "title": {
+  "text": ""
+ },
+ "subtitle": {
+  "text": "Anteile der balancierten Kontrollvariablen"
+ },
+ "tooltip": {
+  "pointFormat": "{series.name}: <b>{point.percentage:.2f}%</b>"
+ },
+ "accessibility": {
+  "point": {
+   "valueSuffix": "%"
+  }
+ },
+ "plotOptions": {
+  "pie": {
+   "allowPointSelect": true,
+   "cursor": "pointer",
+   "colors": [
+    "#1c4189",
+    "#b11b18"
+   ],
+   "dataLabels": {
+    "enabled": true,
+    "format": "{point.name}",
+    "distance": -50,
+    "filter": {
+     "property": "percentage",
+     "operator": ">",
+     "value": 4
+    }
+   }
+  }
+ },
+ "series": [
+  {
+   "name": "Anteil",
+   "data": [
+    {
+     "name": "3 von 4 Variablen",
+     "y": 3
+    },
+    {
+     "name": "",
+     "y": 1
+    }
+   ]
+  }
+ ]
+}

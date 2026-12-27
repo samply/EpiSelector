@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/control_selection/matching-templates/",
+  "headers": [
+   "Authorization"
+  ],
+  "body": "{\"groupindicator\": \"group\", \"mratio\": 1}"
+ },
+ "status": 400,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "POST, OPTIONS, GET"
+}

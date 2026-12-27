@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/api/language-preference/",
+  "headers": [
+   "Authorization"
+  ],
+  "body": null
+ },
+ "status": 200,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "PUT, GET, OPTIONS"
+}

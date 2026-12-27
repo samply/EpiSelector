@@ -1,0 +1,17 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "exact.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ "sha256": "f39ba82d70edb46796dcdbbf82e866ab8c49c818653056e7ae0ba93cb1f69098"
+}

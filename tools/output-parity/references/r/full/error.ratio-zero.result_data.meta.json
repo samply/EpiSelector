@@ -1,0 +1,18 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.ratio-zero.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\"]",
+   "ratio": "0",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "07438f4d2a196a90a65ead8eaf095bc0383147a7b929742297ef98fd787b93f1"
+}

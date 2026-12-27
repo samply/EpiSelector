@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/api/logout/",
+  "headers": [
+   "Authorization"
+  ],
+  "body": null
+ },
+ "status": 200,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "POST, OPTIONS"
+}

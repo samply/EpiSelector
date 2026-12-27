@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "columns.exact.boolean_columns",
+  "endpoint": "boolean_columns",
+  "method": "GET",
+  "body": "exact",
+  "params": {}
+ },
+ "sha256": "8d72afd63c4202442da104630f7b64953583d612aa3c82c352dc5cd0284f882b"
+}

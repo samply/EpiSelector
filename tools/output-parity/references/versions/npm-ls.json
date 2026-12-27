@@ -1,0 +1,111 @@
+{
+  "version": "0.1.0",
+  "name": "episelector-frontend",
+  "dependencies": {
+    "@emotion/react": {
+      "version": "11.9.0",
+      "resolved": "https://registry.npmjs.org/@emotion/react/-/react-11.9.0.tgz",
+      "overridden": false
+    },
+    "@emotion/styled": {
+      "version": "11.8.1",
+      "resolved": "https://registry.npmjs.org/@emotion/styled/-/styled-11.8.1.tgz",
+      "overridden": false
+    },
+    "@mui/icons-material": {
+      "version": "5.6.0",
+      "resolved": "https://registry.npmjs.org/@mui/icons-material/-/icons-material-5.6.0.tgz",
+      "overridden": false
+    },
+    "@mui/lab": {
+      "version": "5.0.0-alpha.76",
+      "resolved": "https://registry.npmjs.org/@mui/lab/-/lab-5.0.0-alpha.76.tgz",
+      "overridden": false
+    },
+    "@mui/material": {
+      "version": "5.6.0",
+      "resolved": "https://registry.npmjs.org/@mui/material/-/material-5.6.0.tgz",
+      "overridden": false
+    },
+    "@mui/x-data-grid": {
+      "version": "5.12.0",
+      "resolved": "https://registry.npmjs.org/@mui/x-data-grid/-/x-data-grid-5.12.0.tgz",
+      "overridden": false
+    },
+    "@playwright/test": {
+      "version": "1.57.0",
+      "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.57.0.tgz",
+      "overridden": false
+    },
+    "@testing-library/jest-dom": {
+      "version": "5.16.4",
+      "resolved": "https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-5.16.4.tgz",
+      "overridden": false
+    },
+    "@testing-library/react": {
+      "version": "12.1.4",
+      "resolved": "https://registry.npmjs.org/@testing-library/react/-/react-12.1.4.tgz",
+      "overridden": false
+    },
+    "eslint-plugin-i18next": {
+      "version": "6.1.5",
+      "resolved": "https://registry.npmjs.org/eslint-plugin-i18next/-/eslint-plugin-i18next-6.1.5.tgz",
+      "overridden": false
+    },
+    "highcharts": {
+      "version": "10.3.2",
+      "resolved": "https://registry.npmjs.org/highcharts/-/highcharts-10.3.2.tgz",
+      "overridden": false
+    },
+    "i18next-browser-languagedetector": {
+      "version": "8.3.1",
+      "resolved": "https://registry.npmjs.org/i18next-browser-languagedetector/-/i18next-browser-languagedetector-8.3.1.tgz",
+      "overridden": false
+    },
+    "i18next": {
+      "version": "26.7.2",
+      "resolved": "https://registry.npmjs.org/i18next/-/i18next-26.7.2.tgz",
+      "overridden": false
+    },
+    "jspdf-autotable": {
+      "version": "3.5.28",
+      "resolved": "https://registry.npmjs.org/jspdf-autotable/-/jspdf-autotable-3.5.28.tgz",
+      "overridden": false
+    },
+    "jspdf": {
+      "version": "2.5.1",
+      "resolved": "https://registry.npmjs.org/jspdf/-/jspdf-2.5.1.tgz",
+      "overridden": false
+    },
+    "papaparse": {
+      "version": "5.3.2",
+      "resolved": "https://registry.npmjs.org/papaparse/-/papaparse-5.3.2.tgz",
+      "overridden": false
+    },
+    "react-dom": {
+      "version": "18.0.0",
+      "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-18.0.0.tgz",
+      "overridden": false
+    },
+    "react-i18next": {
+      "version": "17.1.13",
+      "resolved": "https://registry.npmjs.org/react-i18next/-/react-i18next-17.1.13.tgz",
+      "overridden": false
+    },
+    "react-router-dom": {
+      "version": "6.4.3",
+      "resolved": "https://registry.npmjs.org/react-router-dom/-/react-router-dom-6.4.3.tgz",
+      "overridden": false
+    },
+    "react-scripts": {
+      "version": "5.0.1",
+      "resolved": "https://registry.npmjs.org/react-scripts/-/react-scripts-5.0.1.tgz",
+      "overridden": false
+    },
+    "react": {
+      "version": "18.0.0",
+      "resolved": "https://registry.npmjs.org/react/-/react-18.0.0.tgz",
+      "overridden": false
+    }
+  }
+}

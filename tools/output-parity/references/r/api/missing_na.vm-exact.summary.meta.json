@@ -1,0 +1,17 @@
+{
+ "status": 422,
+ "content_type": null,
+ "request": {
+  "id": "missing_na.vm-exact.summary",
+  "endpoint": "summary",
+  "body": "missing_na",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1"
+  }
+ },
+ "sha256": "29e8075c20cef1a9877192816ebf27163ecf0147c4745997f95f6b639d706231"
+}

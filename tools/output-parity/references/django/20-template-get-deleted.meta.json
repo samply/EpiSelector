@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/control_selection/matching-templates/<template:1>/",
+  "headers": [
+   "Authorization"
+  ],
+  "body": null
+ },
+ "status": 404,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "GET, DELETE, OPTIONS"
+}

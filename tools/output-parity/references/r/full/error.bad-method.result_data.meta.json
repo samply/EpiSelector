@@ -1,0 +1,15 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.bad-method.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "genetic",
+   "ratio": "1"
+  }
+ },
+ "sha256": "5c16c012771368bbe9d1d7010908d51207517be9894330660c2333409a67ef0a"
+}

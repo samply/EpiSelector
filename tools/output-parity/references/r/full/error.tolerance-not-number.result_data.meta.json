@@ -1,0 +1,18 @@
+{
+ "status": 400,
+ "content_type": null,
+ "request": {
+  "id": "error.tolerance-not-number.result_data",
+  "endpoint": "result_data",
+  "body": "e2e60",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"bmi\":\"x\"}"
+  }
+ },
+ "sha256": "d1b6a42de75b9115ef8c433df762942795490b5df800fb9bf4fbf29bee8258d0"
+}

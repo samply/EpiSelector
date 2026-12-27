@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "large2000.vm-tol.summary",
+  "endpoint": "summary",
+  "body": "large2000",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"age\",\"bmi\"]",
+   "replace": "false",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":1,\"bmi\":0.5}"
+  }
+ },
+ "sha256": "065c805bb240056791ad1627abedc1f22ca4451b4afea101eeb5988c8a849a99"
+}

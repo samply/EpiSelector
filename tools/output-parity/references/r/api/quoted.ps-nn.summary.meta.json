@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "quoted.ps-nn.summary",
+  "endpoint": "summary",
+  "body": "quoted",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "propensity_score",
+   "covariates": "[\"age\",\"bmi\"]",
+   "ratio": "1",
+   "algorithm": "nearest",
+   "replace": "false"
+  }
+ },
+ "sha256": "fce81e885584ef75b3bf2e3d0570431d510271c9531e2883d37ec0c40dcb3a1d"
+}

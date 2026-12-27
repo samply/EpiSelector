@@ -1,0 +1,12 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/api/login/",
+  "headers": [],
+  "body": "{\"username\": \"<parity-user>\", \"password\": \"<parity-password>\"}"
+ },
+ "status": 200,
+ "content_type": "application/json",
+ "www_authenticate": null,
+ "allow": "POST, OPTIONS"
+}

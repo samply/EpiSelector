@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "columns.large2000.numeric_columns",
+  "endpoint": "numeric_columns",
+  "method": "GET",
+  "body": "large2000",
+  "params": {}
+ },
+ "sha256": "5f75762db4a26d49dbc6ec489cd2d3053948436fcc4f77ef6434b2b9c5f2f25a"
+}

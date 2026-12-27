@@ -1,0 +1,18 @@
+{
+ "status": 200,
+ "content_type": null,
+ "request": {
+  "id": "exact.vm-tol-replace.result_data",
+  "endpoint": "result_data",
+  "body": "exact",
+  "params": {
+   "group_indicator": "group",
+   "matching_method": "variable_matching",
+   "matching_variables": "[\"sex\",\"smoker\",\"age\",\"bmi\"]",
+   "replace": "true",
+   "ratio": "1",
+   "matching_tolerances": "{\"age\":3,\"bmi\":1.5}"
+  }
+ },
+ "sha256": "1fa299fa3f921cef313da4383f4fb472f4bf75108996301dd634e4260182bab7"
+}
