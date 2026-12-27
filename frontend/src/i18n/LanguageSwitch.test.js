@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
@@ -57,8 +57,8 @@ describe('LanguageSwitch', () => {
         const english = screen.getByRole('button', { name: 'English' });
         expect(german).toHaveAttribute('aria-pressed', 'true');
         expect(english).toHaveAttribute('aria-pressed', 'false');
-        expect(german.querySelector('span[lang="de"]')).toHaveTextContent('Deutsch');
-        expect(english.querySelector('span[lang="en"]')).toHaveTextContent('English');
+        expect(within(german).getByText('Deutsch')).toHaveAttribute('lang', 'de');
+        expect(within(english).getByText('English')).toHaveAttribute('lang', 'en');
     });
 
     it('switches language, persists the explicit choice and updates <html lang>', async () => {

@@ -34,7 +34,7 @@ test.each([
             </PackLocaleProvider>
         </I18nextProvider>
     );
-    const link = container.querySelector(`a[href="${route}"]`);
+    const link = screen.getAllByRole('link').find((candidate) => candidate.getAttribute('href') === route);
     expect(link).toHaveTextContent(linkText);
     fireEvent.click(link);
     expect(screen.getByTestId('route')).toHaveTextContent(route);

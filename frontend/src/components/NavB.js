@@ -502,7 +502,7 @@ function NavB({ isClickedMatchingVariables, setClickedMatchingVariables, isClick
                                                  <TimelineDot><WorkspacesIcon/></TimelineDot>
                                                  <TimelineConnector/>
                                              </TimelineSeparator>
-                                             <TimelineContent><Link style={linkStyle}>Matching
+                                             <TimelineContent><Link style={linkStyle}>{t('common:cardHeader.matching')}
                                                   </Link></TimelineContent>
                                          </TimelineItem>
                                  </div>

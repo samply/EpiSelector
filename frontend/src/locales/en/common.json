@@ -20,6 +20,7 @@
         "next": "Next",
         "finish": "Done",
         "end": "End",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "close": "Close"
     }
 }

@@ -358,7 +358,7 @@ function DataExport() {
         <>
         <Card sx={{ width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative' }}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{ fontSize: 14, color: "text.secondary" }}
                 sx={{ backgroundColor: "#E9F0FF", minWidth: "100%" }} />
             <CardContent sx={{ backgroundColor: "white", width: "100%" }}>

@@ -423,7 +423,7 @@ function MatchingResults() {
     return (
         <Card sx={{ width: "100%", borderRadius: '10px 10px 10px 10px', position: 'relative' }}>
             <CardHeader
-                title="Matching"
+                title={t('common:cardHeader.matching')}
                 titleTypographyProps={{ fontSize: 14, color: "text.secondary" }}
                 sx={{ backgroundColor: "#E9F0FF", minWidth: "100%" }} />
 
@@ -452,7 +452,7 @@ function MatchingResults() {
 
                     <div style={{ maxHeight: "400px", overflowY: "auto" }}>
                         <TableContainer component={Paper}>
-                            <Table sx={{ minWidth: 210, fontSize: "x-small" }} size="small" aria-label="a dense table">
+                            <Table sx={{ minWidth: 210, fontSize: "x-small" }} size="small" aria-label={t('results:title')}>
                                 <TableBody>
                                     <TableRow sx={{ height: '30px' }}>
                                         <TableCell align="center" colSpan={4} sx={{
@@ -504,7 +504,7 @@ function MatchingResults() {
                         }}>
                             <TableContainer component={Paper} style={{ overflowX: "none" }}>
                                 <Table sx={{ fontSize: "small", border: '1px solid #ddd' }} size="small"
-                                    aria-label="a dense table">
+                                    aria-label={t('results:title')}>
                                     <TableBody>
                                         {isLoading ? (
                                             <TableRow>

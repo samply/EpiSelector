@@ -1,10 +1,9 @@
-// Structural parity gate for the long-content sections: every DE/EN section
-// leaf must expose the same section IDs, the same markup structure (element
-// tags and nesting, ignoring prose) and the same link/citation targets.
+// Long-content section shape; per-leaf DE/EN markup and link parity is enforced by packGate.
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import de from '../locales/de/locale';
 import en from '../locales/en/locale';
+import { checkPack, flattenSections } from './packGate';
 
 // Workflow state names the App can pass to InfoBox (setWorkflow calls).
 const WORKFLOW_SECTIONS = Object.freeze([
@@ -24,39 +23,6 @@ const WORKFLOW_SECTIONS = Object.freeze([
     'matchingResults',
     'dataExport',
 ]);
-
-function flattenSections(node, prefix = [], out = []) {
-    if (node === null || node === undefined || React.isValidElement(node)) {
-        out.push({ path: prefix.join('.'), node: node ?? null });
-        return out;
-    }
-    for (const key of Object.keys(node)) {
-        flattenSections(node[key], [...prefix, key], out);
-    }
-    return out;
-}
-
-function markupFingerprint(element) {
-    if (element === null) {
-        return [];
-    }
-    const view = renderToStaticMarkup(element);
-    const events = [];
-    const tagPattern = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^"'>])*)(\/?)>/g;
-    const hrefPattern = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/;
-    let match;
-    while ((match = tagPattern.exec(view)) !== null) {
-        const [, closing, rawTag, rawAttributes, selfClosing] = match;
-        const tag = rawTag.toLowerCase();
-        if (tag === 'a' && !closing) {
-            const href = hrefPattern.exec(rawAttributes);
-            events.push(`a:${href ? (href[1] ?? href[2]) : '<missing href>'}`);
-        } else {
-            events.push(`${closing ? '/' : ''}${tag}${selfClosing ? '/self' : ''}`);
-        }
-    }
-    return events;
-}
 
 describe('DE/EN long-content section parity', () => {
     const deLeaves = flattenSections(de.sections);
@@ -78,13 +44,9 @@ describe('DE/EN long-content section parity', () => {
         expect(Object.keys(de.sections.mainpage.disclaimer)).toEqual(['body', 'citations']);
     });
 
-    test.each(deLeaves.map(({ path, node }) => [path, node]))(
-        '%s has identical markup structure and link targets in both packs',
-        (path, deNode) => {
-            const enNode = enLeaves.find(({ path: candidate }) => candidate === path)?.node ?? null;
-            expect(markupFingerprint(enNode)).toEqual(markupFingerprint(deNode));
-        },
-    );
+    test('every English section leaf has the German markup structure and link targets', () => {
+        expect(checkPack(de, en, { folder: 'en' }).filter((error) => error.startsWith('section '))).toEqual([]);
+    });
 
     test('every citation target is a reachable external URL', () => {
         const view = renderToStaticMarkup(<div>{allSections(de)}</div>);

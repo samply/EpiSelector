@@ -31,13 +31,14 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 
 function BootstrapDialogTitle(props) {
     const { children, onClose, ...other } = props;
+    const { t } = useTranslation();
 
     return (
         <DialogTitle sx={{ m: 0, p: 2 }} {...other}>
             {children}
             {onClose ? (
                 <IconButton
-                    aria-label="close"
+                    aria-label={t('common:button.close')}
                     onClick={onClose}
                     sx={{
                         position: 'absolute',

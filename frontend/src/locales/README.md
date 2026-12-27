@@ -51,6 +51,25 @@ webpack `require.context`; `src/i18n/packRegistry.js` validates each pack and
 derives `resources`, `supportedLngs` and the switch options from valid packs
 only. The registry disables broken packs and the UI falls back to German.
 
+That runtime fallback is for resilience only. Shipping an incomplete pack is a
+release failure, enforced by these checks:
+
+| Check | Command | Fails on |
+| --- | --- | --- |
+| Translation gate (`src/i18n/packGate.js`) | `npm run check:i18n`, also run by `npm run build` as `prebuild` (so the Docker production build runs it) | metadata errors; missing or extra keys against `de`; differing `{{interpolation}}` or `$t()` nesting; plural forms missing for the pack's language (`Intl.PluralRules`); empty values; values that are key names; section IDs, markup or link targets that differ from `de` |
+| Render/output test (`src/i18n/packRender.test.js`) | part of `check:i18n` | missing lookups or leaked keys when rendering navigation, every guidebook section, the disclaimer, backend errors, charts and the Markdown protocol in each discovered pack |
+| Strict test instance (`src/i18n/testI18n.js`) | every unit test | any lookup missing in the active language; German fallback is off in tests |
+| Literal lint (`.eslintrc.js`) | `npm run lint` and the production build | JSX text and user-visible attributes (`aria-label`, `title`, `alt`, `label`, ...) that are not translated; any text literal in `src/model/` output builders |
+| Unused keys | `npm run i18n:unused` | nothing: warnings only |
+
+Lint exceptions live in `.eslintrc.js`, each with its reason; add new ones
+there instead of disabling the rule inline. Keys looked up through computed
+strings must be declared in `src/i18n/dynamicKeyFamilies.json` as
+`{ "<namespace>:<prefix>*": "<where the key is computed>" }` so the unused-key
+report does not flag them. The parity gate never accepts such declarations.
+CI runs all of the above in the `frontend-validation` job of
+`.github/workflows/docker.yml`; the image jobs depend on it.
+
 ## Adding a language (resources-only procedure)
 
 1. Create `src/locales/<lang>/` with the nine namespace JSON files and a
@@ -64,7 +83,8 @@ only. The registry disables broken packs and the UI falls back to German.
    `sections.js` with matching section IDs, markup structure and
    link/citation targets (the parity test fails otherwise), and
    translate the `help` namespace keys.
-5. Run the unit tests and a production build; the pack must pass validation.
+5. Run `npm run check:i18n`, `npm run lint`, the unit tests and a production
+   build; the pack must pass the translation gate.
    The switch lists it automatically because the registry supplies the options.
 
 Drafts stay in `src/locales/_drafts/<lang>/` until complete; moving them up one

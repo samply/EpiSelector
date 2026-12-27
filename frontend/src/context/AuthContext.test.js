@@ -117,7 +117,7 @@ test('without an explicit browser choice an unset account keeps browser detectio
     renderProbe(instance);
     fireEvent.click(screen.getByText('login'));
 
-    await waitFor(() => expect(screen.getByText(/login/)).toBeInTheDocument());
+    await screen.findByText(/login/);
     const preferenceCalls = global.fetch.mock.calls.filter(([url]) => String(url).includes(PREFERENCE_URL));
     expect(preferenceCalls).toHaveLength(1); // read only, no seeding PUT
     expect(instance.language).toBe('de');
@@ -135,7 +135,7 @@ test('a failed preference read does not block login and keeps the current langua
     renderProbe(instance);
     fireEvent.click(screen.getByText('login'));
 
-    await waitFor(() => expect(screen.getByText('login')).toBeInTheDocument());
+    await screen.findByText('login');
     expect(instance.language).toBe('de');
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
 });

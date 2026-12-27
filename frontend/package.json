@@ -24,16 +24,14 @@
   "proxy": "http://127.0.0.1:8000",
   "scripts": {
     "start": "react-scripts start",
+    "prebuild": "npm run check:i18n",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "check:i18n": "react-scripts test --watchAll=false --silent --testPathPattern \"src/i18n/(packGate|packRender|sectionsParity)\\.test\\.js$\"",
+    "lint": "eslint --ext .js src",
+    "i18n:unused": "node scripts/i18n-unused-keys.js",
     "test:e2e": "playwright test -c playwright.config.cjs",
     "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
   },
   "browserslist": {
     "production": [
@@ -50,7 +48,8 @@
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@testing-library/jest-dom": "^5.16.4",
-    "@testing-library/react": "^12.1.4"
+    "@testing-library/react": "^12.1.4",
+    "eslint-plugin-i18next": "6.1.5"
   },
   "overrides": {
     "typescript": "4.9.5"
