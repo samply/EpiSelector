@@ -16,7 +16,10 @@ export function formatNumber(value, locale, options = {}) {
     if (value === null || value === undefined || value === '') return '';
     const number = typeof value === 'number' ? value : Number(String(value).trim());
     if (!Number.isFinite(number)) return String(value);
-    return new Intl.NumberFormat(locale ?? undefined, options).format(number);
+    const formatter = new Intl.NumberFormat(locale ?? undefined, options);
+    // Intl keeps the minus of -0 and of negatives that round to zero ("-0,0000")
+    const roundsToZero = number <= 0 && formatter.format(-number) === formatter.format(0);
+    return formatter.format(roundsToZero ? 0 : number);
 }
 
 export function formatProfileDateTime(value, locale) {

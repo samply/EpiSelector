@@ -21,6 +21,18 @@ describe('formatNumber', () => {
         expect(formatNumber('', 'de')).toBe('');
         expect(formatNumber(0, 'de', { maximumFractionDigits: 0 })).toBe('0');
     });
+
+    test('prints negative zero and negatives that round to zero without a minus sign', () => {
+        const fourDecimals = { minimumFractionDigits: 4, maximumFractionDigits: 4 };
+        expect(formatNumber(-0, 'de', fourDecimals)).toBe('0,0000');
+        expect(formatNumber(-0, 'en', fourDecimals)).toBe('0.0000');
+        expect(formatNumber('-0', 'de', fourDecimals)).toBe('0,0000');
+        expect(formatNumber(-0.00004, 'de', fourDecimals)).toBe('0,0000');
+        expect(formatNumber(-0.00004, 'en', fourDecimals)).toBe('0.0000');
+        expect(formatNumber(-0.00005, 'de', fourDecimals)).toBe('-0,0001');
+        expect(formatNumber(-0.00005, 'en', fourDecimals)).toBe('-0.0001');
+        expect(formatNumber(-0, 'en', { maximumFractionDigits: 0 })).toBe('0');
+    });
 });
 
 describe('profile dates', () => {

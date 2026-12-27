@@ -1,11 +1,12 @@
+import { formatNumber } from '../i18n/localeFormat';
+
 export function buildMatchingProtokollMarkdown({ t, locale, parameterRows, tableColumn, tableRows, counts }) {
     // Escape pipes and newlines so they cannot break the markdown table body
     const escapeCell = (value) => String(value ?? '')
         .replace(/\|/g, '\\|')
         .replace(/\r?\n/g, ' ');
 
-    const formatCount = (value) =>
-        new Intl.NumberFormat(locale ?? undefined, { maximumFractionDigits: 0 }).format(value);
+    const formatCount = (value) => formatNumber(value, locale, { maximumFractionDigits: 0 });
 
     const lines = [];
 

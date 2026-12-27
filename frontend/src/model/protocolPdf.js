@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
+import { formatNumber } from '../i18n/localeFormat';
 
 // EpiSelector color scheme (mirrors App.css and component color values)
 const PDF_COLORS = {
@@ -125,5 +126,5 @@ export function buildProtocolPdf({ t, locale, font = 'helvetica', protocolData }
 }
 
 function formatCount(value, locale) {
-    return new Intl.NumberFormat(locale ?? undefined, { maximumFractionDigits: 0 }).format(value);
+    return formatNumber(value, locale, { maximumFractionDigits: 0 });
 }
