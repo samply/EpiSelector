@@ -21,9 +21,9 @@ Post-matching: 5 variables, 60 observations
 
  Variable           group=0         group=1          Difference       group=0     group=1       Difference     Balance
 
- age                 39.5000         39.5000              0.0000                                              Balanced
+ age                 39.5000         39.5000              0.0000      39.5000      39.5000         0.0000     Balanced
 
- bmi                 23.2500         23.3500              0.1151                                             Not balanced
+ bmi                 23.2500         23.3500              0.1151      23.2500      23.3500         0.1151    Not balanced
 
 PS: propensity score
 continuous variables: mean or standardized mean difference (SMD)

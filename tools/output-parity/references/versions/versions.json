@@ -1,20 +1,12 @@
 {
  "checkout": {
-  "commit": "006c0e190ee450375dc38240ee9ae4d5919d1148",
+  "commit": "b857e6fef4fd86691930da5fdffb77c32d1064f2",
   "dirty": true,
   "changed_tracked_files": [
-   "frontend/e2e/walkthrough.spec.cjs",
-   "frontend/src/components/form/dataimport/UploadData.js",
-   "frontend/src/locales/de/workflow.json",
-   "frontend/src/locales/en/workflow.json",
-   "frontend/src/model/csvUpload.js",
-   "tools/output-parity/README.md",
-   "tools/output-parity/fixtures/bodies/missing.json",
-   "tools/output-parity/fixtures/generate.mjs",
-   "tools/output-parity/lib/upload.mjs"
+   "backend/statistic_api/plumber.R"
   ]
  },
- "captured_at": "2026-12-27T22:47:44+00:00",
+ "captured_at": "2026-12-27T23:08:24+00:00",
  "images": {
   "db": {
    "image": "postgres:15",
@@ -26,27 +18,31 @@
    "labels": {}
   },
   "django-backend": {
-   "image": "episelector-parity/web:8c48511",
-   "id": "sha256:b4f5cd32e6ea12bd40bac6a9c075fe743c340f86db18065e82d4c360254822c1",
+   "image": "episelector-parity/web:b857e6f",
+   "id": "sha256:a60bc13d0b4d1fadfa02c3cf807a1aff938a3103c8d16df53abfb8f8285f9d5c",
    "repo_digests": [],
    "created": "2026-12-27T16:03:08.97578493Z",
-   "labels": {}
+   "labels": {
+    "episelector.parity.source": "b857e6f"
+   }
   },
   "frontend": {
-   "image": "episelector-parity/frontend:8c48511",
-   "id": "sha256:851bc89c27c1013ece55944b0e523cd8636cdb0fffe7a57831a84a623e03b58f",
+   "image": "episelector-parity/frontend:b857e6f",
+   "id": "sha256:4eadb8fcce32bac43e174e8f226610f8e7148575f062537d46f0b10546cb2dbd",
    "repo_digests": [],
-   "created": "2026-12-26T23:09:59.965930383Z",
+   "created": "2026-12-27T23:05:02.173621803Z",
    "labels": {
+    "episelector.parity.source": "b857e6f",
     "maintainer": "NGINX Docker Maintainers <docker-maint@nginx.com>"
    }
   },
   "r-backend": {
-   "image": "episelector-parity/statistics:8c48511",
-   "id": "sha256:9dbafe8e0257207e41b113f0ce2ccc69f31c395c0caf28f9a7edb1a64c5d9ed4",
+   "image": "episelector-parity/statistics:b857e6f-dirty",
+   "id": "sha256:b5007b9a14bda14ba31b81296a2e72db1d9147bfa59a9a52cfa8a8ffeae43bd0",
    "repo_digests": [],
-   "created": "2026-12-27T01:10:02.384596591Z",
+   "created": "2026-12-27T23:06:01.590215386Z",
    "labels": {
+    "episelector.parity.source": "b857e6f-dirty",
     "org.opencontainers.image.authors": "Dirk Eddelbuettel <edd@debian.org>",
     "org.opencontainers.image.licenses": "GPL-2.0-or-later",
     "org.opencontainers.image.source": "https://github.com/rocker-org/rocker",
@@ -54,11 +50,12 @@
    }
   },
   "r-full-precision": {
-   "image": "episelector-parity/statistics:8c48511",
-   "id": "sha256:9dbafe8e0257207e41b113f0ce2ccc69f31c395c0caf28f9a7edb1a64c5d9ed4",
+   "image": "episelector-parity/statistics:b857e6f-dirty",
+   "id": "sha256:b5007b9a14bda14ba31b81296a2e72db1d9147bfa59a9a52cfa8a8ffeae43bd0",
    "repo_digests": [],
-   "created": "2026-12-27T01:10:02.384596591Z",
+   "created": "2026-12-27T23:06:01.590215386Z",
    "labels": {
+    "episelector.parity.source": "b857e6f-dirty",
     "org.opencontainers.image.authors": "Dirk Eddelbuettel <edd@debian.org>",
     "org.opencontainers.image.licenses": "GPL-2.0-or-later",
     "org.opencontainers.image.source": "https://github.com/rocker-org/rocker",

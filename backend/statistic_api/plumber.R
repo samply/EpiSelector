@@ -327,6 +327,24 @@ covariate_balance <- function(matching, balance) {
   balance
 }
 
+with_adjusted_balance <- function(matching, balance) {
+  if (!all(is.na(balance[["M.0.Adj"]]))) {
+    return(balance)
+  }
+
+  # cobalt leaves the Adj columns empty when all MatchIt weights are equal, i.e. the matched sample is the full sample.
+  weights <- as.numeric(matching$weights)
+  if (length(weights) == 0 || any(weights <= 0) || any(weights != weights[1])) {
+    stop("balance table has no adjusted statistics although matching weights differ")
+  }
+
+  balance$M.0.Adj <- balance$M.0.Un
+  balance$M.1.Adj <- balance$M.1.Un
+  balance$Diff.Adj <- balance$Diff.Un
+  balance$M.Threshold <- balance$M.Threshold.Un
+  balance
+}
+
 
 #* Generate summary statistics for matched data
 #* @tag "statistical information"
@@ -405,7 +423,7 @@ function(req, res,
 
     # 5. Extract balance statistics. Propensity-score matching adds a synthetic
     # "distance" row; exact matching does not, so it must not be dropped blindly.
-    balance <- covariate_balance(a, balance_tab$Balance)
+    balance <- with_adjusted_balance(a, covariate_balance(a, balance_tab$Balance))
     row_names <- rownames(balance)
 
     unadjusted_means_treated <- balance$M.0.Un

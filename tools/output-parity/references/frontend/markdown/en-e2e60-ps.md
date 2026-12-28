@@ -20,8 +20,8 @@
 
 | Variable | Pre: group=0 | Pre: group=1 | Pre: Difference | Post: group=0 | Post: group=1 | Post: Difference | Balance |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
-| age | 39.5000 | 39.5000 | 0.0000 |  |  |  | Balanced |
-| bmi | 23.2500 | 23.3500 | 0.1151 |  |  |  | Not balanced |
+| age | 39.5000 | 39.5000 | 0.0000 | 39.5000 | 39.5000 | 0.0000 | Balanced |
+| bmi | 23.2500 | 23.3500 | 0.1151 | 23.2500 | 23.3500 | 0.1151 | Not balanced |
 
 PS: propensity score  
 continuous variables: mean or standardized mean difference (SMD)  
