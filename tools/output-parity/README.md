@@ -24,6 +24,8 @@ python3 parity.py check r                   # one surface: r, django, charts, pd
 python3 parity.py stack down                # remove the containers and the parity volume
 ```
 
+`stack up` fixes the server-side times the e2e walkthrough shows. It sets the demo user's join date to 2026-01-05 08:30 UTC. A database trigger gives each new matching template the creation time 2026-01-05 09:15 UTC plus its id in microseconds, so the newest template still sorts first. The `django` surface already replaces timestamps with placeholders, so these fixed times don't change it.
+
 `check` exits 0 when every surface matches, 1 on any difference and 2 on a harness error. It writes captures and reports to `runs/<timestamp>-<surfaces>/`, which git ignores. Open `reports/<surface>.html` for the side-by-side view: images and PDF pages with a difference image, unified diffs for text, JSON paths for API responses.
 
 The frontend surfaces render `frontend/src` with the host's `frontend/node_modules`, so run `npm ci` after switching branches. They read their R input from `references/r/api`, so a change in the R backend shows up in the `r` surface and leaves the PDF unchanged.
@@ -38,7 +40,7 @@ The frontend surfaces render `frontend/src` with the host's `frontend/node_modul
 | `pdf` | `src/model/protocolPdf.js` for four protocol scenarios in DE and EN, one of them long enough to break pages: `pdftotext -layout` text, page count, page images at 100 dpi | text and page count identical, page images pixel-identical. PDF bytes appear in the report but don't decide |
 | `markdown`, `csv` | Output of `protocolMarkdown.js` and `resultCsv.js` for the same inputs | byte-identical |
 | `papaparse` | The `Papa.parse` result for each fixture CSV, and the request body the upload builds from it | byte-identical |
-| `ui` | The DE and EN e2e walkthrough (`frontend/e2e`) against the parity stack | stage screenshots pixel-identical. Time-dependent stages and up to 2 pixels of anti-aliasing noise appear as notes and don't fail |
+| `ui` | The DE and EN e2e walkthrough (`frontend/e2e`) against the parity stack | stage screenshots pixel-identical. One differing pixel fails |
 
 Rules for `r`: matched sets and pair assignments stay identical, and numbers change only at floating-point precision.
 

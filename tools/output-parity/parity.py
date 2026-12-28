@@ -30,10 +30,6 @@ RUNS = HERE / "runs"
 COMPOSE = HERE / "compose.yml"
 E2E_RUNS = REPO / "frontend" / "e2e" / "runs"
 UI_REFERENCE_NAME = "parity-reference"
-# Time-dependent walkthrough stages (loading race, Date.now() names, timestamps): listed for review, never failing.
-UI_TIME_DEPENDENT_STAGES = {"13-results-loading.png", "19-save-dialog.png", "23-saved-details-viewed.png", "24-saved-dataset-retrieved.png"}
-# Chrome occasionally anti-aliases a single pixel differently between identical runs.
-UI_NOISE_PIXELS = 2
 
 FRONTEND_SURFACES = ["charts", "pdf", "markdown", "csv", "papaparse"]
 SURFACES = ["r", "django", *FRONTEND_SURFACES, "ui"]
@@ -146,6 +142,40 @@ def wait_healthy(service, timeout=180):
     raise HarnessError(f"{container} did not become healthy within {timeout}s")
 
 
+# The profile shows server-side times; fixed values keep the ui screenshots identical across runs and stack starts.
+DEMO_JOINED = "2026-01-05T08:30:00+00:00"
+TEMPLATE_CREATED = "2026-01-05T09:15:00+00:00"
+
+
+def pin_timestamps(timeout=180):
+    """Fix the demo user's join date and give every new matching template a fixed creation time.
+
+    The demo user exists once the runtime config advertises it, which also means migrations ran.
+    Templates get TEMPLATE_CREATED plus their id in microseconds, so newest-first ordering still holds.
+    """
+    deadline = time.time() + timeout
+    config = {}
+    while "demo" not in config:
+        if time.time() > deadline:
+            raise HarnessError("The parity stack advertised no demo account; cannot pin its timestamps.")
+        time.sleep(2)
+        try:
+            status, _, data = http("GET", f"http://127.0.0.1:{PORTS['frontend']}/api/runtime-config/", timeout=10)
+        except OSError:
+            continue
+        config = json.loads(data) if status == 200 else {}
+    username = config["demo"]["username"].replace("'", "''")
+    sql = f"""
+        UPDATE auth_user SET date_joined = '{DEMO_JOINED}' WHERE username = '{username}';
+        CREATE OR REPLACE FUNCTION parity_template_created_at() RETURNS trigger AS $$
+        BEGIN NEW.created_at := TIMESTAMPTZ '{TEMPLATE_CREATED}' + NEW.id * INTERVAL '1 microsecond'; RETURN NEW; END
+        $$ LANGUAGE plpgsql;
+        CREATE OR REPLACE TRIGGER parity_template_created_at BEFORE INSERT ON control_selection_matchingtemplate
+            FOR EACH ROW EXECUTE FUNCTION parity_template_created_at();
+    """
+    run(["docker", "exec", "episelector-parity-db-1", "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "episelector", "-c", sql])
+
+
 def cmd_stack(args):
     if args.action == "down":
         compose("down", "--volumes", "--remove-orphans", timeout=300)
@@ -173,6 +203,7 @@ def cmd_stack(args):
             images[var] = getattr(args, flag)
     compose("down", "--volumes", "--remove-orphans", timeout=300)
     compose("up", "-d", "--wait", "--wait-timeout", "240", images=images, timeout=400)
+    pin_timestamps()
     for line in sorted(f"{s}: {i}" for s, i in stack_images().items()):
         print(line)
     return 0
@@ -633,7 +664,7 @@ def compare_exact_files(report, ref_dir, run_dir, pattern, show_diff=True):
             report.add(name, "DIFF", ["bytes differ"], text_diff=text_diff(a, b) if show_diff else None)
 
 
-def compare_images(report, ref_dir, run_dir, pattern, diff_dir, tolerated=lambda name, pixels: None):
+def compare_images(report, ref_dir, run_dir, pattern, diff_dir):
     for name in presence(report, files(ref_dir, pattern), files(run_dir, pattern)):
         a, b = ref_dir / name, run_dir / name
         if a.read_bytes() == b.read_bytes():
@@ -645,9 +676,7 @@ def compare_images(report, ref_dir, run_dir, pattern, diff_dir, tolerated=lambda
             report.add(name, "same", [f"PNG bytes differ, pixels identical ({info})"])
             continue
         detail = f"{pixels} pixels differ ({info})" if pixels is not None else info
-        reason = tolerated(name, pixels) if pixels is not None else None
-        status = "NOTE" if reason else "DIFF"
-        report.add(name, status, [detail] + ([reason] if reason else []), images=[("reference", a), ("run", b), ("difference", diff_png if pixels else None)])
+        report.add(name, "DIFF", [detail], images=[("reference", a), ("run", b), ("difference", diff_png if pixels else None)])
 
 
 
@@ -869,14 +898,7 @@ def compare_ui(run_id, report_dir: Path, name=UI_REFERENCE_NAME):
     ref_dir, cur_dir = E2E_RUNS / reference["id"], E2E_RUNS / current["id"]
     report = Report("ui", ref_dir, cur_dir, report_dir)
     report.info.append(f"Reference run {reference['id']} (commit {reference.get('commit')}), run {current['id']} (commit {current.get('commit')}).")
-    def tolerated(name, pixels):
-        if Path(name).name in UI_TIME_DEPENDENT_STAGES:
-            return "time-dependent stage: review the images, does not fail the check"
-        if pixels <= UI_NOISE_PIXELS:
-            return f"at most {UI_NOISE_PIXELS} pixels: rendering noise"
-        return None
-
-    compare_images(report, ref_dir, cur_dir, "*/stages/*.png", report_dir / "ui-diff", tolerated)
+    compare_images(report, ref_dir, cur_dir, "*/stages/*.png", report_dir / "ui-diff")
     page = report.write()
     print(f"ui: {'FAIL' if report.failed else 'PASS'} {json.dumps(report.counts())} -> {page}")
     return 1 if report.failed else 0

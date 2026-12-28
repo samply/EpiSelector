@@ -17,7 +17,11 @@ module.exports = defineConfig({
     channel: process.env.E2E_BROWSER_CHANNEL || 'chrome',
     headless: true,
     viewport: { width: 1440, height: 1000 },
+    deviceScaleFactor: 1,
+    timezoneId: 'Europe/Berlin',
     acceptDownloads: true,
+    // GPU and partial raster anti-alias rounded corners and icons differently from run to run.
+    launchOptions: { args: ['--disable-gpu', '--disable-partial-raster'] },
     // Do not record auth requests or tokens in browser traces.
     trace: 'off',
   },
